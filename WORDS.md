@@ -13,6 +13,20 @@ The word lists were reworked on 25 December 2026. They draw on about 50 web sear
 
 Spelling and meaning of: Etse, Atata, Kamastag, Ndungu, Clipper, Block, Meter, Gazie, Shitukutuku, Koue enetjie, Oshakati Mambo, Walalepo, Ongiini, Ngapi, Matisa, Hande hande, Okuhepa, Tangi unene. Slang differs by street and by year.
 
+## The owner's content pack
+
+On 25 December 2026 the owner supplied a pack of 753 entries. 168 cards came from it, some reworded. Left out:
+
+- Repeats of cards already here, such as Aweh, Sharp and Payday.
+- Everyday words that give nothing to act or describe, such as Ja, Nou, Goed and Geld.
+- Most online slang that is the same everywhere, such as TBH, FR and Ratio.
+- Insults: Jou ma, Dom, Bliksem, Donner, Gwerrie, Small boy.
+- Makakunya. The pack calls it a rural newcomer. It is also remembered as a name for soldiers in the war before independence, so it needs somebody who knows.
+- No reliable source found for the meaning: Ntja, Zimbuka, Hanakam, /Khasa, /Hasa, Mbuae, Gooza, Tjoma, Kamatjona, Papura, Awetera, Was pottet.
+- People we could not place with certainty: Kalux, Blossom, DJ Castro, Maria Nepembe, Exit.
+
+Added and worth a speaker's look: Hakahana, Moro, Siestog, Efundja, Omakunde, Oshikandela, Gramadoelas.
+
 ## Main sources
 
 - Gerald Stell, "Urban Youth Style or Emergent Urban Vernacular? The Rise of Namibia's Kasietaal" (Language Matters, 2020): https://ira.lib.polyu.edu.hk/handle/10397/98102

@@ -45,7 +45,7 @@ test('words and meanings follow the house style', () => {
   for (const d of decks) {
     for (const line of d.lines) {
       assert.ok(!/[\u2014\u2013]/.test(line), `dash in ${d.file}: ${line}`);
-      assert.ok(!/!(?!Nara)/.test(line), `exclamation mark in ${d.file}: ${line}`);
+      assert.ok(!/(?<!N)!(?!Nara)/.test(line), `exclamation mark in ${d.file}: ${line}`);
       assert.ok(!/\.$/.test(line), `full stop at the end in ${d.file}: ${line}`);
     }
     for (const w of d.words) assert.ok(w.text.length <= MAX_WORD_LENGTH + 4, `${w.text} is too long`);

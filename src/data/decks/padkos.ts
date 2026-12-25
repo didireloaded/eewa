@@ -48,4 +48,12 @@ export default [
   'Marathon chicken | A village chicken that ran all its life',
   'Landjäger | Flat smoked sausage for the road',
   'Free taste of kapana | Try a piece before you buy',
+  'Chakalaka | Spicy vegetable relish',
+  'Atchar | Spicy pickle, usually mango',
+  'Slap chips | Soft, thick chips with vinegar',
+  'Russian | A fat red sausage',
+  'Polony | Pink sandwich meat',
+  'Sosatie | Meat on a stick',
+  'Omakunde | Beans',
+  'Oshikandela | Sour milk drink from the shop',
 ];

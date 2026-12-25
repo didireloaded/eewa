@@ -20,4 +20,6 @@ export default [
   'Phone torches at a concert',
   'Begging the DJ for one more',
   'Dancing behind the bride',
+  'Sokkie | Partner dancing, often in socks',
+  'Winning a NAMA | A Namibian Annual Music Award',
 ];

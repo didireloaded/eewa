@@ -46,4 +46,7 @@ export default [
   'Sleeping under the stars',
   'Meekulu | Grandmother, or any older woman you respect',
   'Tatekulu | Grandfather, or any older man you respect',
+  'Efundja | The big flood that fills the oshanas',
+  'Tombo | Home-brewed traditional beer',
+  'Ongwediva Trade Fair | The yearly trade show in the north',
 ];
