@@ -11,9 +11,9 @@ import { space } from '@/theme/tokens.ts';
 
 const TITLE = ['Roadblock'];
 
-type Props = { stage: StageSize; left: number; onResume: () => void; onEnd: () => void };
+type Props = { stage: StageSize; left: number; onResume: () => void; onEnd: () => void; onLeave: () => void };
 
-export function Roadblock({ stage, left, onResume, onEnd }: Props) {
+export function Roadblock({ stage, left, onResume, onEnd, onLeave }: Props) {
   const { width, height, wide, insets } = stage;
   const side = Math.max(insets.left, insets.right, space.xxl);
   const art = stickerSize('stop', { height: wide ? Math.min(height * 0.76, 400) : Math.min(height * 0.36, 320) });
@@ -23,7 +23,7 @@ export function Roadblock({ stage, left, onResume, onEnd }: Props) {
     <View role="dialog" aria-label="Paused" style={[styles.fill, wide ? styles.wide : styles.tall, { paddingHorizontal: side }]}>
       <View style={[styles.art, { width: art.width * (wide ? 1.4 : 1), height: art.height }]}>
         <Rings size={art.height * 1.2} />
-        <Sticker name="stop" height={art.height} lean={-4} />
+        <Sticker name="stop" alive height={art.height} lean={-4} />
       </View>
       <Beside stage={stage}>
         <Big lines={TITLE} size={sizeFor(TITLE, column, 112)} level={1} align={wide ? 'left' : 'center'} />
@@ -32,7 +32,8 @@ export function Roadblock({ stage, left, onResume, onEnd }: Props) {
         </Copy>
         <View style={[styles.actions, !wide && styles.stack]}>
           <Pill label="Drive on" icon="play" onPress={onResume} />
-          <TextButton label="End the round" onPress={onEnd} />
+          <Pill label="End and score" tone="paper" onPress={onEnd} />
+          <TextButton label="Leave, no score" onPress={onLeave} />
         </View>
       </Beside>
     </View>

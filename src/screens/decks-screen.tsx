@@ -33,14 +33,14 @@ export function DecksScreen() {
     <Page hue="iris" docked tray={tray}>
       <View style={styles.head}>
         <Big lines={title} size={size} level={1} />
-        {decks.length > 0 && !short ? <Sticker name="cards" area={132} lean={8} style={styles.cards} /> : null}
+        {decks.length > 0 && !short ? <Sticker name="cards" alive area={132} lean={8} style={styles.cards} /> : null}
       </View>
       <SaveNotice />
       {decks.length === 0 ? (
         <View style={styles.empty}>
           <View style={styles.art}>
             <Rings size={tok * 1.35} />
-            <Sticker name="tok-write" height={tok} />
+            <Sticker name="tok-write" alive height={tok} />
           </View>
           <Copy size="title" weight="heavy" center>
             A deck only your people get

@@ -1,0 +1,25 @@
+# Where the words come from
+
+The word lists were reworked on 25 December 2026. They draw on about 50 web searches, just over 100 pages (newspapers, blogs, Wikipedia, one university study) and the text or captions of about 100 public TikTok videos. Facebook showed one post per page without an account and Instagram showed nothing, so neither is a source.
+
+## Rules
+
+- Controversial is welcome as an event, a debate or a term. Nobody accused of a crime is named.
+- No tribal stereotypes, accent jokes, slurs, crude words, deaths or victims.
+- A card has to be something people can act or describe. If not everybody knows it, it gets a one-line meaning.
+- No card is in two decks, except easy ones in Small ones.
+
+## Please have a speaker check
+
+Spelling and meaning of: Etse, Atata, Kamastag, Ndungu, Clipper, Block, Meter, Gazie, Shitukutuku, Koue enetjie, Oshakati Mambo, Walalepo, Ongiini, Ngapi, Matisa, Hande hande, Okuhepa, Tangi unene. Slang differs by street and by year.
+
+## Main sources
+
+- Gerald Stell, "Urban Youth Style or Emergent Urban Vernacular? The Rise of Namibia's Kasietaal" (Language Matters, 2020): https://ira.lib.polyu.edu.hk/handle/10397/98102
+- New Era, Namlish expressions: https://neweralive.na/?p=108925
+- The Namibian: slang https://www.namibian.com.na/keeping-up-with-namibian-slang/, greetings https://www.namibian.com.na/a-guide-to-namibian-greetings/, weddings https://www.namibian.com.na/behind-the-bridal-party/, hostel https://www.namibian.com.na/surviving-hostel-life/, taxis https://www.namibian.com.na/taxi-adventures-in-the-city/, fares https://www.namibian.com.na/taxi-fares-increase-to-n15/
+- Gondwana Collection: https://gondwana-collection.com/blog/how-to-sound-like-a-namibian-namlish-made-easy
+- News of the year: https://en.wikipedia.org/wiki/2025_in_Namibia and https://en.wikipedia.org/wiki/2026_in_Namibia
+- Cricket win over South Africa: https://www.dawn.com/news/1948276
+- Dillish Mathews: https://en.wikipedia.org/wiki/Big_Brother_Africa
+- Comedy: https://neweralive.na/free-your-mind-is-still-kicking-18-year-legacy-continues-to-redefine-namibian-comedy/

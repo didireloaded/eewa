@@ -10,7 +10,7 @@ import { color, space } from '@/theme/tokens.ts';
 export default function WrongTurn() {
   return (
     <View style={styles.page}>
-      <Sticker name="tok-nope" area={200} />
+      <Sticker name="tok-nope" alive area={200} />
       <Big lines={['Wrong', 'turn']} size={80} align="center" level={1} />
       <Copy size="lead" center style={styles.text}>
         There is nothing on this road

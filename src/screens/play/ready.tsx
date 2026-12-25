@@ -76,7 +76,7 @@ export function Ready({ stage, plan, access, onAllow, onTap, onStart, onLeave }:
     <View style={[styles.stage, { paddingHorizontal: side, paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md }, wide ? styles.wide : styles.tall]}>
       <View style={[styles.art, { width: art.width * (wide ? 1.35 : 1), height: art.height }]}>
         <Rings size={art.height * 1.25} />
-        <Sticker name="tok-phone" height={art.height} />
+        <Sticker name="tok-phone" alive height={art.height} />
       </View>
       <Beside stage={stage}>
         <Copy size="lead" weight="heavy" numberOfLines={1} center={!wide}>

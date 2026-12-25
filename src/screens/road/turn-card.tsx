@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Copy } from '@/components/copy.tsx';
 import { Sticker } from '@/components/sticker.tsx';
+import { STOPS } from '@/data/stops.ts';
 import { roundNumber, teamUp } from '@/game/match.ts';
 import { useStore } from '@/state/store.ts';
 import { match } from '@/state/teams.ts';
@@ -18,7 +19,7 @@ export function TurnCard() {
           Pick a stop on the B1
         </Copy>
         <Copy size="lead" center>
-          Thirteen decks, border to border
+          {STOPS.length} decks, border to border
         </Copy>
       </View>
     );

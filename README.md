@@ -1,6 +1,6 @@
 # Eewa
 
-Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Thirteen decks (627 words) sit along the B1 from Oshikango to Noordoewer.
+Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Seventeen decks (850 words) sit along the B1 from Oshikango to Noordoewer.
 
 ## Run it
 
@@ -18,12 +18,13 @@ npm start
 | Folder | What |
 | --- | --- |
 | `src/data/decks` | The words. One line each: `Word` or `Word \| short meaning`. Change them here |
-| `src/data/stops.ts` | The thirteen stops: town, title, picture, colour |
+| `src/data/stops.ts` | The seventeen stops: town, title, picture, colour |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |
 | `src/screens`, `src/components` | What people see |
 | `src/theme` | Colours, sizes, pictures |
 | `art` | Blender and Python files that make the stickers, sounds and icon |
+| `WORDS.md` | Where the words come from and which ones a speaker should check |
 | `DESIGN.md` | The look and the reasons for it. Read it before changing a screen |
 | `CHECKS.md` | What was tested, how, and what was not |
 

@@ -173,11 +173,11 @@ export function PlayScreen() {
   }
 
   if (step === 'count' || !round || !entry) {
-    return <Stage ground={hue}>{(stage) => <Countdown stage={stage} tilting={tilting} onGo={go} />}</Stage>;
+    return <Stage ground={hue}>{(stage) => <Countdown stage={stage} tilting={tilting} onGo={go} onStop={hold} />}</Stage>;
   }
 
   if (round.phase === 'paused') {
-    return <Stage ground={color.halt}>{(stage) => <Roadblock stage={stage} left={secondsLeft(round, 0)} onResume={count} onEnd={finish} />}</Stage>;
+    return <Stage ground={color.halt}>{(stage) => <Roadblock stage={stage} left={secondsLeft(round, 0)} onResume={count} onEnd={finish} onLeave={leave} />}</Stage>;
   }
 
   if (round.phase === 'over') {

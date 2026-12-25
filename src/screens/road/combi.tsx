@@ -1,45 +1,48 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
-import { parkingFor, trackOf, type Curve } from './geometry.ts';
+import type { parkingSpots, trackOf } from './geometry.ts';
 import { Sticker, stickerSize } from '@/components/sticker.tsx';
+import { motion } from '@/theme/tokens.ts';
 
 const SIZE = stickerSize('combi', { area: 88 });
 
-/** Parked at the stop opened last. Coming back to the road, it drives over from where it was. */
-export function Combi({ curves, at }: { curves: readonly Curve[]; at: number }) {
-  const still = useReducedMotion();
-  const target = parkingFor(at);
-  const parked = useRef(target);
-  const progress = useSharedValue(target);
-  const track = trackOf(curves);
+type Props = {
+  track: ReturnType<typeof trackOf>;
+  spots: ReturnType<typeof parkingSpots>;
+  /** The parking place it is at, with a fraction while it drives. */
+  place: SharedValue<number>;
+};
 
-  useFocusEffect(
-    useCallback(() => {
-      const from = parked.current;
-      parked.current = target;
-      if (from === target) return;
-      const duration = still ? 0 : Math.min(1400, 480 + Math.abs(target - from) * 260);
-      progress.set(withDelay(still ? 0 : 220, withTiming(target, { duration, easing: Easing.bezier(0.77, 0, 0.175, 1) })));
-    }, [target, still, progress]),
+/** Drives down the B1 as the page scrolls down, and back up again. */
+export function Combi({ track, spots, place }: Props) {
+  // The picture looks left. 1 leaves it, -1 turns it round.
+  const facing = useSharedValue(1);
+
+  useAnimatedReaction(
+    () => interpolate(interpolate(place.get(), spots.nth, spots.unit), track.at, track.x),
+    (x, before) => {
+      if (before === null || Math.abs(x - before) < 0.6) return;
+      const way = x < before ? 1 : -1;
+      if (way !== Math.sign(facing.get()) || Math.abs(facing.get()) === 1) facing.set(withTiming(way, { duration: motion.quick }));
+    },
   );
 
   const drive = useAnimatedStyle(() => {
-    const p = progress.get();
+    const unit = interpolate(place.get(), spots.nth, spots.unit);
     return {
       transform: [
-        { translateX: interpolate(p, track.at, track.x) - SIZE.width / 2 },
+        { translateX: interpolate(unit, track.at, track.x) - SIZE.width / 2 },
         // The wheels, not the roof, belong on the middle of the lane.
-        { translateY: interpolate(p, track.at, track.y) - SIZE.height * 0.66 },
+        { translateY: interpolate(unit, track.at, track.y) - SIZE.height * 0.66 },
+        { scaleX: facing.get() },
       ],
     };
   });
 
   return (
-    <Animated.View aria-hidden pointerEvents="none" style={[styles.combi, drive]}>
-      <Sticker name="combi" width={SIZE.width} />
+    <Animated.View testID="combi" aria-hidden pointerEvents="none" style={[styles.combi, drive]}>
+      <Sticker name="combi" width={SIZE.width} alive />
     </Animated.View>
   );
 }

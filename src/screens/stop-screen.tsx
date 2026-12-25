@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,6 +31,9 @@ import { color, EDGE, PAGE, space, TARGET } from '@/theme/tokens.ts';
 const PLAY = 80;
 /** On a phone held sideways, where the picture stops and the text begins. */
 const SPLIT = 0.46;
+
+/** Phones already stop at every page. A browser lets a fast flick skip one unless it is told not to. */
+const ONE_AT_A_TIME = Platform.OS === 'web' ? ({ scrollSnapAlign: 'start', scrollSnapStop: 'always' } as ViewStyle) : null;
 
 export function StopScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -92,7 +95,7 @@ function StopPager({ first }: { first: number }) {
         }}
       >
         {STOPS.map((s, i) => (
-          <View key={s.id} aria-hidden={i !== index} style={[styles.pane, { width, height }]}>
+          <View key={s.id} aria-hidden={i !== index} style={[styles.pane, ONE_AT_A_TIME, { width, height }]}>
             {Math.abs(i - index) <= 1 ? <StopPage stop={s} width={width} height={height} top={top + TARGET} foot={foot} side={side} sideways={sideways} here={i === index} /> : null}
           </View>
         ))}
@@ -157,7 +160,7 @@ function StopPage({ stop, width, height, top, foot, side, sideways, here }: Page
   const art = (
     <View style={[styles.art, sideways ? { width: width * SPLIT } : { height: room }]}>
       <Rings size={Math.min(width * 1.04, room * 1.34, 460)} />
-      <Sticker name={stop.art} width={natural.width * fit} lean={stop.lean} />
+      <Sticker name={stop.art} alive width={natural.width * fit} lean={stop.lean} />
     </View>
   );
   const words = (

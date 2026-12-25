@@ -4,11 +4,13 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 
 | Check | Result |
 | --- | --- |
-| Types, lint, 47 tests (`npm run check`) | PASS |
+| Types, lint, 52 tests (`npm run check`) | PASS |
 | iPhone, Android and browser bundles build | PASS |
-| Every control pressed, one at a time (141 steps, listed below) | PASS |
+| Every control pressed, one at a time, and motion (165 steps, listed below) | PASS |
 | Keyboard only: reach, focus ring, Enter, Space, Escape, arrows | PASS |
-| Reduced motion | PASS |
+| Reduced motion: no loop runs, the combi still follows the page | PASS |
+| Frames per second against the version before the motion | PASS, no difference (30 for both, the limit of the test browser). Not measured on a phone |
+| The new motion on a real phone | NOT RUN |
 | Contrast: lowest text is 5.7 to 1 | PASS |
 | Works without internet: nothing is asked from another address | PASS |
 | Phone build asks for no microphone, storage, activity or background sound | PASS (read from the generated settings) |
@@ -46,7 +48,7 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - R-08 PASS: arrows only where they move to the next or previous stop.
 - R-12 PASS: one shadow, on the trip tray and dialogs, which sit above the page.
 - R-14 PASS: cards are used for lists of one kind of thing.
-- R-19 PASS: movement shows where you are, the start lights, the answer and the last ten seconds.
+- R-19 PASS: movement shows where you are, the start lights, the answer and the last ten seconds. The small loops on stickers and circles are the owner's explicit wish, noted in `DESIGN.md`.
 - R-22 PASS: every sticker shows the subject of its deck and was modelled for this app.
 
 **Alive, not only clean**
@@ -77,7 +79,7 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - PASS Settings, How far to tilt, Normal: normal
 - PASS Settings, Start all words over is off while nothing has been shown
 - PASS Settings, Back: /
-- PASS Thirteen stops on the road: 13
+- PASS Seventeen stops on the road: 17
 - PASS Road, December: opens /stop/december, back returns
 - PASS Road, Up north: opens /stop/up-north, back returns
 - PASS Road, Wild animals: opens /stop/wild, back returns
@@ -91,7 +93,7 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - PASS Road, Landmarks: opens /stop/places, back returns
 - PASS Road, Padkos: opens /stop/padkos, back returns
 - PASS Road, We say: opens /stop/say, back returns
-- PASS Road, every plus adds a deck: the dock offers 13 decks
+- PASS Road, every plus adds a deck: the dock offers 17 decks
 - PASS Road, plus again takes a deck off: 12 decks left
 - PASS Trip tray, Clear: back to Surprise
 - PASS Dock, My decks: /decks
@@ -155,11 +157,11 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - PASS Ready screen, Start: lights, then the first word (robot)
 - PASS Round, Eewa: Right
 - PASS Round, Aaye: Passed
-- PASS Round, speed sign pauses: Drive on | End the round
+- PASS Round, speed sign pauses: Drive on | End and score
 - PASS Roadblock, Drive on: the word is back
 - PASS Round, all words used: Right, then results
 - PASS Results, Play again: /play
-- PASS Roadblock, End the round: /results
+- PASS Roadblock, End and score: /results
 - PASS Results, Back to the road: /
 - PASS Settings, Start all words over: asks "Start all words over", then "Start words over" clears
 - PASS Deck editor, Delete, Delete deck: gone, /decks
@@ -188,9 +190,9 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - PASS Ready screen explains the keys: Down arrow, up arrow, P
 - PASS Enter on Start: Sociable weaver
 - PASS Down arrow is right, up arrow passes: Right, Passed
-- PASS P pauses and drives on: Drive on | End the round
+- PASS P pauses and drives on: Drive on | End and score
 - PASS Escape pauses, and the round stays put: /play
-- PASS Enter on End the round: /results
+- PASS Enter on End and score: /results
 - PASS Space switches a word on the results: 1 right to 0 right
 - PASS A dialog opens on the safe button, keeps Tab inside, Escape closes it: opens on "Leave them", closes, focus back on "Start all words over"
 - PASS console: no errors or warnings
@@ -207,7 +209,7 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 ### Production build, a screen that breaks
 
 - PASS A screen that breaks shows Flat tyre: Flat tyre, decks and scores are safe
-- PASS Back to the road, even while that screen is still broken: the road, with all 13 stops
+- PASS Back to the road, even while that screen is still broken: the road, with all 17 stops
 - PASS A broken round also ends on the road: back on the road
 - PASS Afterwards everything works again: /stop/padkos
 - PASS console: no errors or warnings
@@ -228,4 +230,47 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 
 - PASS Storage switched off in the browser: the road still opens and says it cannot save: This phone is not saving
 - PASS and a round can still be played: /results, 2 right
+- PASS console: no errors or warnings
+
+### Stopping a round (844x390, touch)
+
+- PASS a cross is on screen during the lights and goes back: Start | Leave this round
+- PASS a cross is on screen beside the word: Drive on | End and score | Leave, no score
+- PASS Drive on: Klap
+- PASS stopping during the second lights keeps the round: Drive on | End and score | Leave, no score
+- PASS Leave, no score: /stop/kasi
+- PASS End and score: /results
+- PASS console: no errors or warnings
+
+
+### Motion, phone (390x844)
+
+- PASS stickers on screen are moving: 6 of 6
+- PASS phone: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
+- PASS circles on a stop pulse: 227 to 256 px
+- PASS console: no errors or warnings
+
+
+### Motion, small phone (320x568)
+
+- PASS small phone: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
+- PASS console: no errors or warnings
+
+
+### Motion, phone on its side (844x390)
+
+- PASS phone on its side: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
+- PASS console: no errors or warnings
+
+
+### Motion, desktop (1280x1000)
+
+- PASS desktop: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
+- PASS console: no errors or warnings
+
+
+### Motion switched off in the system
+
+- PASS reduced motion: nothing loops: 0 loops
+- PASS reduced motion: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
 - PASS console: no errors or warnings

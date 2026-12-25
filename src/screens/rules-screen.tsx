@@ -52,14 +52,14 @@ export function RulesScreen() {
           <Copy size="lead" style={styles.text}>
             One of you holds the phone on your forehead, screen facing out. Everybody else acts the word, hums it or describes it. Saying part of it or spelling it does not count.
           </Copy>
-          <Sticker name="tok-phone" height={212} style={styles.tok} />
+          <Sticker name="tok-phone" alive height={212} style={styles.tok} />
         </View>
       </View>
       <TiltPractice />
       {PARTS.map((part, i) => (
         <View key={part.art} style={[styles.part, i % 2 === 1 && styles.flip]}>
           <View style={styles.art}>
-            <Sticker name={part.art} area={part.area} lean={part.lean} />
+            <Sticker name={part.art} alive area={part.area} lean={part.lean} />
           </View>
           <View style={styles.text}>
             <Big lines={part.title} size={size} level={2} />

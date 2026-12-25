@@ -70,10 +70,15 @@ The road is home. The dock holds Road, My decks, a play button, Teams and Rules.
 
 ## Motion
 
-- The combi drives to the stop you last opened when you come back to the road. It shows where you are and never blocks a tap.
+The owner's rule (25 December 2026): there is always some motion on screen. It outranks the usual advice against motion that loops. So it has to stay small, and it has to belong to the thing that moves.
+
+- The combi drives as the road scrolls: from the corner to the first stop, on to the next, and back again when you scroll up. It lingers at each stop, rolls to the nearest one when the page rests, and faces the way it drives. The circles light up behind the stop it is heading for.
+- Every sticker moves the way the real thing would: the tree sways, the tyre rocks, the taxi idles, the concertina breathes. One table, `src/components/moves.ts`. On the road only the ones near the screen move.
+- The circles beat like a toktokkie: two taps and a rest, from the middle outwards. The same circles sit behind the word in a round.
 - The countdown is a robot (traffic light): red, amber, green.
 - Right floods the screen green, pass floods it black, so the people acting see it too.
-- Everything else is a quick press or fade. One easing curve, 120 to 320 ms. Reduced motion turns movement into fades.
+- Everything else is a quick press or fade. One easing curve, 120 to 320 ms. Reduced motion stops every loop, and the combi moves without driving.
+- A round can always be stopped: a cross in the corner during the lights and beside the word opens the roadblock, with drive on, end and score, or leave with no score. It never leaves at once, because the phone is on somebody's forehead.
 
 ## What the app asks of a phone
 

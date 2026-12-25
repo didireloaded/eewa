@@ -13,8 +13,8 @@ const decks = await Promise.all(
   }),
 );
 
-test('there are thirteen stops with at least forty words each', () => {
-  assert.equal(decks.length, 13);
+test('there are seventeen stops with at least forty words each', () => {
+  assert.equal(decks.length, 17);
   for (const d of decks) assert.ok(d.words.length >= 40, `${d.file} has ${d.words.length}`);
 });
 
@@ -25,6 +25,20 @@ test('no word appears twice in a deck', () => {
     assert.deepEqual(twice, [], d.file);
     assert.ok(ids.every(Boolean), `${d.file} has an empty word`);
   }
+});
+
+test('mixing decks never brings the same card twice', () => {
+  const home = new Map<string, string>();
+  const shared: string[] = [];
+  // The deck for small children repeats easy words on purpose.
+  for (const d of decks.filter((deck) => deck.file !== 'kids.ts')) {
+    for (const { id } of d.words) {
+      const other = home.get(id);
+      if (other) shared.push(`${id} in ${other} and ${d.file}`);
+      home.set(id, d.file);
+    }
+  }
+  assert.deepEqual(shared, []);
 });
 
 test('words and meanings follow the house style', () => {

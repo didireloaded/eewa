@@ -41,7 +41,7 @@ export function Splash({ stage, word, label, art, dark }: Props) {
           <Big lines={lines} size={size} align="center" tone={dark ? color.paper : color.ink} hidden />
         </View>
         <View style={[styles.stand, { bottom: wide ? -tall * 0.05 : height * 0.5 - tall * 1.02 }]}>
-          <Sticker name={art} height={tall} />
+          <Sticker name={art} alive height={tall} />
         </View>
       </Animated.View>
     </View>

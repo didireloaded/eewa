@@ -63,7 +63,7 @@ function Results({ round }: { round: Round }) {
         </View>
         <View style={[styles.art, low && styles.artLow]}>
           <Rings size={low ? 172 : 236} />
-          <Sticker name={points > 0 ? 'tok-cheer' : 'tok-nope'} area={low ? 116 : 164} lean={4} />
+          <Sticker alive name={points > 0 ? 'tok-cheer' : 'tok-nope'} area={low ? 116 : 164} lean={4} />
         </View>
       </View>
 

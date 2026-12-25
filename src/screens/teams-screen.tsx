@@ -86,7 +86,7 @@ function Lineup() {
                 <RoundButton icon={on ? 'check' : 'plus'} tone={on ? 'ink' : 'paper'} label={on ? `${nameOf(id)} is playing. Leave them out` : `Let ${nameOf(id)} play`} aria-pressed={on} onPress={() => toggle(id)} />
               </View>
               <View pointerEvents="none" style={styles.animal}>
-                <Sticker name={id} area={short ? 68 : 80} style={!on && styles.faint} />
+                <Sticker name={id} alive={on} area={short ? 68 : 80} style={!on && styles.faint} />
               </View>
             </View>
           );
@@ -139,7 +139,7 @@ function Halfway({ game }: { game: Match }) {
         </View>
         <View style={styles.upArt}>
           <Rings size={232} />
-          <Sticker name={team.id} area={158} />
+          <Sticker name={team.id} alive area={158} />
         </View>
       </View>
       <View style={styles.actions}>
@@ -182,7 +182,7 @@ function Final({ game }: { game: Match }) {
         <View style={[styles.podium, crowd && styles.crowd, { width: room, height: room * 1.1, marginTop: -size * CAP_HEIGHT }]}>
           <Rings size={room * 1.6} />
           {best.map((team, i) => (
-            <Sticker key={team.id} name={team.id} area={area} lean={(i % 2 === 0 ? -1 : 1) * (single ? 0 : 5)} style={i > 0 && !crowd && styles.beside} />
+            <Sticker key={team.id} alive name={team.id} area={area} lean={(i % 2 === 0 ? -1 : 1) * (single ? 0 : 5)} style={i > 0 && !crowd && styles.beside} />
           ))}
         </View>
       </View>

@@ -1,6 +1,8 @@
 // Written by art/sticker.py. ratio is width over height.
 export const ART = {
+  boombox: { source: require('../../assets/art/boombox.webp'), ratio: 1.093 },
   bubbles: { source: require('../../assets/art/bubbles.webp'), ratio: 1.058 },
+  cake: { source: require('../../assets/art/cake.webp'), ratio: 0.907 },
   cards: { source: require('../../assets/art/cards.webp'), ratio: 1.236 },
   combi: { source: require('../../assets/art/combi.webp'), ratio: 1.123 },
   concertina: { source: require('../../assets/art/concertina.webp'), ratio: 1.676 },
@@ -9,6 +11,7 @@ export const ART = {
   flamingo: { source: require('../../assets/art/flamingo.webp'), ratio: 0.898 },
   helmet: { source: require('../../assets/art/helmet.webp'), ratio: 1.117 },
   medal: { source: require('../../assets/art/medal.webp'), ratio: 0.683 },
+  megaphone: { source: require('../../assets/art/megaphone.webp'), ratio: 1.303 },
   north: { source: require('../../assets/art/north.webp'), ratio: 0.645 },
   oryx: { source: require('../../assets/art/oryx.webp'), ratio: 0.665 },
   padkos: { source: require('../../assets/art/padkos.webp'), ratio: 0.976 },
@@ -20,6 +23,7 @@ export const ART = {
   sheep: { source: require('../../assets/art/sheep.webp'), ratio: 1.068 },
   stop: { source: require('../../assets/art/stop.webp'), ratio: 0.623 },
   taxi: { source: require('../../assets/art/taxi.webp'), ratio: 1.445 },
+  television: { source: require('../../assets/art/television.webp'), ratio: 0.840 },
   'tok-cheer': { source: require('../../assets/art/tok-cheer.webp'), ratio: 0.797 },
   'tok-nope': { source: require('../../assets/art/tok-nope.webp'), ratio: 1.020 },
   'tok-phone': { source: require('../../assets/art/tok-phone.webp'), ratio: 0.752 },

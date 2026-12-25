@@ -11,7 +11,7 @@ import { color, space } from '@/theme/tokens.ts';
 export function Breakdown({ retry }: ErrorBoundaryProps) {
   return (
     <View role="alert" style={styles.page}>
-      <Sticker name="tyre" area={180} lean={6} />
+      <Sticker name="tyre" alive area={180} lean={6} />
       <Big lines={['Flat', 'tyre']} size={80} align="center" level={1} />
       <Copy size="lead" center style={styles.text}>
         This screen stopped working. Your decks and scores are safe.

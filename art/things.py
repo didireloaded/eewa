@@ -485,7 +485,101 @@ def seal():
     tube([(-.10, -.795, 1.70), (0, -.81, 1.66), (.10, -.795, 1.70)], .02, mat('#3B3550', .5, .2))
 
 
+def boombox():
+    body, dark, steel, gold = mat(CORAL, .3, .7), mat('#2B2140', .45, .4), mat('#D5DCE8', .25, .6, metal=.6), mat(SUN, .3, .6)
+    puff((0, 0, 1.0), (1.72, .46, .88), body, e=.24, e2=.24)
+    box((0, -.40, 1.56), (2.9, .16, .30), mat(CREAM, .4, .4), bevel=.05)
+    for s in (-1, 1):
+        with at((s * 1.02, -.44, .88), (90, 0, 0)):
+            cyl((0, 0, 0), .60, .16, steel, bevel=.05)
+            cyl((0, 0, .06), .51, .12, dark, bevel=.04)
+            ring((0, 0, .12), .36, .045, mat('#4A3D66', .5, .3))
+            ball((0, 0, .11), (.20, .20, .13), gold)
+    box((0, -.46, .92), (.66, .10, .50), dark, bevel=.05)
+    for x in (-.14, .14):
+        with at((x, -.52, .94), (90, 0, 0)):
+            cyl((0, 0, 0), .10, .05, mat(WHITE, .3, .5), bevel=.02)
+    for i in range(5):
+        box((-.26 + i * .13, -.48, .54), (.10, .12, .11), mat(WHITE, .3, .6) if i != 2 else gold, bevel=.025)
+    for x in (-1.16, 1.16):
+        with at((x, -.52, 1.56), (90, 0, 0)):
+            cyl((0, 0, 0), .11, .12, dark, bevel=.03)
+    box((0, -.485, 1.56), (1.5, .03, .13), dark, bevel=.02)
+    box((.24, -.505, 1.56), (.05, .03, .17), body, bevel=.01)
+    tube([(-1.34, 0, 1.70), (-1.30, 0, 2.28), (-1.05, 0, 2.42), (1.05, 0, 2.42), (1.30, 0, 2.28), (1.34, 0, 1.70)], .10, dark)
+    tube([(1.50, .22, 1.7), (2.05, .22, 2.9)], .045, steel)
+    ball((2.05, .22, 2.92), .10, gold)
+
+
+def megaphone():
+    red, white, dark, gold = mat(CORAL, .28, .7), mat(WHITE, .25, .7), mat('#2B2140', .45, .4), mat(SUN, .3, .6)
+    with at((0, 0, 1.3), (0, -78, 0)):
+        lathe([(0, -.95), (.34, -.95), (.40, -.88), (.42, -.35), (.52, .10), (.80, .75), (1.22, 1.42), (1.30, 1.50), (1.22, 1.53), (.70, .80), (.30, .20), (0, .15)], red)
+        lathe([(.445, -.30), (.47, -.28), (.555, .10), (.60, .22), (.56, .22), (.44, -.2)], white)
+        ring((0, 0, 1.48), 1.25, .095, white)
+        ball((0, 0, .72), (.30, .30, .36), gold)
+        cyl((0, 0, -1.0), .30, .22, dark, bevel=.06)
+    tube([(.30, 0, .92), (.36, 0, .46), (.50, 0, .02)], .17, dark)
+    tube([(.62, 0, .98), (.98, 0, .72), (.86, 0, .30), (.48, 0, .20)], .06, dark)
+    for a, z0 in ((24, .36), (0, .0), (-24, -.36)):
+        r = math.radians(a)
+        c, s = math.cos(r), math.sin(r)
+        tube([(-1.95 * c - .12, 0, 1.62 + 1.95 * s), (-2.55 * c - .12, 0, 1.62 + 2.55 * s)], .10, gold)
+
+
+def cake():
+    icing, pink, gold = mat('#FFF9F0', .35, .5, sss=.1), mat('#F2559A', .32, .6), mat(SUN, .22, .7, metal=.55)
+    cyl((0, 0, .07), 1.62, .14, gold, bevel=.05)
+    for z, r, h in ((.52, 1.32, .76), (1.24, .96, .68), (1.88, .62, .60)):
+        cyl((0, 0, z), r, h, icing, bevel=.10)
+        cyl((0, 0, z - h / 2 + .13), r + .025, .20, pink, bevel=.03)
+        n = max(9, round(r * 15))
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            ball((r * math.cos(a), r * math.sin(a), z - h / 2 + .30), .06, gold, seg=20)
+        m = max(7, round(r * 9))
+        for i in range(m):
+            a = 2 * math.pi * (i + .5) / m
+            drop = .15 if i % 2 else .24
+            ball((r * .985 * math.cos(a), r * .985 * math.sin(a), z + h / 2 - .10), (.13, .10, drop), pink, seg=28)
+        cyl((0, 0, z + h / 2 - .02), r + .035, .17, pink, bevel=.08)
+    for x, y, z in ((-.80, -.86, .98), (.62, -.54, 1.64)):
+        for dx, dz in ((0, 0), (.20, .03), (.10, .16)):
+            ball((x + dx, y, z + dz), .13, mat(CORAL, .35, .5), seg=28)
+    with at((-.15, 0, 2.52), (90, 0, 14)):
+        ring((0, 0, 0), .32, .075, gold)
+    with at((.20, -.05, 2.50), (90, 0, -20)):
+        ring((0, 0, 0), .32, .075, gold)
+    ball((.24, -.05, 2.90), (.12, .12, .13), mat('#BFE6FF', .08, 1))
+
+
+def television():
+    wood, dark, steel, gold = mat('#B5652B', .4, .5), mat('#2B2140', .45, .4), mat('#D5DCE8', .25, .6, metal=.6), mat(SUN, .3, .6)
+    puff((0, 0, 1.25), (1.55, .72, 1.02), wood, e=.22, e2=.24)
+    box((0, -.64, 1.25), (2.72, .18, 1.70), mat(CREAM, .4, .4), bevel=.09)
+    puff((-.34, -.70, 1.27), (.93, .12, .70), dark, e=.3, e2=.4)
+    for i, c in enumerate((WHITE, SUN, '#35C7E8', '#4FC96A', '#F2559A', '#E8483F', '#3A5BE0')):
+        box((-.34 + (i - 3) * .235, -.80, 1.27), (.237, .05, 1.02), mat(c, .25, .7, emit=.25), bevel=.004)
+    for z, r in ((1.72, .17), (1.24, .17)):
+        with at((.98, -.76, z), (90, 0, 0)):
+            cyl((0, 0, 0), r, .16, dark, bevel=.04)
+            box((0, 0, .09), (.05, r * 1.5, .06), gold, bevel=.01)
+    for i in range(4):
+        box((.98, -.75, .90 - i * .10), (.40, .05, .045), dark, bevel=.015)
+    for x in (-1.0, 1.0):
+        for y in (-.36, .36):
+            tube([(x, y, .34), (x * 1.18, y, -.18)], [.11, .07], dark)
+    cyl((0, 0, 2.28), .26, .14, dark, bevel=.05)
+    for s, h in ((-1, 3.45), (1, 3.25)):
+        tube([(s * .06, 0, 2.30), (s * .92, 0, h)], .045, steel)
+        ball((s * .92, 0, h), .10, gold)
+
+
 THINGS = {
+    'boombox': (boombox, {}),
+    'megaphone': (megaphone, dict(az=-14)),
+    'cake': (cake, dict(el=16)),
+    'television': (television, {}),
     'december': (december, dict(az=-22, el=12)),
     'north': (north, dict(az=-15, el=4)),
     'elephant': (elephant, dict(az=-34, el=9)),

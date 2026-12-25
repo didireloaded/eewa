@@ -12,10 +12,8 @@ export default [
   'Christmas tree',
   'Christmas lunch',
   'Father Christmas',
-  'Secret Santa',
   'Wrapping presents',
   "New Year's Eve",
-  'Countdown',
   'Fireworks',
   'Promising to start gym in January',
   'Thunderstorm',
@@ -45,4 +43,7 @@ export default [
   'Queue at the ATM',
   'Going to the village',
   'Hugging everyone goodbye',
+  'December boss | Buys for everybody until the money is gone',
+  'Pilchards in January',
+  'Praying for rain, then complaining',
 ];

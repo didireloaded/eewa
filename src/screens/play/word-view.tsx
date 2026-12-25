@@ -4,9 +4,10 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSeque
 
 import type { StageSize } from './stage.tsx';
 import { Big } from '@/components/big.tsx';
-import { Pill } from '@/components/buttons.tsx';
+import { Pill, RoundButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
 import { Press } from '@/components/press.tsx';
+import { Rings } from '@/components/rings.tsx';
 import { SpeedSign } from '@/components/speed-sign.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { fitWord } from '@/game/fit.ts';
@@ -46,6 +47,7 @@ export function WordView({ stage, word, left, right, tapping, onAnswer, onPause 
 
   return (
     <View style={styles.fill}>
+      <Rings size={Math.max(width, height) * 0.92} />
       <View style={[styles.word, { top, bottom, left: side, right: side }]}>
         <Big lines={lines} size={size} align="center" label={word} />
       </View>
@@ -55,6 +57,9 @@ export function WordView({ stage, word, left, right, tapping, onAnswer, onPause 
             <SpeedSign value={left} size={sign} />
           </Animated.View>
         </Press>
+      </View>
+      <View style={[styles.stop, { left: side, top: insets.top + space.md }]}>
+        <RoundButton icon="close" label="Stop this round" onPress={onPause} />
       </View>
       {closing ? (
         <Animated.View aria-hidden pointerEvents="none" style={[styles.tok, { right: tapping ? 4 : side - 8, bottom: -height * 0.12 }, stamp]}>
@@ -80,7 +85,8 @@ export function WordView({ stage, word, left, right, tapping, onAnswer, onPause 
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
+  fill: { flex: 1, overflow: 'hidden' },
+  stop: { position: 'absolute' },
   word: { position: 'absolute', justifyContent: 'center' },
   top: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   tok: { position: 'absolute' },
