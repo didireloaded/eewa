@@ -32,5 +32,4 @@ npm start
 
 - On a real phone only the tilt has been tried (25 December 2026, it works). Sound, vibration and screen turning still need a look.
 - The words need reading by people who speak the languages. Facts in Legends and Landmarks were looked up on 24 and 25 December 2026.
-- The icon in `assets/images` is a placeholder until the owner picks one.
 - No store listing, privacy page or app identifier.

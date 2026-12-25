@@ -27,7 +27,7 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - R-02 PASS: no em dash in the app, its settings or its notes.
 - R-03 PASS: nothing overflows at the sizes in `DESIGN.md`. No pressed control is under 44 px.
 - R-17, R-18, R-36 PASS: the only numbers are word counts from the decks. No reviews, users or claims.
-- R-23 PASS: the look follows the owner's two references. The app icon is a placeholder and is on the open list.
+- R-23 PASS: the look follows the owner's two references. The owner chose the app icon, Tok winking, from three drawings on 25 December 2026. Looked at in iPhone, round, square and one-colour shapes; not yet on a real home screen.
 - R-24 PASS: all five dock items open a page.
 - R-25 PASS: ink on the five colours 6.3 to 12.0, white on ink 18.3, ink on the red screen 5.7.
 - R-26, R-35 PASS in Chrome: see the list below. On a phone only the tilt has been tried.

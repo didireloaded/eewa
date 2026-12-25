@@ -105,3 +105,4 @@ Flags as decoration, tribal pattern borders, safari clichés as background, emoj
 - Ink text only: contrast on bright colour, in sunlight.
 - Real colour fields: guests recognise a stop by colour before reading it.
 - 3D stickers: modelled in Blender for this app (`art/`), so they share one light and belong together.
+- Tok's winking face as the icon: he knows the word and may not say it. Made by `art/icon.py`; Android gets a smaller Tok so a round icon never cuts his antennae.

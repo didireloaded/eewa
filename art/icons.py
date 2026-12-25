@@ -99,6 +99,8 @@ def combi():
 
 SCENES = {
     'tok': (lambda: beetle('wink'), dict(az=-7, el=4, keep=lambda p: p.z > 2.0 and abs(p.x) < 1.0)),
+    # The whole of him, for Android, where the edge of the picture can move into view.
+    'tok-whole': (lambda: beetle('wink'), dict(az=-7, el=4)),
     'tick': (tick, dict(az=-16, el=14)),
     'combi': (combi, dict(az=-13, el=8, keep=lambda p: p.z > .10)),
 }
