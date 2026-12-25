@@ -21,4 +21,8 @@ export default [
   'Bat-eared fox', 'Wild dog', 'Buffalo',
   'Dik-dik | One of the smallest antelopes',
   'Mongoose', 'Tortoise', 'Bat',
+  'Making fire with sticks',
+  'Bow and arrow',
+  'Setting a snare',
+  'Drinking water from an ostrich egg',
 ];

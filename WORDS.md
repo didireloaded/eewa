@@ -29,6 +29,17 @@ On 25 December 2026 the owner supplied a pack of 753 entries. 168 cards came fro
 
 Added and worth a speaker's look: Hakahana, Moro, Siestog, Efundja, Omakunde, Oshikandela, Gramadoelas.
 
+## Cards added for the categories
+
+On 26 December 2026, 168 cards were added for the six categories that were short: celebrities, politics, headlines, sports, places and culture. Facts came from Wikipedia and from search results that quote The Namibian, New Era, Namibian Sun, NBC and foreign newspapers. Most of those articles were read as excerpts, not in full.
+
+- Left out: public figures for whom an arrest came up in the search, and people too little known to guess.
+- Left out: stories about deaths and victims, and names of people in court cases.
+- Worth a speaker's look: Outjina, Omuhiva, Otjikaiva, Ohorokova, Okuruwo, Otjize, Omagongo.
+- These will date: Prime Minister, Vice President, Minister of Information, Namibia Air, Netball World Cup 2027, Free university.
+
+Pages used: https://en.wikipedia.org/wiki/List_of_Namibians, https://en.wikipedia.org/wiki/Sport_in_Namibia, https://en.wikipedia.org/wiki/2024_in_Namibia, https://ich.unesco.org/en/RL/oshituthi-shomagongo-marula-fruit-festival-01089, https://www.namibian.com.na/desert-jewels-qualify-for-2027-world-cup/, https://neweralive.na/namibia-registers-first-afcon-win-2, https://www.africanews.com/2024/04/26/namibia-tourists-pose-naked-at-big-daddy-dune-in-namib-desert-govt-expresses-anger, https://www.aljazeera.com/news/2022/11/23/namibia-pulls-down-statue-of-german-colonial-officer
+
 ## Main sources
 
 - Gerald Stell, "Urban Youth Style or Emergent Urban Vernacular? The Rise of Namibia's Kasietaal" (Language Matters, 2020): https://ira.lib.polyu.edu.hk/handle/10397/98102

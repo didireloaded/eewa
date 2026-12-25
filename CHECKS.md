@@ -285,3 +285,9 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - Keyboard, 1280x900 (4): Tab reaches all 20 controls in order with a focus ring, Space picks, Enter plays, Escape goes back.
 - Motion (3): all ten stickers move, and none do with reduced motion.
 - Looked at in 320x568, 390x844, 844x390 and 1280x900.
+
+### New cards for the categories (26 December 2026)
+
+- PASS: types, lint and 59 tests, browser, iPhone and Android builds.
+- PASS: production build in the desktop app's browser pane. All ten counts, one card at 844x390, eight Celebrities cards and a round of five mixed categories (20 cards, no repeat) at 568x320, no console messages.
+- NOT RUN: the full browser click-through from 25 December (only words and labels changed), a real phone.

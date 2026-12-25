@@ -62,4 +62,9 @@ export default [
   'Mother calling you home',
   'Grandmother chasing the children',
   'Hiding from your chores',
+  'Otjikaiva | Herero headdress shaped like cow horns',
+  'Ohorokova | The long Herero dress',
+  'Herero Day | Yearly procession in Okahandja',
+  'Gaob Festival | The Witbooi gathering in Gibeon',
+  'Okuruwo | The holy fire that is kept burning',
 ];

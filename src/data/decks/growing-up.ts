@@ -53,4 +53,5 @@ export default [
   'First-year student',
   'Born-free | Born after independence in 1990',
   'The Gods Must Be Crazy | The film with the bottle that falls from the sky',
+  'Owela | Board game with rows of holes and small stones',
 ];

@@ -1,6 +1,6 @@
 # Eewa
 
-Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Seventeen decks (1,018 words) sit along the B1 from Oshikango to Noordoewer.
+Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Seventeen decks (1,186 words) sit along the B1 from Oshikango to Noordoewer.
 
 ## Run it
 

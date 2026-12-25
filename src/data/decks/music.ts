@@ -22,4 +22,7 @@ export default [
   'Dancing behind the bride',
   'Sokkie | Partner dancing, often in socks',
   'Winning a NAMA | A Namibian Annual Music Award',
+  'Outjina | Herero dance for men',
+  'Omuhiva | Herero dance for women',
+  'Wika | The Windhoek carnival',
 ];

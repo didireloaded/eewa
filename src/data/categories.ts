@@ -37,17 +37,26 @@ const CHIEFS = ['Hendrik Witbooi', 'Samuel Maharero', 'Jonker Afrikaner', 'Mandu
 const LEADERS = [
   'Sam Nujoma', 'Hifikepunye Pohamba', 'Hage Geingob', 'Nangolo Mbumba', 'Netumbo Nandi-Ndaitwah', 'Saara Kuugongelwa',
   'McHenry Venaani', 'Panduleni Itula', 'Job Amupanda', 'Bernadus Swartbooi',
+  'Elijah Ngurare', 'Lucia Witbooi', 'Emma Theofelus', 'Libertina Amathila', 'Theo-Ben Gurirab', 'Nahas Angula', 'Nickey Iyambo', 'Dirk Mudge',
+  'Andimba Toivo ya Toivo',
 ];
 const TEAMS = ['The Brave Warriors', 'The Brave Gladiators', 'The Welwitschias'];
 const ATHLETES = [
   'Frankie Fredericks', 'Christine Mboma', 'Beatrice Masilingi', 'Helalia Johannes', 'Agnes Samaria', 'Johanna Benson', 'Ananias Shikongo',
   'Harry Simon', 'Paulus Moses', 'Julius Indongo', 'Dan Craven', 'Collin Benjamin', 'Peter Shalulile', 'Deon Hotto', 'Ryan Nyambe',
   'Gerhard Erasmus', 'David Wiese', 'Ruben Trumpelmann', 'Zane Green',
+  'Jacques Burger', 'Johan Deysel', 'Eugene Jantjies', 'Percy Montgomery', 'Trevor Dodds', 'Luketz Swartbooi', 'Tjipekapora Herunga',
+  'Paulus Ambunda', 'Jeremiah Nakathila', 'Ali Nuumbembe', 'Razundara Tjikuzu', 'Ricardo Mannetti', 'Eliphas Shivute', 'Prins Tjiueza',
+  'Bethuel Muzeu', 'Zenatha Coleman', 'Johannes Nambala', 'Lahja Ishitile', 'Alex Miller', 'Vera Looser', 'Gaby Ahrens', 'Jan Frylinck',
+  'JJ Smit', 'Bernard Scholtz', 'Rudie van Vuuren',
 ];
 const PERFORMERS = [
   'Jackson Kaujeua', 'Ras Sheehama', 'Gazza', 'The Dogg', 'Tate Buti', 'Stefan Ludik', 'Sunny Boy', 'EES', 'Gal Level', 'Lioness', 'Dillish Mathews',
   'Luis Munana', 'Lazarus Jacobs', 'Neville Basson', 'Lady May', 'Sally Boss Madam', 'Big Ben', 'Jericho', 'D-Naff', 'Top Cheri', 'KP Illest',
   'Oteya', 'Lize Ehlers', 'Adriano Visagie', 'David Ndjavera', 'N!xau',
+  'Elemotho', 'Shishani', 'Juanita du Plessis', 'Riana Nel', 'Nianell', 'TeQuila', 'Ann Singer', 'Tre Van Die Kasie', 'Quido', 'Shax Champion',
+  'Mapuzza', 'Rose Blvc', 'Girley Jazama', 'Big Mitch', 'Bernhardt Jantze', 'Che Ulenga', 'Perivi Katjavivi', 'Selma Kamanya', 'Jameela Uiras',
+  'Johanna Swartbooi',
 ];
 const TOWN_PLACES = [
   'Independence Avenue', 'Single Quarters', 'Zoo Park', 'Post Street Mall', 'Goreangab Dam', 'Soweto Market', 'Wernhil',
@@ -66,6 +75,10 @@ export const PICKS: Record<CategoryKey, Choice> = {
       'Press conference', 'No comment', 'Ribbon cutting', 'Convoy with blue lights', 'Parliament walkout', 'Politician dodging a journalist',
       'Counting the votes', 'Anti-Corruption Commission', 'Bank of Namibia', 'State House', 'Swapo', 'PDM', 'IPC', 'LPM', 'AR', 'Tintenpalast',
       'Heroes\u2019 Acre', 'Home Affairs', 'NaTIS', 'NamRA queue', 'President', 'Born-free', 'Pension queue', 'National anthem',
+      'Prime Minister', 'Vice President', 'Speaker of parliament', 'The mace', 'National Council', 'Regional governor', 'Councillor', 'Mayor',
+      'Swearing-in ceremony', 'Supreme Court', 'The constitution', 'Coat of arms', 'Swanu', 'UDF', 'NEFF', 'Removing the speaker',
+      'Opposition benches', 'Polling station', 'Campaigning door to door', 'Kissing a baby for votes', 'Empty seats in parliament',
+      'Independence Day', 'Minister fired', 'Speaker walks out', 'Free university', 'Visa on arrival',
     ],
   },
   headlines: {
@@ -77,6 +90,11 @@ export const PICKS: Record<CategoryKey, Choice> = {
       'Pyramid scheme', 'Flying snake', 'Dog-headed pig monster', 'Tender', 'Tenderpreneur', 'Politician dodging a journalist', 'Counting the votes',
       'Press conference', 'No comment', 'Breaking news', 'Radio phone-in', 'SMS page', 'Beating South Africa at cricket', 'Cricket World Cup 2027',
       'Anti-Corruption Commission',
+      'Speaker walks out', 'Elephant meat for drought relief', 'Naked tourists on Big Daddy', 'Tyre tracks at Sossusvlei', 'Statue taken down',
+      'Rider statue', 'Toto playing in the desert', 'Free university', 'Visa on arrival', 'Chicken import ban', 'Beating Tunisia at Afcon',
+      'Home game in another country', 'Green hydrogen', 'Namibia Air', 'Minister fired', 'Unpaid water bill',
+      'Journalist removed from State House', 'Mad Max in the desert', 'Angelina Jolie in Swakopmund', 'Miss Universe in Windhoek',
+      'Seal harvest', 'Councillor with a dictator\u2019s name', 'Fairy circles', 'Prison break', 'Stadium renovation', 'Removing the speaker',
     ],
   },
   places: { decks: ['places'], also: [...TOWN_PLACES, 'State House'] },
@@ -90,7 +108,7 @@ export const PICKS: Record<CategoryKey, Choice> = {
   },
   everyday: {
     decks: ['act', 'town', 'family'],
-    not: TOWN_PLACES,
+    not: [...TOWN_PLACES, 'Otjikaiva', 'Ohorokova', 'Herero Day', 'Gaob Festival', 'Okuruwo', 'Living museum'],
     also: [
       'China bag', 'Packing the car', 'Mattress on the roof', 'Full combi', 'Roadblock', 'Queue at the ATM', 'Broke in January', 'Hugging everyone goodbye',
       'Arriving at a braai without meat', 'Lighting a fire in the wind', 'Braai', 'Hostel matron', 'Sent to the shop', 'Home before the lights come on',
@@ -101,6 +119,7 @@ export const PICKS: Record<CategoryKey, Choice> = {
     also: [
       ...PERFORMERS, 'The Gods Must Be Crazy', 'GMP or Mshasho', 'Miss Namibia', 'Windhoek Show', 'Oktoberfest', 'Marula festival', 'Ongwediva Trade Fair',
       'Losing your phone at a festival', 'Afterparty', 'DJ', 'Comedian', 'News reader', 'Weather presenter', 'Wedding MC', 'Radio phone-in', 'Time check',
+      'Mad Max in the desert', 'Miss Universe in Windhoek', 'Toto playing in the desert',
     ],
   },
   sports: {
@@ -109,6 +128,9 @@ export const PICKS: Record<CategoryKey, Choice> = {
       'Football stadium', 'Sam Nujoma Stadium', 'Football on sand', 'Barefoot football', 'Goalposts made of stones', 'Going home with the ball',
       'Beating South Africa at cricket', 'Cricket World Cup 2027', 'Vuvuzela', 'Tyre racing', 'Sack race', 'Sports day', 'Skipping rope',
       'Sandboarding down a dune', 'Riding a horse',
+      'Desert Dash', 'Desert Jewels', 'Netball World Cup 2027', 'COSAFA Cup', 'African Stars', 'Black Africa', 'Blue Waters', 'Eleven Arrows',
+      'Inline hockey', 'Independence Stadium', 'Windsurfing record at Lüderitz', 'Beating Tunisia at Afcon', 'Home game in another country',
+      'Stadium renovation',
     ],
   },
   culture: {
@@ -119,6 +141,9 @@ export const PICKS: Record<CategoryKey, Choice> = {
       'Ululating', 'Nama stap', 'Langarm', 'Oviritje', 'Shambo', 'Ma/gaisa', 'Church choir', 'Going to the village', 'Shaking hands with the whole family',
       'Stirring oshifima', 'Wood carver', 'Cattle herder', 'Tossing stones', 'Karakul sheep', 'Veldskoene',
       'Meme', 'Tate', 'Heroes\u2019 Acre',
+      'Outjina', 'Omuhiva', 'Wika', 'Otjikaiva', 'Ohorokova', 'Herero Day', 'Gaob Festival', 'Okuruwo', 'Making fire with sticks',
+      'Bow and arrow', 'Setting a snare', 'Drinking water from an ostrich egg', 'Owela', 'Carnival float on Independence Avenue',
+      'Living museum',
     ],
   },
 };

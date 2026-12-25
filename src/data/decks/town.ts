@@ -72,4 +72,6 @@ export default [
   'NUST | Namibia University of Science and Technology',
   'Sam Nujoma Stadium | The football ground in Katutura',
   'Oktoberfest | Yes, Windhoek has one',
+  'Carnival float on Independence Avenue',
+  'Living museum | Where old skills are shown to visitors',
 ];
