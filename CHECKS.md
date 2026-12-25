@@ -4,9 +4,9 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 
 | Check | Result |
 | --- | --- |
-| Types, lint, 52 tests (`npm run check`) | PASS |
+| Types, lint, 59 tests (`npm run check`) | PASS |
 | iPhone, Android and browser bundles build | PASS |
-| Every control pressed, one at a time, and motion (165 steps, listed below) | PASS |
+| Every control pressed, one at a time, and motion (165 steps, listed below), and 34 more for Browse by category | PASS |
 | Keyboard only: reach, focus ring, Enter, Space, Escape, arrows | PASS |
 | Reduced motion: no loop runs, the combi still follows the page | PASS |
 | Frames per second against the version before the motion | PASS, no difference (30 for both, the limit of the test browser). Not measured on a phone |
@@ -274,3 +274,14 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - PASS reduced motion: nothing loops: 0 loops
 - PASS reduced motion: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
 - PASS console: no errors or warnings
+
+### Browse by category (summary, 25 December 2026, Google Chrome)
+
+34 passed, no console errors, no touch target under 44. The step by step output was not kept.
+
+- 390x844, touch (15): the way in from the road, each of the ten categories opens a round and leaving returns to the page, back button, back button when opened from a link, all four dock items.
+- Mixing (9): all ten picked, tray never covers the last card, taking one off, Clear, a category mixed with a road deck, 30 cards without a repeat, results, words left counts down on that category only. The first run failed two of these because the test tapped during the answer splash. It passed once the test waited.
+- Teams (3): a team turn from a category scores, and the next team gets the same category.
+- Keyboard, 1280x900 (4): Tab reaches all 20 controls in order with a focus ring, Space picks, Enter plays, Escape goes back.
+- Motion (3): all ten stickers move, and none do with reduced motion.
+- Looked at in 320x568, 390x844, 844x390 and 1280x900.

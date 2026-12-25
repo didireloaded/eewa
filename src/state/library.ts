@@ -1,3 +1,4 @@
+import { categoryById, categoryName } from '../data/categories.ts';
 import { STOPS, stopById, titleOf } from '../data/stops.ts';
 import { unseenCount } from '../game/bag.ts';
 import { deckProblems, wordKey, type PlayDeck } from '../game/words.ts';
@@ -19,6 +20,8 @@ export const fromOwn = (d: OwnDeck): ShelfDeck => ({
 export function findDeck(id: string): ShelfDeck | undefined {
   const stop = stopById(id);
   if (stop) return { id: stop.id, name: titleOf(stop), hue: stop.hue, art: stop.art, words: stop.words };
+  const category = categoryById(id);
+  if (category) return { id: category.id, name: categoryName(category), hue: category.hue, art: category.art, words: category.words };
   const own = ownDecks.get().find((d) => d.id === id);
   return own && fromOwn(own);
 }

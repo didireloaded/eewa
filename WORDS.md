@@ -13,6 +13,8 @@ The word lists were reworked on 25 December 2026. They draw on about 50 web sear
 
 Spelling and meaning of: Etse, Atata, Kamastag, Ndungu, Clipper, Block, Meter, Gazie, Shitukutuku, Koue enetjie, Oshakati Mambo, Walalepo, Ongiini, Ngapi, Matisa, Hande hande, Okuhepa, Tangi unene. Slang differs by street and by year.
 
+These words stay on the road but are kept out of the categories (`UNCONFIRMED` in `src/data/categories.ts`) until a speaker confirms them.
+
 ## The owner's content pack
 
 On 25 December 2026 the owner supplied a pack of 753 entries. 168 cards came from it, some reworded. Left out:

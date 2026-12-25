@@ -1,4 +1,4 @@
-import { router, useIsFocused } from 'expo-router';
+import { Link, router, useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -25,6 +25,7 @@ import { Big } from '@/components/big.tsx';
 import { Pill, RoundButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
 import { DOCK_SPACE, TRAY_SPACE } from '@/components/dock.tsx';
+import { Press } from '@/components/press.tsx';
 import { SaveNotice } from '@/components/save-notice.tsx';
 import { Sticker, stickerSize } from '@/components/sticker.tsx';
 import { STOPS } from '@/data/stops.ts';
@@ -36,7 +37,7 @@ import { playable } from '@/state/library.ts';
 import { seenWords } from '@/state/progress.ts';
 import { useStore } from '@/state/store.ts';
 import { trip } from '@/state/trip.ts';
-import { EDGE, PAGE, space, TARGET } from '@/theme/tokens.ts';
+import { color, EDGE, PAGE, space, TARGET } from '@/theme/tokens.ts';
 
 const NAME = 'EEWA';
 const NAME_WIDTH = widthOf(NAME);
@@ -134,6 +135,13 @@ export function RoadScreen() {
         <View style={[styles.corner, { top }]}>
           <RoundButton icon="sliders" label="Settings" onPress={() => router.push('/settings')} />
         </View>
+        <View style={[styles.browse, sideways ? { top: top + TARGET + space.sm, right: EDGE } : { top, left: EDGE }]}>
+          <Link href="/categories" asChild>
+            <Press aria-label="Browse by category" frame={styles.browseRing} style={styles.browsePill}>
+              <Copy weight="heavy">{sideways ? 'Categories' : 'Browse by category'}</Copy>
+            </Press>
+          </Link>
+        </View>
         <Big lines={[NAME]} size={nameSize} align="center" level={1} style={[styles.across, { top: nameTop }]} />
         <Sticker name="tok-wave" alive height={tok.height} style={[styles.tok, { top: tokTop, left: sideways ? EDGE : (width - tok.width) / 2 }]} />
         <View style={[styles.intro, { top: introTop }]}>
@@ -166,6 +174,9 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   column: { position: 'absolute', top: 0 },
   corner: { position: 'absolute', right: EDGE, zIndex: 1 },
+  browse: { position: 'absolute', zIndex: 1 },
+  browseRing: { borderRadius: TARGET / 2 },
+  browsePill: { height: TARGET, borderRadius: TARGET / 2, paddingHorizontal: space.xl, justifyContent: 'center', backgroundColor: color.paper },
   across: { position: 'absolute', left: 0, right: 0 },
   tok: { position: 'absolute' },
   intro: { position: 'absolute', left: EDGE, right: EDGE, gap: space.md, zIndex: 1 },

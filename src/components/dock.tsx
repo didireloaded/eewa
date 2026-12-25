@@ -43,6 +43,9 @@ const RIGHT: readonly Tab[] = [
   { href: '/rules', path: '/rules', label: 'Rules', icon: 'question' },
 ];
 
+/** Pages where decks can be picked. */
+const WITH_TRAY: readonly string[] = ['/', '/decks', '/categories'];
+
 /** Room to leave at the end of a page, so nothing hides behind the dock. */
 export const DOCK_SPACE = 136;
 /** And the extra that the trip tray takes once a deck is on it. */
@@ -116,7 +119,7 @@ export function Dock() {
   return (
     <View pointerEvents="box-none" style={styles.dock}>
       <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.92)', '#FFFFFF']} locations={[0, 0.45, 1]} style={styles.mist} />
-      {path === '/' || path === '/decks' ? <TripTray /> : null}
+      {WITH_TRAY.includes(path) ? <TripTray /> : null}
       <View role="navigation" style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12), transform: [{ scale }] }]}>
         <Pair tabs={LEFT} path={path} />
         <Press

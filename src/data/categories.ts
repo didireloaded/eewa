@@ -1,0 +1,160 @@
+import { STOPS } from './stops.ts';
+import { wordKey, type PlayDeck, type Word } from '../game/words.ts';
+import type { ArtName } from '../theme/art.ts';
+import type { Hue } from '../theme/tokens.ts';
+
+export type Category = PlayDeck & {
+  /** One or two lines, as they are set in the big headline. */
+  title: readonly [string] | readonly [string, string];
+  art: ArtName;
+  lean: number;
+  hue: Hue;
+};
+
+/**
+ * Local words whose spelling or meaning still needs a speaker. They stay on the
+ * road but not in a category. Take one off this list and off WORDS.md once a
+ * speaker has confirmed it.
+ */
+export const UNCONFIRMED: readonly string[] = [
+  'Etse', 'Atata', 'Kamastag', 'Ndungu', 'Clipper', 'Block', 'Meter', 'Gazie', 'Shitukutuku', 'Koue enetjie',
+  'Oshakati Mambo', 'Walalepo', 'Ongiini', 'Ngapi', 'Matisa', 'Hande hande', 'Okuhepa', 'Tangi unene',
+  'Hakahana', 'Moro', 'Siestog', 'Efundja', 'Omakunde', 'Oshikandela', 'Gramadoelas',
+];
+
+type CategoryKey = 'slang' | 'everyday' | 'celebrities' | 'politics' | 'headlines' | 'food' | 'entertainment' | 'sports' | 'places' | 'culture';
+
+type Choice = {
+  /** Whole decks from the road. */
+  decks?: readonly string[];
+  /** Cards from those decks that belong elsewhere. */
+  not?: readonly string[];
+  /** Single cards from other decks. */
+  also?: readonly string[];
+};
+
+const CHIEFS = ['Hendrik Witbooi', 'Samuel Maharero', 'Jonker Afrikaner', 'Mandume ya Ndemufayo', 'Hosea Kutako'];
+const LEADERS = [
+  'Sam Nujoma', 'Hifikepunye Pohamba', 'Hage Geingob', 'Nangolo Mbumba', 'Netumbo Nandi-Ndaitwah', 'Saara Kuugongelwa',
+  'McHenry Venaani', 'Panduleni Itula', 'Job Amupanda', 'Bernadus Swartbooi',
+];
+const TEAMS = ['The Brave Warriors', 'The Brave Gladiators', 'The Welwitschias'];
+const ATHLETES = [
+  'Frankie Fredericks', 'Christine Mboma', 'Beatrice Masilingi', 'Helalia Johannes', 'Agnes Samaria', 'Johanna Benson', 'Ananias Shikongo',
+  'Harry Simon', 'Paulus Moses', 'Julius Indongo', 'Dan Craven', 'Collin Benjamin', 'Peter Shalulile', 'Deon Hotto', 'Ryan Nyambe',
+  'Gerhard Erasmus', 'David Wiese', 'Ruben Trumpelmann', 'Zane Green',
+];
+const PERFORMERS = [
+  'Jackson Kaujeua', 'Ras Sheehama', 'Gazza', 'The Dogg', 'Tate Buti', 'Stefan Ludik', 'Sunny Boy', 'EES', 'Gal Level', 'Lioness', 'Dillish Mathews',
+  'Luis Munana', 'Lazarus Jacobs', 'Neville Basson', 'Lady May', 'Sally Boss Madam', 'Big Ben', 'Jericho', 'D-Naff', 'Top Cheri', 'KP Illest',
+  'Oteya', 'Lize Ehlers', 'Adriano Visagie', 'David Ndjavera', 'N!xau',
+];
+const TOWN_PLACES = [
+  'Independence Avenue', 'Single Quarters', 'Zoo Park', 'Post Street Mall', 'Goreangab Dam', 'Soweto Market', 'Wernhil',
+  'Eveline Street', 'Avis Dam', 'UNAM', 'NUST', 'Sam Nujoma Stadium',
+];
+
+/** Which cards belong where. A card may be in several, and always stays in its own deck. */
+export const PICKS: Record<CategoryKey, Choice> = {
+  slang: { decks: ['kasi', 'say'] },
+  celebrities: { decks: ['legends'], not: [...CHIEFS, ...LEADERS, ...TEAMS] },
+  politics: {
+    also: [
+      ...LEADERS, 'Monica Geingos', 'Point of order', 'Sleeping in parliament', 'Carried out of parliament', 'Cabinet reshuffle',
+      'Election that would not end', 'Queueing all day to vote', 'Ink on your thumb', 'Election poster', 'Rally T-shirt', 'First woman president',
+      'State of the nation address', 'Budget speech', 'Nationalisation', 'Land debate', 'Grey list', 'S and T', 'Tender', 'Tenderpreneur',
+      'Press conference', 'No comment', 'Ribbon cutting', 'Convoy with blue lights', 'Parliament walkout', 'Politician dodging a journalist',
+      'Counting the votes', 'Anti-Corruption Commission', 'Bank of Namibia', 'State House', 'Swapo', 'PDM', 'IPC', 'LPM', 'AR', 'Tintenpalast',
+      'Heroes\u2019 Acre', 'Home Affairs', 'NaTIS', 'NamRA queue', 'President', 'Born-free', 'Pension queue', 'National anthem',
+    ],
+  },
+  headlines: {
+    also: [
+      'Fishrot', 'Starlink', 'Sleeping in parliament', 'Carried out of parliament', 'Parliament walkout', 'Election that would not end',
+      'First woman president', 'Fixing your own road', 'Pothole as big as a pond', 'Taxi fare going up', 'Petrol price going up', 'Student protest',
+      'Miniskirt debate', 'Dress code at the mall', 'Nationalisation', 'Land debate', 'Air Namibia', 'Oil under the sea', 'Fire in Etosha',
+      'Grey list', 'Fake AI photo', 'Water cut off', 'Power cut', 'Holy water for sale', 'Anointing oil', 'Prophet on a big stage', 'WhatsApp stokvel',
+      'Pyramid scheme', 'Flying snake', 'Dog-headed pig monster', 'Tender', 'Tenderpreneur', 'Politician dodging a journalist', 'Counting the votes',
+      'Press conference', 'No comment', 'Breaking news', 'Radio phone-in', 'SMS page', 'Beating South Africa at cricket', 'Cricket World Cup 2027',
+      'Anti-Corruption Commission',
+    ],
+  },
+  places: { decks: ['places'], also: [...TOWN_PLACES, 'State House'] },
+  food: {
+    decks: ['padkos'],
+    also: [
+      'Oshifima', 'Oshikundu', 'Omagungu', 'Ombidi', 'Mahangu', 'Marula oil', 'Tombo', 'Braai', 'Bring and braai', 'Cooldrink', 'Watermelon', 'Potato salad',
+      'Christmas lunch', 'Leftovers', 'Pumpkin', 'Mielies', 'Grapes', 'Hanging up biltong', 'Show cake', 'Fireball sweet', 'NikNaks', 'Hostel food',
+      'Ice in a plastic bag',
+    ],
+  },
+  everyday: {
+    decks: ['act', 'town', 'family'],
+    not: TOWN_PLACES,
+    also: [
+      'China bag', 'Packing the car', 'Mattress on the roof', 'Full combi', 'Roadblock', 'Queue at the ATM', 'Broke in January', 'Hugging everyone goodbye',
+      'Arriving at a braai without meat', 'Lighting a fire in the wind', 'Braai', 'Hostel matron', 'Sent to the shop', 'Home before the lights come on',
+    ],
+  },
+  entertainment: {
+    decks: ['music'],
+    also: [
+      ...PERFORMERS, 'The Gods Must Be Crazy', 'GMP or Mshasho', 'Miss Namibia', 'Windhoek Show', 'Oktoberfest', 'Marula festival', 'Ongwediva Trade Fair',
+      'Losing your phone at a festival', 'Afterparty', 'DJ', 'Comedian', 'News reader', 'Weather presenter', 'Wedding MC', 'Radio phone-in', 'Time check',
+    ],
+  },
+  sports: {
+    also: [
+      ...ATHLETES, ...TEAMS, 'Referee', 'Goalkeeper', 'Arguing with the referee', 'Scoring the winning goal', 'Missing a penalty', 'Celebrating a goal',
+      'Football stadium', 'Sam Nujoma Stadium', 'Football on sand', 'Barefoot football', 'Goalposts made of stones', 'Going home with the ball',
+      'Beating South Africa at cricket', 'Cricket World Cup 2027', 'Vuvuzela', 'Tyre racing', 'Sack race', 'Sports day', 'Skipping rope',
+      'Sandboarding down a dune', 'Riding a horse',
+    ],
+  },
+  culture: {
+    decks: ['up-north'],
+    not: ['Bullfrog', 'Border post', 'Ongwediva Trade Fair', 'Pushing a car through sand'],
+    also: [
+      ...CHIEFS, 'Lobola talks', 'Counting the lobola cattle', 'Two weddings', 'Wedding tent', 'Singing until sunrise', 'Family meeting', 'Black tax',
+      'Ululating', 'Nama stap', 'Langarm', 'Oviritje', 'Shambo', 'Ma/gaisa', 'Church choir', 'Going to the village', 'Shaking hands with the whole family',
+      'Stirring oshifima', 'Wood carver', 'Cattle herder', 'Tossing stones', 'Karakul sheep', 'Veldskoene',
+      'Meme', 'Tate', 'Heroes\u2019 Acre',
+    ],
+  },
+};
+
+const held = new Set(UNCONFIRMED.map(wordKey));
+/** The deck for small children repeats easy words on purpose, so it is left aside. */
+const road = STOPS.filter((s) => s.id !== 'kids');
+const byKey = new Map<string, Word>(road.flatMap((s) => s.words.map((w) => [w.id, w] as const)));
+
+function collect({ decks = [], not = [], also = [] }: Choice): Word[] {
+  const out = new Set([...not.map(wordKey), ...held]);
+  const whole = road.filter((s) => decks.includes(s.id)).flatMap((s) => s.words);
+  const single = also.flatMap((text) => byKey.get(wordKey(text)) ?? []);
+  return [...new Set([...whole, ...single])].filter((w) => !out.has(w.id));
+}
+
+const category = (key: CategoryKey, title: Category['title'], art: ArtName, lean: number, hue: Hue): Category => ({
+  // The road already has a stop called places.
+  id: `cat-${key}`,
+  title, art, lean, hue,
+  words: collect(PICKS[key]),
+});
+
+export const CATEGORIES: readonly Category[] = [
+  category('slang', ['Namibian', 'slang'], 'bubbles', 4, 'sun'),
+  category('everyday', ['Everyday', 'Namibia'], 'taxi', -4, 'sky'),
+  category('celebrities', ['Celebrities'], 'tok-cheer', 3, 'coral'),
+  category('politics', ['Politics and', 'government'], 'megaphone', -4, 'leaf'),
+  category('headlines', ['Scandals and', 'headlines'], 'television', 3, 'iris'),
+  category('food', ['Food', 'and drinks'], 'padkos', -5, 'sun'),
+  category('entertainment', ['Music and', 'entertainment'], 'boombox', 4, 'sky'),
+  category('sports', ['Sports'], 'medal', 5, 'coral'),
+  category('places', ['Places and', 'landmarks'], 'quiver-tree', 3, 'leaf'),
+  category('culture', ['Namibian', 'culture'], 'north', 4, 'iris'),
+];
+
+export const categoryById = (id: string | undefined): Category | undefined => CATEGORIES.find((c) => c.id === id);
+
+export const categoryName = (c: Category): string => c.title.join(' ');

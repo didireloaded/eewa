@@ -19,6 +19,7 @@ npm start
 | --- | --- |
 | `src/data/decks` | The words. One line each: `Word` or `Word \| short meaning`. Change them here |
 | `src/data/stops.ts` | The seventeen stops: town, title, picture, colour |
+| `src/data/categories.ts` | Ten subjects that point at the cards in the decks, and the words held back until a speaker confirms them |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |
 | `src/screens`, `src/components` | What people see |

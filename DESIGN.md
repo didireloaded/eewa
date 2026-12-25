@@ -66,7 +66,7 @@ Shadow: one soft neutral shadow, only on things that sit above the page (dock, s
 
 ## Navigation
 
-The road is home. The dock holds Road, My decks, a play button, Teams and Rules. The play button says Surprise until decks are picked with their plus sign, then it plays those decks mixed. A stop opens full screen and swipes to the next one. Back always returns to the same place on the road, also when the stop was opened from a link.
+The road is home. The dock holds Road, My decks, a play button, Teams and Rules. The play button says Surprise until decks are picked with their plus sign, then it plays those decks mixed. A stop opens full screen and swipes to the next one. Browse by category, top left on the road, opens the same cards sorted into ten subjects. It is a second way in: a category plays, mixes and counts words like a deck, and no card is copied. Back always returns to the same place on the road, also when the stop was opened from a link.
 
 ## Motion
 
