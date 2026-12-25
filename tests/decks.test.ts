@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+
+import { fitWord } from '../src/game/fit.ts';
+import { MAX_WORD_LENGTH, parseWords } from '../src/game/words.ts';
+
+const dir = new URL('../src/data/decks/', import.meta.url);
+const decks = await Promise.all(
+  readdirSync(dir).map(async (file) => {
+    const lines = ((await import(new URL(file, dir).href)) as { default: string[] }).default;
+    return { file, lines, words: parseWords(lines) };
+  }),
+);
+
+test('there are thirteen stops with at least forty words each', () => {
+  assert.equal(decks.length, 13);
+  for (const d of decks) assert.ok(d.words.length >= 40, `${d.file} has ${d.words.length}`);
+});
+
+test('no word appears twice in a deck', () => {
+  for (const d of decks) {
+    const ids = d.words.map((w) => w.id);
+    const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual(twice, [], d.file);
+    assert.ok(ids.every(Boolean), `${d.file} has an empty word`);
+  }
+});
+
+test('words and meanings follow the house style', () => {
+  for (const d of decks) {
+    for (const line of d.lines) {
+      assert.ok(!/[\u2014\u2013]/.test(line), `dash in ${d.file}: ${line}`);
+      assert.ok(!/!(?!Nara)/.test(line), `exclamation mark in ${d.file}: ${line}`);
+      assert.ok(!/\.$/.test(line), `full stop at the end in ${d.file}: ${line}`);
+    }
+    for (const w of d.words) assert.ok(w.text.length <= MAX_WORD_LENGTH + 4, `${w.text} is too long`);
+  }
+});
+
+test('every word can be read from across a room on a small phone', () => {
+  for (const d of decks) {
+    for (const w of d.words) {
+      const { size } = fitWord(w.text, 540, 220);
+      assert.ok(size >= 64, `${w.text} would be ${size}px`);
+    }
+  }
+});
+
+test('people always come with a line saying who they are', () => {
+  const legends = decks.find((d) => d.file === 'legends.ts');
+  assert.ok(legends?.words.every((w) => w.meaning));
+});
+
+test('every picture a stop asks for exists', () => {
+  const source = readFileSync(new URL('../src/theme/art.ts', import.meta.url), 'utf8');
+  for (const [, file] of source.matchAll(/assets\/art\/([\w-]+\.webp)/g)) {
+    assert.ok(existsSync(new URL(`../assets/art/${file}`, import.meta.url)), file);
+  }
+});

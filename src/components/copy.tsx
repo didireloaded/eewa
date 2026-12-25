@@ -1,0 +1,23 @@
+import { Text, type TextProps } from 'react-native';
+
+import { color, font, type } from '@/theme/tokens.ts';
+
+const LINE = { small: 18, body: 22, lead: 24, title: 26 } as const;
+
+type Props = TextProps & {
+  size?: keyof typeof type;
+  weight?: 'regular' | 'strong' | 'heavy';
+  tone?: string;
+  center?: boolean;
+};
+
+/** Everything that is not a headline. */
+export function Copy({ size = 'body', weight = 'regular', tone = color.ink, center, style, ...rest }: Props) {
+  return (
+    <Text
+      maxFontSizeMultiplier={1.5}
+      {...rest}
+      style={[{ fontFamily: font[weight], fontSize: type[size], lineHeight: LINE[size], color: tone }, center && { textAlign: 'center' }, style]}
+    />
+  );
+}

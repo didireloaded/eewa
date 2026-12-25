@@ -1,0 +1,102 @@
+# Eewa design brief
+
+Forehead charades about Namibia. One person holds the phone on their forehead, everyone else acts the word out. Nod when you get it (Eewa), look up to skip it (Aaye).
+
+## Direction
+
+- **Product.** A party game for Namibian families and friends in the same room, on one phone, with no internet.
+- **Character.** Loud, glossy, cheeky.
+- **World.** The B1 from Oshikango to Noordoewer, as a table of toys: china bags, a wire car, a loaded combi.
+- **Moments.** The giant word during a round. The sticker waiting at each stop on the road.
+- **Signature.** Tok, a toktokkie beetle. Real toktokkies tap the ground to talk to each other, so Tok taps through the last ten seconds of every round.
+
+Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
+
+Look taken from two references the owner chose on 2026-12-24: candy colour fields fading to white, very large condensed black capitals, 3D characters with a white sticker edge, translucent rings behind one object, a black dock with white circles. We keep those qualities and none of their characters, badges or layouts.
+
+## Who and where
+
+Three to ten people, all ages, often outside in the sun or around a braai at night. The phone is read from two to four metres away. One hand is usually holding something else.
+
+Top tasks: pick a stop and play within two taps, read the word from across the room, know the score.
+
+## Colour
+
+Namibia's flag colours turned up to toy brightness. Each region of the road owns one.
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| sun | `#FFCB2E` | The north, Eewa brand, home, settings |
+| leaf | `#9BE15D` | Tsumeb to Otjiwarongo, rules |
+| sky | `#4E97FF` | Okahandja to Rehoboth, teams |
+| coral | `#FF7A75` | The south |
+| iris | `#9A94FF` | Decks people make themselves |
+| ink | `#17131F` | Text, dock, a passed word |
+| paper | `#FFFFFF` | Cards, sticker edges, buttons |
+| go | `#1FC46B` | The robot's green light: a right answer |
+| halt | `#FF5147` | The robot's red light: time is up |
+| alarm | `#C4232B` | Speed sign rings, and delete on white |
+
+There is one bright theme and no dark mode: people recognise a deck by the colour of the whole screen, and a word on a forehead has to be readable in sunlight and next to a braai at night.
+
+Text on every colour is ink, never white, because white fails contrast on all of them. White text appears only on ink. Right and time up have their own colours, so the flash is visible on a green or coral stop too.
+
+## Type
+
+- **Anton** for words, headings and numbers, always capitals. It is condensed and heavy, so a long word stays readable from across a room.
+- **Figtree** for everything else, 400, 600 and 700. Nothing below 13.
+
+Sizes: 13, 15, 17, 20, 28, 40, 56, 80. The game word is sized to fill the screen from Anton's own letter widths.
+
+## Space and shape
+
+4px grid: 4, 8, 12, 16, 20, 24, 32, 40, 56. Page edge 20. Targets at least 48.
+
+Radius: 28 for cards and sheets, 16 for fields, full circles for icon buttons. Pills are only for actions: ink for the main one, white for the other. Choices, fields and cards are never pills.
+
+Shadow: one soft neutral shadow, only on things that sit above the page (dock, sheets).
+
+## Screens that are small, sideways or notched
+
+- The page is never wider than 520, so on a tablet or a computer it stays a column. Rounds use the whole screen.
+- A round is always sideways. Phones turn the screen themselves. A phone browser held upright cannot, so there the picture is turned (`play/stage.tsx`).
+- Headings are sized to their longest line (`sizeFor`), so they never break in the middle on a 320 px phone.
+- One big word (Eewa, Aaye) may have a sticker standing in front of it. A line of two or more words never does: the sticker would hide a letter, so it stands below.
+- Checked at 320x568, 360x640, 390x844, 393x852 with a notch, 768x1024, 1280x800, and sideways at 568x320, 640x330, 740x360 and 844x390 with a notch.
+
+## Navigation
+
+The road is home. The dock holds Road, My decks, a play button, Teams and Rules. The play button says Surprise until decks are picked with their plus sign, then it plays those decks mixed. A stop opens full screen and swipes to the next one. Back always returns to the same place on the road, also when the stop was opened from a link.
+
+## Motion
+
+- The combi drives to the stop you last opened when you come back to the road. It shows where you are and never blocks a tap.
+- The countdown is a robot (traffic light): red, amber, green.
+- Right floods the screen green, pass floods it black, so the people acting see it too.
+- Everything else is a quick press or fade. One easing curve, 120 to 320 ms. Reduced motion turns movement into fades.
+
+## What the app asks of a phone
+
+Nothing. No account, no internet, no microphone, no storage permission, no background sound. `app.json` switches off what the libraries would add by themselves. Only a browser on an iPhone has to ask before it can feel the tilt, and people can choose to tap instead.
+
+## Rules that came from other players
+
+Reviews of the app this is based on complain about repeated words, missed tilts, words nobody can act, words nobody knows, and paid decks. So:
+
+1. A word does not come back until its whole deck has been shown, even after the app is closed.
+2. Tilt learns how your forehead slopes, has three strengths, can be swapped, can be practised, and can be turned off for tapping.
+3. Every word has to be something you can act, sing, draw in the air or describe.
+4. Local words carry a one-line meaning on the results list.
+5. Every deck is free and works offline.
+
+## Avoid
+
+Flags as decoration, tribal pattern borders, safari clichés as background, emoji, exclamation marks, fake player counts, beer brands, jokes about a particular people.
+
+## Reasons for the main choices
+
+- Road map instead of a deck grid: it is a place people know and argue about, and no other charades app could use it.
+- Capitals in Anton: legibility at distance.
+- Ink text only: contrast on bright colour, in sunlight.
+- Real colour fields: guests recognise a stop by colour before reading it.
+- 3D stickers: modelled in Blender for this app (`art/`), so they share one light and belong together.

@@ -1,0 +1,16 @@
+export default [
+  'Shambo | Dance music from the Oshiwambo-speaking north',
+  'Ma/gaisa | Dance music also called Damara punch',
+  'Oviritje | Herero pop music, also called konsert',
+  'Kwiku | Shambo mixed with kwassa kwassa',
+  'Kwaito', 'Reggae', 'Hip hop', 'Gospel', 'Amapiano',
+  'Nama stap | The stepping dance of the Nama people',
+  'Langarm | Couples dancing with one long arm out',
+  'Ululating | The high trilling call at weddings',
+  'Choir', 'Choir conductor', 'National anthem', 'Guitar', 'Air guitar',
+  'Concertina | A small hand-held squeezebox',
+  'Piano', 'Drum solo', 'Trumpet', 'Violin', 'Saxophone', 'Marimba', 'Whistling', 'Vuvuzela', 'Microphone', 'Headphones', 'Loudspeaker', 'Karaoke',
+  'DJ scratching a record', 'Dance-off', 'Moonwalk', 'Robot dance', 'Line dance', 'Ballet', 'Breakdancing', 'Tap dance', 'Limbo', 'Waltz',
+  'Headbanging', 'Slow dance', 'Clapping off the beat', 'Singing in the shower', 'Forgetting the words', 'Standing ovation', 'Ringtone', 'Lullaby',
+  'Beatboxing', 'Brass band', 'Music video', 'Dancing with a baby',
+];

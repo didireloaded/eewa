@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Eewa",
+    "slug": "eewa",
+    "scheme": "eewa",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFCB2E",
+    "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": true,
+      "infoPlist": { "CADisableMinimumFrameDurationOnPhone": true }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#FFCB2E"
+      },
+      "blockedPermissions": [
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Eewa",
+      "shortName": "Eewa",
+      "themeColor": "#FFCB2E",
+      "backgroundColor": "#FFCB2E",
+      "lang": "en"
+    },
+    "plugins": [
+      ["expo-router", { "sitemap": false }],
+      "expo-font",
+      "expo-image",
+      ["expo-splash-screen", { "image": "./assets/images/splash.png", "imageWidth": 220, "backgroundColor": "#FFCB2E" }],
+      ["expo-screen-orientation", { "initialOrientation": "PORTRAIT_UP" }],
+      ["expo-sensors", { "motionPermission": "Used to feel you nod or look up while the phone is on your forehead." }],
+      ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
