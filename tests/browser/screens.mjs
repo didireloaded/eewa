@@ -23,7 +23,7 @@ const same = (got, want, what = 'result') => {
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
   return String(got);
 };
-const store = (more = {}) => Object.fromEntries(Object.entries({ settings: SETTINGS, opened: true, ...more }).map(([k, v]) => [`eewa/1/${k}`, v]));
+const store = (more = {}) => Object.fromEntries(Object.entries({ settings: SETTINGS, opened: true, crowd: 'adults', ...more }).map(([k, v]) => [`eewa/1/${k}`, v]));
 const arrive = (page, path) => page.until((want) => location.pathname === want && location.pathname, path);
 const says = (page, text) => page.until((want) => document.querySelector('#root').innerText.replace(/\s+/g, ' ').toLowerCase().includes(want.toLowerCase()) && want, text);
 /** The word in the round, or null during the lights and the answer splash. */
@@ -82,6 +82,14 @@ const AREAS = {
       return 'all four';
     });
     await step('Browse by category', async () => { await page.press('Browse by category'); await arrive(page, '/categories'); await page.press('Back'); return arrive(page, '/'); });
+    await step('Find a town drives there', async () => {
+      await page.press('Find a town');
+      await page.press('Drive to Keetmanshoop');
+      return page.until(() => {
+        const r = document.querySelector('a[href^="/stop/places"]').getBoundingClientRect();
+        return !document.querySelector('[role=dialog]') && r.top > 0 && r.bottom < innerHeight && 'Keetmanshoop on screen';
+      });
+    });
     await step('Back up to the start', async () => {
       await page.press('Back up to Oshikango');
       return page.until(() => {
@@ -93,7 +101,7 @@ const AREAS = {
 
   async 'Stop pages'(page, step) {
     await page.go(`${page.home}/stop/${STOPS[0].id}`);
-    for (const seconds of [80, 100, 120, 60]) await step(`${seconds} seconds`, async () => { await page.press(`${seconds} seconds`); return same((await page.saved('settings')).seconds, seconds, 'saved length'); });
+    for (const seconds of [30, 100, 120, 60]) await step(`${seconds} seconds`, async () => { await page.press(`${seconds} seconds`); return same((await page.saved('settings')).seconds, seconds, 'saved length'); });
     await step('plus on and off', async () => {
       await page.press(`Add ${STOP_NAMES[0]} to the trip`);
       same((await page.saved('trip')).picked, [STOPS[0].id], 'trip');
@@ -210,12 +218,63 @@ const AREAS = {
     await step('a deck that does not exist opens an empty one', async () => { await page.go(`${page.home}/deck/own-nothing`); return says(page, 'Nothing here yet'); });
   },
 
+  async 'Family or adults'(page, step) {
+    await page.go(page.home);
+    await step('somebody who had the app before is asked once', async () => { await arrive(page, '/welcome'); await says(page, 'Who is playing'); await page.press('Family'); return arrive(page, '/'); });
+    await step('a family has no After dark', async () => {
+      await says(page, `${STOPS.length - 1} decks`);
+      if (await page.run(() => Boolean(document.querySelector('a[href^="/stop/after-dark"]')))) throw new Error('it is on the road');
+      await page.go(`${page.home}/stop/after-dark`);
+      return arrive(page, '/');
+    });
+    await step('a picked deck for adults waits until adults play again', async () => {
+      await page.press('Who is playing: Family');
+      await page.press('Adults, 18+');
+      await says(page, `${STOPS.length} decks`);
+      await page.press('Add After dark to the trip');
+      await says(page, '1 deck on this trip');
+      await page.press('Who is playing: Adults');
+      await page.press('Family.');
+      await says(page, 'Surprise me');
+      if ((await page.text()).includes('on this trip')) throw new Error('the tray still shows it');
+      return says(page, `${STOPS.length - 1} decks`);
+    });
+    await step('it is remembered', async () => { await page.go(page.home); return same(await page.saved('crowd'), 'family', 'crowd'); });
+  },
+
+  async 'The nodding game'(page, step) {
+    const reach = async () => { await page.go(`${page.home}/welcome`); await page.press('Next'); await page.press('Family'); await says(page, 'Phone on your forehead'); await page.press('Next'); await says(page, 'Nod when'); await page.press('Next'); await says(page, 'Show Tok'); };
+    await step('with the phone: nod, look up, nod is a local', async () => {
+      await reach();
+      await hold(page, 'lap');
+      await page.press('Try it');
+      for (const [word, how] of [['Kapana', 'down'], ['Omajowa', 'up'], ['Braai', 'down']]) {
+        await page.until((w) => document.querySelector(`[aria-label="${w}"]`), word);
+        await nap(300);
+        await page.run((g) => void (window.held = g), how === 'down' ? { x: 0, y: -0.45, z: 0.89 } : { x: 0, y: -0.45, z: -0.89 });
+        await says(page, 'That counts');
+        await hold(page, 'lap');
+      }
+      return says(page, 'You nod like a local');
+    });
+    await step('by button, one wrong, is a tourist', async () => {
+      await reach();
+      await page.press('Try it');
+      for (const word of ['Kapana', 'Omajowa', 'Braai']) { await page.until((w) => document.querySelector(`[aria-label="${w}"]`), word); await page.press('Nod'); }
+      await says(page, 'You nod like a tourist');
+      return says(page, '2 out of 3');
+    });
+    await step('Next goes on', async () => { await page.press('Next'); return says(page, 'Pick your animal'); });
+  },
+
   async 'The first time'(page, step) {
     await page.go(page.home);
     await step('the opening comes first', async () => { await arrive(page, '/welcome'); return says(page, 'EEWA'); });
-    await step('four steps lead to the road', async () => {
-      await page.press('Show me how to play');
-      for (const title of ['Phone on your forehead', 'Nod when you get it', 'Pick your animal']) { await says(page, title); await page.press('Next'); }
+    await step('the steps lead to the road', async () => {
+      await page.press('Next');
+      await says(page, 'Who is playing');
+      await page.press('Adults, 18+');
+      for (const title of ['Phone on your forehead', 'Nod when you get it', 'Show Tok your nod', 'Pick your animal']) { await says(page, title); await page.press(title.startsWith('Show') ? 'Not now' : 'Next'); }
       await says(page, 'Follow the B1');
       await page.press('Hit the road');
       return arrive(page, '/');
@@ -227,6 +286,16 @@ const AREAS = {
       await arrive(page, '/welcome');
       await page.press('Skip to the road');
       return arrive(page, '/');
+    });
+    await step('Skip still asks who is playing', async () => {
+      await page.run(() => { localStorage.removeItem('eewa/1/opened'); localStorage.removeItem('eewa/1/crowd'); });
+      await page.go(page.home);
+      await arrive(page, '/welcome');
+      await page.press('Skip to the road');
+      await says(page, 'Who is playing');
+      await page.press('Family');
+      await arrive(page, '/');
+      return same(await page.saved('crowd'), 'family', 'crowd');
     });
   },
 
@@ -283,6 +352,36 @@ const AREAS = {
       return says(page, 'See who won');
     });
     await step('a draw', async () => { await page.press('See who won'); await arrive(page, '/teams'); return says(page, 'draw'); });
+    await step('the result can be shared as a picture', async () => {
+      await page.run(() => { window.sent = 0; navigator.canShare = () => true; navigator.share = async ({ files }) => { window.sent = files[0].size; }; });
+      await page.press('Share the result');
+      await page.press('Share this picture');
+      const size = await page.until(() => window.sent);
+      if (size < 20_000) throw new Error(`only ${size} bytes`);
+      await page.press('Close');
+      return `${Math.round(size / 1000)} kB`;
+    });
+    await step('tie-breaker: 30 seconds each, then a winner', async () => {
+      await page.press('Play the tie-breaker');
+      await says(page, 'Tie-breaker, 30 seconds');
+      for (const answers of [['Eewa, right', 'Eewa, right'], ['Aaye, pass']]) {
+        await page.press('Pick a stop');
+        await page.press(`${titleOf(STOPS[2])}, `);
+        await page.press(`Play ${STOP_NAMES[2]}`);
+        await page.press('Start');
+        await nextWord(page);
+        const left = Number((await page.run(() => document.querySelector('[aria-label^="Pause"]').getAttribute('aria-label'))).match(/\d+/)[0]);
+        if (left > 30 || left < 25) throw new Error(`${left} seconds`);
+        let last;
+        for (const a of answers) { last = await nextWord(page, last); await page.press(a); }
+        await nextWord(page, last);
+        await page.press('Stop this round');
+        await page.press('End and score');
+        await arrive(page, '/results');
+        await page.go(`${page.home}/teams`);
+      }
+      return says(page, 'Ouma and co wins');
+    });
     await step('Rematch starts at nothing', async () => { await page.press('Rematch'); await arrive(page, '/'); return same((await page.saved('match')).teams.map((team) => team.scores.length), [0, 0], 'turns played'); });
     await step('End the match goes back to choosing teams', async () => { await page.press('Teams'); await page.press('End this match'); await page.press('End the match'); return says(page, 'Who plays'); });
   },
@@ -321,6 +420,15 @@ const AREAS = {
       await page.press(label);
       await page.until(() => document.querySelectorAll('[role=switch][aria-checked=true]').length === 0);
       return label;
+    });
+    await step('a word put away does not come back until it is let back', async () => {
+      const text = (await page.press('Never show ')).name.slice(11, -6);
+      same((await page.saved('hidden')).length, 1, 'words away');
+      await says(page, 'Will not come back');
+      await page.press(`Let ${text} come back`);
+      same((await page.saved('hidden')).length, 0, 'words away');
+      await page.press(`Never show ${text} again`);
+      return text;
     });
     await step('Play again', async () => { await page.press('Play again'); return arrive(page, '/play'); });
     await step('Leave, no score', async () => { await page.press('Start'); await nextWord(page); await page.press('Stop this round'); await page.press('Leave, no score'); return arrive(page, '/stop/kasi'); });
@@ -395,6 +503,7 @@ const AREAS = {
       await page.press('Start words over');
       return same(Object.keys(await page.saved('seen')).length, 0, 'decks with seen words');
     });
+    await step('Bring them all back', async () => { await says(page, '1 word put away'); await page.press('Bring them all back'); return same((await page.saved('hidden')).length, 0, 'words away'); });
     await step('Back', async () => { await page.press('Back'); return arrive(page, '/rules'); });
   },
 
@@ -554,11 +663,13 @@ const EARS = `{const play=HTMLMediaElement.prototype.play;window.plays=0;window.
 const FULL = `{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(...a){if(window.full)throw new DOMException('full','QuotaExceededError');return set.apply(this,a)}}`;
 const SET_UP = {
   'The first time': { ...UPRIGHT, storage: { 'eewa/1/settings': SETTINGS } },
+  'Family or adults': { ...UPRIGHT, storage: store({ crowd: null }) },
+  'The nodding game': { ...UPRIGHT, early: SENSOR, storage: store({ settings: TILTING }) },
   'Stop pages': { ...UPRIGHT },
   'A round by tapping': { ...SIDEWAYS },
   'A round by nodding': { ...SIDEWAYS, early: SENSOR + EARS, storage: store({ settings: { ...TILTING, sound: true } }) },
   'A round by nodding, iPhone': { ...SIDEWAYS, phone: 'iphone', early: SENSOR + EARS, storage: store({ settings: { ...TILTING, sound: true } }) },
-  'Rules and settings': { ...UPRIGHT, storage: store({ seen: { wild: ['Lion', 'Oryx'] } }) },
+  'Rules and settings': { ...UPRIGHT, storage: store({ hidden: ['oshifima'], seen: { wild: ['Lion', 'Oryx'] } }) },
   'A full phone': { ...UPRIGHT, early: FULL },
   'Keyboard': { width: 1280, height: 800, touch: false, storage: store({ seen: { kasi: ['Tjo'] } }) },
   'Movement switched off': { ...UPRIGHT, reduced: true },

@@ -109,7 +109,7 @@ export function Dock() {
   const { width } = useWindowDimensions();
   const picked = usePicked().length;
   const scale = Math.min(1, (width - 16) / (WIDTH * 2 + HUB + 24));
-  const playLabel = picked > 0 ? `Play ${picked}` : 'Surprise';
+  const playLabel = picked > 0 ? `Play ${picked}` : 'Surprise me';
 
   return (
     <View pointerEvents="box-none" style={styles.dock}>
@@ -126,7 +126,7 @@ export function Dock() {
           <View style={styles.hub}>
             <Icon name="play" size={32} tone={color.paper} />
           </View>
-          <Copy size="small" weight="heavy" numberOfLines={1} maxFontSizeMultiplier={1.15} center>
+          <Copy size="small" weight="heavy" numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.hubLabel} center>
             {playLabel}
           </Copy>
         </Press>
@@ -146,6 +146,7 @@ const styles = StyleSheet.create({
   spot: { height: R * 2, alignItems: 'center', justifyContent: 'center' },
   label: { width: WIDTH / 2 + 8 },
   hubArea: { width: HUB, alignItems: 'center', gap: 4 },
+  hubLabel: { width: HUB + 16 },
   hub: { width: HUB, height: HUB, borderRadius: HUB / 2, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },
   trayFrame: { width: '100%', maxWidth: PAGE, paddingHorizontal: EDGE, paddingBottom: space.lg },
   tray: {

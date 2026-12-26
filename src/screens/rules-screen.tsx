@@ -20,7 +20,7 @@ const PARTS: readonly Part[] = [
     area: 128,
     lean: -6,
     title: ['Ten seconds', 'to go'],
-    text: 'Tok taps them out. Tok is a toktokkie, a desert beetle that taps the ground to call the others. Then the whistle goes.',
+    text: 'Tok taps them out, faster and faster. Tok is a toktokkie, a desert beetle that taps the ground to call the others. Then the whistle goes.',
   },
   {
     art: 'medal',

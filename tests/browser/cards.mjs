@@ -116,7 +116,7 @@ let faults = 0;
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     for (let list = queue.shift(); list; list = queue.shift()) {
-      const page = await chrome.open({ width, height, storage: { 'eewa/1/settings': settings, 'eewa/1/opened': true }, early: HURRY });
+      const page = await chrome.open({ width, height, storage: { 'eewa/1/settings': settings, 'eewa/1/opened': true, 'eewa/1/crowd': 'adults' }, early: HURRY });
       const result = await playAll(page, site.url, list).catch((e) => ({ seen: 0, faults: [String(e)] }));
       result.faults.push(...page.errors, ...page.logs.filter((l) => /^(error|warning)/.test(l)));
       cards += result.seen;

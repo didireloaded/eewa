@@ -15,13 +15,14 @@ import { Rings } from '@/components/rings.tsx';
 import { SpeedSign } from '@/components/speed-sign.tsx';
 import { Sticker, stickerSize } from '@/components/sticker.tsx';
 import { goBack } from '@/components/top-bar.tsx';
-import { STOPS, titleOf, type Stop } from '@/data/stops.ts';
+import { titleOf, type Stop } from '@/data/stops.ts';
 import { unseenCount } from '@/game/bag.ts';
 import { sizeFor } from '@/game/fit.ts';
 import { useKeys } from '@/lib/keys.ts';
 import { useMouse } from '@/lib/pointer.ts';
 import { useSideways } from '@/lib/room.ts';
 import { wordsLeft } from '@/screens/road/stop-row.tsx';
+import { useShelf } from '@/state/crowd.ts';
 import { play } from '@/state/go.ts';
 import { seenWords } from '@/state/progress.ts';
 import { changeSettings, ROUND_LENGTHS, settings } from '@/state/settings.ts';
@@ -38,16 +39,17 @@ const ONE_AT_A_TIME = Platform.OS === 'web' ? ({ scrollSnapAlign: 'start', scrol
 
 export function StopScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const first = STOPS.findIndex((s) => s.id === id);
+  const { stops } = useShelf();
+  const first = stops.findIndex((s) => s.id === id);
   if (first === -1) return <Redirect href="/" />;
   return (
     <InFront>
-      <StopPager first={first} />
+      <StopPager first={first} stops={stops} />
     </InFront>
   );
 }
 
-function StopPager({ first }: { first: number }) {
+function StopPager({ first, stops }: { first: number; stops: readonly Stop[] }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
@@ -56,7 +58,7 @@ function StopPager({ first }: { first: number }) {
   const seconds = useStore(settings).seconds;
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [index, setIndex] = useState(first);
-  const stop = STOPS[index] ?? STOPS[0]!;
+  const stop = stops[index] ?? stops[0]!;
 
   // Opens on the right page, and stays on it when the window changes size.
   const page = useRef(first);
@@ -67,7 +69,7 @@ function StopPager({ first }: { first: number }) {
   useEffect(() => parkAt(stop.id), [stop.id]);
 
   const show = (next: number) => {
-    if (next < 0 || next >= STOPS.length) return;
+    if (next < 0 || next >= stops.length) return;
     pager.current?.scrollTo({ x: next * width, animated: !still });
   };
   useKeys({ ArrowLeft: () => show(index - 1), ArrowRight: () => show(index + 1), Escape: () => goBack() });
@@ -93,14 +95,14 @@ function StopPager({ first }: { first: number }) {
           // Measured against the content itself, because while a window is being
           // resized the pages can still have their old width.
           const { contentOffset, contentSize } = e.nativeEvent;
-          const next = Math.round((contentOffset.x / contentSize.width) * STOPS.length);
-          if (next === page.current || !STOPS[next]) return;
+          const next = Math.round((contentOffset.x / contentSize.width) * stops.length);
+          if (next === page.current || !stops[next]) return;
           page.current = next;
           setIndex(next);
-          navigation.setParams({ id: STOPS[next].id } as never);
+          navigation.setParams({ id: stops[next].id } as never);
         }}
       >
-        {STOPS.map((s, i) => (
+        {stops.map((s, i) => (
           <View key={s.id} aria-hidden={i !== index} style={[styles.pane, ONE_AT_A_TIME, { width, height }]}>
             {Math.abs(i - index) <= 1 ? <StopPage stop={s} width={width} height={height} top={top + TARGET} foot={foot} side={side} sideways={sideways} here={i === index} /> : null}
           </View>
@@ -117,14 +119,14 @@ function StopPager({ first }: { first: number }) {
 
       {mouse ? (
         <View pointerEvents="box-none" style={[styles.sides, { left: side, right: side }, sideways && styles.sidesLow]}>
-          {index > 0 ? <RoundButton icon="back" label={`Previous stop, ${STOPS[index - 1]?.town}`} onPress={() => show(index - 1)} /> : <View />}
-          {index < STOPS.length - 1 ? <RoundButton icon="next" label={`Next stop, ${STOPS[index + 1]?.town}`} onPress={() => show(index + 1)} /> : <View />}
+          {index > 0 ? <RoundButton icon="back" label={`Previous stop, ${stops[index - 1]?.town}`} onPress={() => show(index - 1)} /> : <View />}
+          {index < stops.length - 1 ? <RoundButton icon="next" label={`Next stop, ${stops[index + 1]?.town}`} onPress={() => show(index + 1)} /> : <View />}
         </View>
       ) : null}
 
       <View pointerEvents="box-none" style={[styles.foot, { paddingBottom: Math.max(insets.bottom, space.lg) }, sideways && [styles.footWide, { left: width * SPLIT, paddingRight: side }]]}>
         <View style={[styles.dots, sideways && styles.dotsWide]} aria-hidden>
-          {STOPS.map((s, i) => (
+          {stops.map((s, i) => (
             <View key={s.id} style={[styles.dot, i === index && styles.dotHere]} />
           ))}
         </View>

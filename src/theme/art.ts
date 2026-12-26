@@ -10,6 +10,7 @@ export const ART = {
   concertina: { source: require('../../assets/art/concertina.webp'), ratio: 1.676 },
   december: { source: require('../../assets/art/december.webp'), ratio: 0.648 },
   diamond: { source: require('../../assets/art/diamond.webp'), ratio: 1.319 },
+  disco: { source: require('../../assets/art/disco.webp'), ratio: 0.866 },
   elephant: { source: require('../../assets/art/elephant.webp'), ratio: 1.040 },
   flamingo: { source: require('../../assets/art/flamingo.webp'), ratio: 0.898 },
   helmet: { source: require('../../assets/art/helmet.webp'), ratio: 1.117 },

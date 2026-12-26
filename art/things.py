@@ -771,6 +771,30 @@ def microphone():
         tube([(0, 0, -.05), (.02, 0, -.45), (.40, -.1, -.62), (.86, -.15, -.40)], .06, dark)
 
 
+def disco():
+    """A mirror ball on its cord, throwing back the colours of the app."""
+    steel = mat('#D5DCE8', .25, .6, metal=.6)
+    ball((0, 0, 0), 1.16, mat('#2B2140', .5, .2))
+    tiles = [mat(c, .16, .9, metal=.35) for c in ('#F4F7FF', '#DCE6FF', '#BFD0F5', WHITE, SUN, CORAL, '#8FB8FF', '#C9B8FF')]
+    random.seed(11)
+    rows = 11
+    for i in range(rows):
+        up = math.radians(-90 + 180 * (i + .5) / rows)
+        n = max(5, round(24 * math.cos(up)))
+        wide = math.tau * 1.18 * math.cos(up) / n
+        for k in range(n):
+            a = math.tau * (k + (i % 2) * .5) / n
+            d = (math.cos(up) * math.cos(a), math.cos(up) * math.sin(a), math.sin(up))
+            pick = random.choices(range(8), (6, 5, 4, 5, 2, 2, 2, 2))[0]
+            with at(tuple(1.17 * v for v in d), aim(d)):
+                box((0, 0, 0), (min(wide, .34) * .88, .29, .08), tiles[pick], bevel=.02)
+    cyl((0, 0, 1.24), .26, .22, steel, bevel=.05)
+    ring((0, 0, 1.44), .13, .04, steel, scale=(1, 1, 1))
+    tube([(0, 0, 1.42), (.02, 0, 1.8), (0, 0, 2.15)], .045, mat(CORAL, .5, .2))
+    for x, z, r in ((-1.12, .92, .30), (1.18, -.62, .24)):
+        prism(star(4, r, r * .30), .07, mat(SUN, .25, .6, emit=.2), (x, -1.0, z), bevel=.02)
+
+
 THINGS = {
     'boombox': (boombox, {}),
     'megaphone': (megaphone, dict(az=-14)),
@@ -808,5 +832,6 @@ THINGS = {
     'cheetah': (lambda: cat('cheetah'), dict(az=-18, el=6)),
     'rhino': (rhino, dict(az=-20, el=8)),
     'buffalo': (buffalo, dict(az=-18, el=6)),
+    'disco': (disco, dict(az=-12, el=8)),
     'microphone': (microphone, dict(az=-10, el=8)),
 }

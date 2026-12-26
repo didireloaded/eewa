@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { shelfFor } from '../src/data/shelf.ts';
 import { fitWord } from '../src/game/fit.ts';
 import { MAX_WORD_LENGTH, parseWords } from '../src/game/words.ts';
 
@@ -13,9 +14,13 @@ const decks = await Promise.all(
   }),
 );
 
-test('there are twenty-one stops with at least forty words each', () => {
-  assert.equal(decks.length, 21);
-  for (const d of decks) assert.ok(d.words.length >= 40, `${d.file} has ${d.words.length}`);
+test('every deck has at least forty words, for a family too', () => {
+  assert.equal(decks.length, 22);
+  assert.equal(shelfFor('adults', []).stops.length, 22);
+  const family = shelfFor('family', []);
+  assert.equal(family.stops.length, 21);
+  for (const s of family.stops) assert.ok(s.words.length >= 40, `${s.id} has ${s.words.length}`);
+  for (const c of family.categories) assert.ok(c.words.length >= 30, `${c.id} has ${c.words.length}`);
 });
 
 test('no word appears twice in a deck', () => {
@@ -76,4 +81,18 @@ test('every picture a stop asks for exists', () => {
   for (const [, file] of source.matchAll(/assets\/art\/([\w-]+\.webp)/g)) {
     assert.ok(existsSync(new URL(`../assets/art/${file}`, import.meta.url)), file);
   }
+});
+
+test('a family never gets a card for adults, by any way in', () => {
+  const adults = new Set(shelfFor('adults', []).stops.flatMap((s) => s.words.filter((w) => w.grown).map((w) => w.id)));
+  assert.ok(adults.size >= 110, `${adults.size} cards are marked`);
+  const { stops, categories } = shelfFor('family', []);
+  assert.equal(stops.some((s) => s.id === 'after-dark'), false);
+  // Small ones repeats easy words, so ids are compared, not cards.
+  for (const deck of [...stops, ...categories]) assert.deepEqual(deck.words.filter((w) => adults.has(w.id)).map((w) => w.text), [], deck.id);
+});
+
+test('a card that was put away is gone from its stop and from every category', () => {
+  const { stops, categories } = shelfFor('adults', ['oshifima']);
+  assert.equal([...stops, ...categories].some((d) => d.words.some((w) => w.id === 'oshifima')), false);
 });

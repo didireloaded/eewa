@@ -23,5 +23,5 @@ export async function serve(folder) {
     }
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  return { url: `http://localhost:${server.address().port}`, stop: () => server.close() };
+  return { url: `http://localhost:${server.address().port}`, stop: () => { server.close(); server.closeAllConnections(); } };
 }

@@ -87,7 +87,7 @@ export default [
   'Arriving late and greeting everybody',
   'Fighting over the front seat',
   'Hiding biltong from your own family',
-  'Speaking perfect English after two beers',
+  'Speaking perfect English after two beers | 18+',
   'Pretending the card machine is broken',
   'Laughing at the boss\u2019s joke',
   'Tourist trying to say Otjiwarongo',

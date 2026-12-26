@@ -9,11 +9,12 @@ import { PickButton } from '@/components/pick-button.tsx';
 import { Press } from '@/components/press.tsx';
 import { Sticker, stickerSize } from '@/components/sticker.tsx';
 import { goBack, TopBar } from '@/components/top-bar.tsx';
-import { CATEGORIES, categoryName, type Category } from '@/data/categories.ts';
+import { categoryName, type Category } from '@/data/categories.ts';
 import { unseenCount } from '@/game/bag.ts';
 import { LINE_STEP, sizeFor } from '@/game/fit.ts';
 import { useKeys } from '@/lib/keys.ts';
 import { useColumn, useShort, useSideways } from '@/lib/room.ts';
+import { useShelf } from '@/state/crowd.ts';
 import { play } from '@/state/go.ts';
 import { usePicked } from '@/state/library.ts';
 import { seenWords } from '@/state/progress.ts';
@@ -27,6 +28,7 @@ export function CategoriesScreen() {
   const column = useColumn();
   const short = useShort();
   const title = useSideways() ? ['Browse by category'] : ['Browse by', 'category'];
+  const { categories } = useShelf();
   const seen = useStore(seenWords);
   const tray = usePicked().length > 0;
   useKeys({ Escape: () => goBack() });
@@ -34,7 +36,7 @@ export function CategoriesScreen() {
   // One size for all ten names, so none of them looks more important.
   const art = Math.min(132, column * 0.36);
   const room = column - BORDER * 2 - art - space.xl - space.lg;
-  const size = Math.min(40, ...CATEGORIES.map((c) => sizeFor(c.title, room, 40)));
+  const size = Math.min(40, ...categories.map((c) => sizeFor(c.title, room, 40)));
   // Room for a name of two lines, the count, and the buttons under them.
   const height = BORDER * 2 + space.xl + size * LINE_STEP * 2 + space.sm + text.body * 1.5 + space.md + TARGET + space.lg;
 
@@ -46,7 +48,7 @@ export function CategoriesScreen() {
         <Copy size="lead">Cards from the road, sorted by subject. Tap one to play it, or use the plus to mix a few.</Copy>
       </View>
       <View role="list" style={styles.list}>
-        {CATEGORIES.map((category, i) => (
+        {categories.map((category, i) => (
           <CategoryCard key={category.id} category={category} left={i % 2 === 1} art={art} size={size} height={height} fresh={unseenCount(category, seen)} />
         ))}
       </View>

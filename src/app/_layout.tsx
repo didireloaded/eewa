@@ -11,7 +11,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { holdUpright } from '@/lib/turn.ts';
-// Only the first page asks for this one, and pages are fetched too late for loadSaved to know about it.
+// Only pages ask for these, and pages are fetched too late for loadSaved to know about them.
+import '@/state/crowd.ts';
 import '@/state/opened.ts';
 import { loadSaved } from '@/state/saved.ts';
 import { color } from '@/theme/tokens.ts';

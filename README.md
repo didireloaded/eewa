@@ -2,7 +2,7 @@
 
 <img src="assets/logo/eewa-logo-yellow.png" alt="The word EEWA with Tok, a cheerful beetle, standing in front of it" width="320">
 
-Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Twenty-one decks (1,508 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz.
+Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Twenty-two decks (1,597 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz. The app asks who is playing: adults get everything, families get the 1,473 cards without a grown-up mark.
 
 ## Run it
 
@@ -20,8 +20,8 @@ npm start
 
 | Folder | What |
 | --- | --- |
-| `src/data/decks` | The words. One line each: `Word` or `Word \| short meaning`. Change them here |
-| `src/data/stops.ts` | The twenty-one stops: town, title, picture, colour, and the road to take if it is not on the B1 |
+| `src/data/decks` | The words. One line each: `Word` or `Word \| short meaning`, with `\| 18+` at the end for adults only. Change them here |
+| `src/data/stops.ts` | The twenty-two stops: town, title, picture, colour, and the road to take if it is not on the B1 |
 | `src/data/categories.ts` | Ten subjects that point at the cards in the decks |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |
@@ -44,6 +44,7 @@ npm start
 ## Before a store release
 
 - Choose the app identifiers. They cannot be changed after the first upload.
+- Answer the age rating questions with the adults' deck in mind (drinking, sex, coarse humour). It will probably raise the rating.
 - Signing and build numbers (`eas.json`), a privacy page and the store pages.
 - Android asks for INTERNET and ACCESS_NETWORK_STATE because the libraries do. The app uses neither. Block both for the store build only: a development build needs them to reach this computer.
 - Put the notices from `THIRD-PARTY.md` inside the app.

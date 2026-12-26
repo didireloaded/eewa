@@ -12,6 +12,7 @@ import { Toggle } from '@/components/toggle.tsx';
 import { TopBar } from '@/components/top-bar.tsx';
 import type { Sensitivity } from '@/game/tilt.ts';
 import { playSound } from '@/lib/sound.ts';
+import { hidden } from '@/state/crowd.ts';
 import { seenWords } from '@/state/progress.ts';
 import { changeSettings, settings } from '@/state/settings.ts';
 import { useStore } from '@/state/store.ts';
@@ -23,6 +24,7 @@ const STRENGTH_NAMES: Record<Sensitivity, string> = { light: 'Light', normal: 'N
 export function SettingsScreen() {
   const now = useStore(settings);
   const seen = Object.values(useStore(seenWords)).reduce((n, words) => n + words.length, 0);
+  const away = useStore(hidden).length;
   const [asking, setAsking] = useState(false);
 
   return (
@@ -34,7 +36,7 @@ export function SettingsScreen() {
       <View style={styles.card}>
         <Toggle
           label="Sounds"
-          note="Robot, answers, Tok and the whistle"
+          note={Platform.OS === 'ios' ? 'Robot, answers, Tok and the whistle. Eewa stays quiet while the phone is on silent.' : 'Robot, answers, Tok and the whistle'}
           on={now.sound}
           onChange={(sound) => {
             changeSettings({ sound });
@@ -78,6 +80,15 @@ export function SettingsScreen() {
         <Copy size="lead">{seen === 0 ? 'No words shown yet. Every deck is full.' : `${seen} ${seen === 1 ? 'word' : 'words'} shown so far. A word only comes back once its whole deck has been shown.`}</Copy>
         <Pill label="Start all words over" tone="paper" icon="again" disabled={seen === 0} onPress={() => setAsking(true)} />
       </View>
+
+      {away > 0 ? (
+        <View style={styles.words}>
+          <Copy size="lead">
+            {away} {away === 1 ? 'word' : 'words'} put away. You did not want to see {away === 1 ? 'it' : 'them'} again.
+          </Copy>
+          <Pill label="Bring them all back" tone="paper" onPress={() => hidden.set([])} />
+        </View>
+      ) : null}
 
       <Copy>{Platform.OS === 'web' ? 'Your decks, teams and scores stay in this browser.' : 'Eewa works without internet. Your decks, teams and scores stay on this phone.'}</Copy>
 

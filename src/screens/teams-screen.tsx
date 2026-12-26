@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
+import { ShareResult } from './result-card.tsx';
 import { Ask } from '@/components/ask.tsx';
 import { Big } from '@/components/big.tsx';
 import { Pill, RoundButton, TextButton } from '@/components/buttons.tsx';
@@ -13,9 +14,10 @@ import { Rings } from '@/components/rings.tsx';
 import { SaveNotice } from '@/components/save-notice.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { fitWord, sizeFor } from '@/game/fit.ts';
-import { isFinished, leaders, MAX_TEAM_NAME, MAX_TEAMS, newMatch, rematch, ROUND_CHOICES, roundNumber, TEAM_IDS, TEAM_NAMES, teamUp, total, type Match, type TeamId } from '@/game/match.ts';
+import { DECIDER_SECONDS, deciderScore, isFinished, leaders, MAX_TEAM_NAME, MAX_TEAMS, newMatch, ranked, rematch, ROUND_CHOICES, startDecider, TEAM_IDS, TEAM_NAMES, teamUp, total, turnName, type Match, type TeamId } from '@/game/match.ts';
 import { buzz } from '@/lib/buzz.ts';
 import { useColumn, useShort } from '@/lib/room.ts';
+import { useShelf } from '@/state/crowd.ts';
 import { play } from '@/state/go.ts';
 import { playable } from '@/state/library.ts';
 import { plan } from '@/state/live.ts';
@@ -133,7 +135,7 @@ function Lineup() {
 function Halfway({ game }: { game: Match }) {
   const [asking, setAsking] = useState(false);
   // One of them may have been deleted since.
-  const last = playable(useStore(plan)?.decks.map((d) => d.id) ?? [], useStore(ownDecks));
+  const last = playable(useStore(plan)?.decks.map((d) => d.id) ?? [], useStore(ownDecks), useShelf());
   const column = useColumn();
   const team = teamUp(game);
   if (!team) return null;
@@ -146,7 +148,7 @@ function Halfway({ game }: { game: Match }) {
         <View style={styles.upText}>
           <Big lines={[...lines, 'is up']} size={size} level={1} label={`${team.name} is up`} />
           <Copy size="lead" weight="heavy">
-            Turn {roundNumber(game)} of {game.rounds}
+            {turnName(game)}
           </Copy>
         </View>
         <View style={styles.upArt}>
@@ -199,9 +201,17 @@ function Final({ game }: { game: Match }) {
         </View>
       </View>
       <Scores game={game} />
+      {single ? null : (
+        <View style={styles.tie}>
+          <Pill label="Play the tie-breaker" icon="play" onPress={() => match.set(startDecider(game))} />
+          <Copy center>One more turn of {DECIDER_SECONDS} seconds for each team in the lead.</Copy>
+        </View>
+      )}
+      <ShareResult game={game} />
       <View style={styles.after}>
         <Pill
           label="Rematch"
+          tone={single ? 'ink' : 'paper'}
           icon="again"
           frame={styles.grow}
           onPress={() => {
@@ -218,33 +228,37 @@ function Final({ game }: { game: Match }) {
 function Scores({ game }: { game: Match }) {
   const up = teamUp(game)?.id;
   // While a match runs the order of play stays put. Once it is over, best first.
-  const teams = up ? game.teams : [...game.teams].sort((a, b) => total(b) - total(a));
+  const teams = up ? game.teams : ranked(game);
   return (
     <View role="list" aria-label="Scores" style={styles.scores}>
-      {teams.map((team, i) => (
-        <View
-          key={team.id}
-          role="listitem"
-          accessible
-          aria-label={`${team.name}, ${total(team)} points${team.scores.length > 0 ? `, turns ${team.scores.join(', ')}` : ''}`}
-          style={[styles.score, i > 0 && styles.line]}
-        >
-          <View style={styles.badge}>
-            <Sticker name={team.id} area={44} />
-          </View>
-          <View style={styles.grow}>
-            <Copy size="lead" weight="heavy" numberOfLines={1}>
-              {team.name}
-            </Copy>
-            {game.rounds > 1 ? (
-              <Copy tone={color.inkSoft} style={styles.figures}>
-                {team.scores.length > 0 ? team.scores.join(' + ') : 'No turns yet'}
+      {teams.map((team, i) => {
+        const extra = deciderScore(game, team.id);
+        const turns = [game.rounds > 1 && (team.scores.join(' + ') || 'No turns yet'), extra !== undefined && `Tie-breaker ${extra}`].filter(Boolean).join(', ');
+        return (
+          <View
+            key={team.id}
+            role="listitem"
+            accessible
+            aria-label={`${team.name}, ${total(team)} points${team.scores.length > 0 ? `, turns ${team.scores.join(', ')}` : ''}${extra === undefined ? '' : `, tie-breaker ${extra}`}`}
+            style={[styles.score, i > 0 && styles.line]}
+          >
+            <View style={styles.badge}>
+              <Sticker name={team.id} area={44} />
+            </View>
+            <View style={styles.grow}>
+              <Copy size="lead" weight="heavy" numberOfLines={1}>
+                {team.name}
               </Copy>
-            ) : null}
+              {turns ? (
+                <Copy tone={color.inkSoft} style={styles.figures}>
+                  {turns}
+                </Copy>
+              ) : null}
+            </View>
+            <Big lines={[String(total(team))]} size={40} hidden />
           </View>
-          <Big lines={[String(total(team))]} size={40} hidden />
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }
@@ -273,6 +287,7 @@ const styles = StyleSheet.create({
   upText: { flex: 1, gap: space.lg, zIndex: 1 },
   upArt: { width: 160, height: 200, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: space.sm },
+  tie: { gap: space.sm },
   after: { flexDirection: 'row', gap: space.sm },
   won: { paddingTop: space.xxl },
   over: { zIndex: 1 },

@@ -83,7 +83,7 @@ export default [
   'Independence Day | 21 March',
   'Speaker walks out | And left the mace behind',
   'Elephant meat for drought relief | From the 2024 cull',
-  'Naked tourists on Big Daddy | The dune, in 2024',
+  'Naked tourists on Big Daddy | The dune, in 2024 | 18+',
   'Tyre tracks at Sossusvlei | Drivers who left the road',
   'Statue taken down | Windhoek removed Curt von François in 2022',
   'Rider statue | The horseman who once stood by the Christuskirche',

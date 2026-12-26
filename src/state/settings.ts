@@ -2,7 +2,7 @@ import type { Sensitivity } from '../game/tilt.ts';
 import { flag, isRecord, oneOf } from './read.ts';
 import { saved } from './saved.ts';
 
-export const ROUND_LENGTHS = [60, 80, 100, 120] as const;
+export const ROUND_LENGTHS = [30, 60, 100, 120] as const;
 export type RoundLength = (typeof ROUND_LENGTHS)[number];
 
 export type Settings = {

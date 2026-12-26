@@ -57,6 +57,7 @@ const MOVES: Partial<Record<ArtName, Move>> = {
   rhino: { seconds: 3, from: FEET, frames: { '0%': {}, '45%': {}, '58%': { turn: 4 }, '70%': { x: 4, turn: -3 }, '84%': {}, '100%': {} } },
   buffalo: { seconds: 3.2, from: FEET, frames: { '0%': { turn: -3 }, '30%': { turn: 3 }, '50%': { turn: -1 }, '62%': { y: 3, tall: 0.96 }, '76%': {}, '100%': { turn: -3 } } },
   microphone: sway(4, 2.2),
+  disco: sway(5, 3.4, TOP),
   stop: sway(2.4, 3.6),
 };
 

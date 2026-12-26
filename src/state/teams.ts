@@ -1,4 +1,4 @@
-import { addScore, MAX_TEAM_NAME, MAX_TEAMS, ROUND_CHOICES, TEAM_IDS, TEAM_NAMES, type Match, type Team, type TeamId } from '../game/match.ts';
+import { addScore, isFinished, leaders, MAX_TEAM_NAME, MAX_TEAMS, ROUND_CHOICES, TEAM_IDS, TEAM_NAMES, type Match, type Team, type TeamId } from '../game/match.ts';
 import { tidy } from '../game/words.ts';
 import { count, isRecord, oneOf } from './read.ts';
 import { saved } from './saved.ts';
@@ -24,6 +24,14 @@ export function readLineup(raw: unknown): Lineup {
   return { playing: playing.length >= 2 ? playing : FIRST_LINEUP.playing, names, rounds: oneOf(raw.rounds, ROUND_CHOICES, 3) };
 }
 
+/** Only for teams that really share the lead, in a match whose normal turns are over. */
+function readDecider(raw: unknown, match: Match): Match['decider'] {
+  if (!isRecord(raw) || !Array.isArray(raw.teams) || !Array.isArray(raw.scores) || !isFinished(match)) return undefined;
+  const tied = leaders(match).map((t) => t.id);
+  const teams = [...new Set(raw.teams.filter(isTeamId))].filter((id) => tied.includes(id));
+  return teams.length < 2 ? undefined : { teams, scores: raw.scores.map(count).slice(0, teams.length) };
+}
+
 export function readMatch(raw: unknown): Match | null {
   if (!isRecord(raw) || !Array.isArray(raw.teams)) return null;
   const taken = new Set<TeamId>();
@@ -36,6 +44,8 @@ export function readMatch(raw: unknown): Match | null {
   if (teams.length < 2) return null;
   const played = teams.reduce((n, t) => n + t.scores.length, 0);
   const match: Match = { teams, rounds: oneOf(raw.rounds, ROUND_CHOICES, 3), played };
+  const decider = readDecider(raw.decider, match);
+  if (decider) match.decider = decider;
   // The app was closed on the results page, so the last round still has to be counted.
   return typeof raw.pending === 'number' ? addScore(match, count(raw.pending)) : match;
 }

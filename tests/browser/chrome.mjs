@@ -63,6 +63,7 @@ export async function launch() {
 
   async function close() {
     await send('Browser.close').catch(() => undefined);
+    socket.close();
     child.kill();
     await nap(200);
     rmSync(profile, { recursive: true, force: true, maxRetries: 5 });

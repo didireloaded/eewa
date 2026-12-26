@@ -26,6 +26,7 @@ const { lineup, match, readLineup, readMatch } = await import('../src/state/team
 const { loadSaved, saveTrouble } = await import('../src/state/saved.ts');
 const { answer, begin, closeRound, finish, live, setPlan, settle } = await import('../src/state/live.ts');
 const { seenWords } = await import('../src/state/progress.ts');
+const { crowd, toggleHidden } = await import('../src/state/crowd.ts');
 const { playable } = await import('../src/state/library.ts');
 const { MAX_TEAMS, newMatch, TEAM_IDS } = await import('../src/game/match.ts');
 
@@ -128,4 +129,31 @@ test('a deck that got too short is not playable, whoever asks', () => {
   assert.equal(playable(['own-f6'], five).length, 1);
   assert.equal(playable(['own-f6'], four).length, 0);
   assert.equal(playable(['own-f6', 'kids'], []).length, 1);
+});
+
+test('a tie-breaker survives closing the app, points on the results page included', () => {
+  const teams = [{ id: 'oryx', name: 'A', scores: [3] }, { id: 'seal', name: 'B', scores: [3] }, { id: 'lion', name: 'C', scores: [1] }];
+  const read = (decider: unknown, pending?: number) => readMatch({ teams, rounds: 1, decider, pending })?.decider;
+  assert.deepEqual(read({ teams: ['oryx', 'seal'], scores: [2] }), { teams: ['oryx', 'seal'], scores: [2] });
+  assert.deepEqual(read({ teams: ['oryx', 'seal'], scores: [2] }, 4), { teams: ['oryx', 'seal'], scores: [2, 4] });
+  assert.equal(read({ teams: ['oryx', 'lion'], scores: [] }), undefined, 'a team that was behind cannot be in it');
+  assert.equal(read({ teams: 'oryx', scores: [] }), undefined);
+});
+
+test('before anybody has said who plays, it is a family', () => {
+  crowd.set(null);
+  setPlan(['after-dark']);
+  assert.deepEqual(playable(['after-dark', 'kasi']).map((d) => d.id), ['kasi']);
+  assert.equal(playable(['kasi'])[0]?.words.some((w) => w.grown), false);
+  crowd.set('adults');
+  assert.deepEqual(playable(['after-dark', 'kasi']).map((d) => d.id), ['after-dark', 'kasi']);
+  crowd.set('family');
+});
+
+test('a card put away does not come back until it is taken out again', () => {
+  const has = () => playable(['up-north'])[0]?.words.some((w) => w.id === 'oshifima');
+  toggleHidden('oshifima');
+  assert.equal(has(), false);
+  toggleHidden('oshifima');
+  assert.equal(has(), true);
 });

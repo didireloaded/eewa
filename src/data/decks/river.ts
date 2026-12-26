@@ -38,7 +38,7 @@ export default [
   'Water lily stew | Lily bulbs cooked with fish',
   'Maguni | Monkey orange, a fruit with a hard shell',
   'Cracking manketti nuts | A very hard shell and a small stone',
-  'Kashipembe | Strong drink made from wild fruit',
+  'Kashipembe | Strong drink made from wild fruit | 18+',
   'Mango season | Big bags of them along the road in Katima',
   'Bundles of grass along the road | Sold for thatching',
   'Thatching a roof', 'Weaving a reed mat', 'Sweeping the yard', 'Washing clothes in the river',

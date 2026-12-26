@@ -9,6 +9,7 @@ import { Combi } from './combi.tsx';
 import { Country } from './country.tsx';
 import { laneOf, parksOf } from './drive.ts';
 import { layRoad, parkingUnits, regionsOf, ROW, scrollFor } from './geometry.ts';
+import { RoadTools } from './road-tools.tsx';
 import { RoadStrip } from './road-strip.tsx';
 import { StopRings } from './stop-rings.tsx';
 import { StopRow } from './stop-row.tsx';
@@ -27,6 +28,7 @@ import { unseenCount } from '@/game/bag.ts';
 import { widthOf } from '@/game/fit.ts';
 import { useShort, useSideways } from '@/lib/room.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
+import { useShelf } from '@/state/crowd.ts';
 import { usePicked } from '@/state/library.ts';
 import { seenWords } from '@/state/progress.ts';
 import { useStore } from '@/state/store.ts';
@@ -35,14 +37,13 @@ import { color, EDGE, PAGE, space, TARGET } from '@/theme/tokens.ts';
 
 const NAME = 'EEWA';
 const NAME_WIDTH = widthOf(NAME);
-const HUES = STOPS.map((s) => s.hue);
 const WIDEST_TITLE = Math.max(...STOPS.flatMap((s) => s.title.map((line) => widthOf(line.toUpperCase()))));
 
 /** All of the road that changes with the window only. Picking a deck must not lay it again. */
-function planRoad(width: number, margin: number, start: number) {
-  const map = layRoad({ width, margin, count: STOPS.length, start });
+function planRoad(width: number, margin: number, start: number, count: number) {
+  const map = layRoad({ width, margin, count, start });
   const lane = laneOf(map.curves);
-  return { map, lane, parks: parksOf(lane, parkingUnits(STOPS.length)) };
+  return { map, lane, parks: parksOf(lane, parkingUnits(count)) };
 }
 
 export function RoadScreen() {
@@ -56,7 +57,8 @@ export function RoadScreen() {
   const lastStop = useStore(trip).at;
   const tray = usePicked().length > 0 ? TRAY_SPACE : 0;
   const [near, setNear] = useState(0);
-  const at = STOPS.findIndex((s) => s.id === lastStop);
+  const { stops } = useShelf();
+  const at = stops.findIndex((s) => s.id === lastStop);
 
   const width = Math.min(window.width, PAGE);
   const margin = (window.width - width) / 2;
@@ -68,9 +70,9 @@ export function RoadScreen() {
   const tok = stickerSize('tok-wave', { height: sideways ? 128 : Math.min(236, width * (short ? 0.44 : 0.56)) });
   const tokTop = sideways ? top : nameTop + cap * 0.62;
   const introTop = sideways ? nameTop + cap + space.lg : tokTop + tok.height + space.md;
-  const start = introTop + (short ? 104 : 124);
+  const start = introTop + TARGET + space.md + (short ? 104 : 124);
 
-  const { map, lane, parks } = planRoad(width, margin, start);
+  const { map, lane, parks } = planRoad(width, margin, start, stops.length);
   const textSize = Math.min(44, Math.floor((width * 0.47 - EDGE) / WIDEST_TITLE));
 
   const total = map.height + 220 + DOCK_SPACE + tray + insets.bottom;
@@ -92,6 +94,8 @@ export function RoadScreen() {
     },
   );
 
+  const driveTo = (index: number) => scroll.current?.scrollTo({ y: scrollFor(index + 1, window.height, total, parks.y), animated: !still });
+
   // Somebody can swipe to another stop while they are away. Bring that one into view.
   const known = useRef(at);
   const comeBack = useEffectEvent(() => {
@@ -101,7 +105,7 @@ export function RoadScreen() {
     if (y === undefined) return;
     const seenFrom = offset.get() + ROW * 0.4;
     const seenTo = offset.get() + window.height - DOCK_SPACE - tray - ROW * 0.4;
-    if (y < seenFrom || y > seenTo) scroll.current?.scrollTo({ y: scrollFor(at + 1, window.height, total, parks.y), animated: !still });
+    if (y < seenFrom || y > seenTo) driveTo(at);
   });
   useEffect(() => {
     if (focused) comeBack();
@@ -113,7 +117,7 @@ export function RoadScreen() {
   return (
     <InFront>
       <Animated.ScrollView ref={scroll} scrollEventThrottle={16} onScroll={onScroll} style={styles.page} contentContainerStyle={{ height: total }} showsVerticalScrollIndicator={false}>
-        <Country regions={regionsOf(HUES, map.stops, total)} width={window.width} />
+        <Country regions={regionsOf(stops.map((s) => s.hue), map.stops, total)} width={window.width} />
         <View style={[styles.column, { width, left: margin, height: total }]}>
           <View style={[styles.corner, { top }]}>
             <RoundButton icon="sliders" label="Settings" onPress={() => router.navigate('/settings')} />
@@ -128,14 +132,15 @@ export function RoadScreen() {
           <Big lines={[NAME]} size={nameSize} align="center" level={1} style={[styles.across, { top: nameTop }]} />
           <Sticker name="tok-wave" alive height={tok.height} style={[styles.tok, { top: tokTop, left: sideways ? EDGE : (width - tok.width) / 2 }]} />
           <View style={[styles.intro, { top: introTop }]}>
-            <TurnCard />
+            <TurnCard decks={stops.length} />
+            <RoadTools stops={stops} onJump={driveTo} />
             <SaveNotice />
           </View>
 
           <RoadStrip curves={map.curves} />
           {beat ? <StopRings key={near} spot={beat} nth={near} place={place} /> : null}
           <Combi lane={lane} ride={ride} />
-          {STOPS.map((stop, i) => {
+          {stops.map((stop, i) => {
             const spot = map.stops[i];
             return spot ? (
               <StopRow key={stop.id} stop={stop} index={i} x={spot.x} y={spot.y} width={width} textSize={textSize} fresh={unseenCount(stop, seen)} place={place} awake={Math.abs(i + 1 - near) <= around} onPick={reveal} />

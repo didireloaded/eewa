@@ -4,6 +4,8 @@ export type Word = {
   text: string;
   /** One plain line shown after the round, for words not everyone knows. */
   meaning?: string;
+  /** Left out when a family plays. */
+  grown?: true;
 };
 
 export type PlayDeck = {
@@ -35,13 +37,16 @@ export function tidy(raw: string, most: number): string {
   return Array.from(line).slice(0, most).join('').trim();
 }
 
-/** Built-in decks are written as "Word" or "Word | what it means". */
+const GROWN = / \| 18\+$/;
+
+/** Built-in decks are written as "Word" or "Word | what it means", with "| 18+" at the end of a card for adults. */
 export function parseWords(lines: readonly string[]): Word[] {
-  return lines.map((line) => {
+  return lines.map((whole) => {
+    const line = whole.replace(GROWN, '');
     const cut = line.indexOf('|');
     const text = (cut === -1 ? line : line.slice(0, cut)).trim();
     const meaning = cut === -1 ? undefined : line.slice(cut + 1).trim();
-    return { id: wordKey(text), text, ...(meaning ? { meaning } : null) };
+    return { id: wordKey(text), text, ...(meaning ? { meaning } : null), ...(line === whole ? null : { grown: true as const }) };
   });
 }
 

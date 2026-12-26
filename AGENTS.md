@@ -4,10 +4,13 @@ Read `README.md`, then `DESIGN.md` before touching a screen. The owner chose the
 
 - Expo SDK 58, React Native 0.88, TypeScript strict, React Compiler on. Check the versioned Expo docs before using an API: https://docs.expo.dev/versions/v58.0.0/
 - `npm run check` must pass. Rules of the game live in `src/game` and get a test first. After a change to a screen or a word also run the browser checks, see `README.md`.
-- Import with the file extension. The one exception is `@/lib/gravity`, which has a phone version and a browser version.
+- Import with the file extension. The exceptions are `@/lib/gravity` and `@/lib/share-picture`, which have a phone version and a browser version.
 - Browser only: Expo Router reports no notch, so `_layout.tsx` measures it again. Reanimated `entering` animations pin the wrong size on the turned stage, so use CSS keyframes there.
 - The road: `geometry.ts` lays it, `drive.ts` drives the combi with plain sums that have tests, `use-ride.ts` runs them on the thread that draws. The combi is one picture with sixty views, made by `art/spin.py` and `art/spin_sheet.py`. After a change to the van run both again.
 - The React Compiler remembers the answer of a function by what is passed in. A function that reads a store by itself goes stale on screen. Pass the value in, or use a hook such as `usePicked`.
+- Never read `STOPS` or `CATEGORIES` on a screen. Use `useShelf()` from `src/state/crowd.ts`, or a family sees cards for adults.
+- Whose turn it is, the turn's name and the winner come from `src/game/match.ts`, the tie-breaker included.
+- `src/lib/share-picture` has a phone and a browser version. `react-native-view-shot` must not reach the browser version.
 - A page behind a round must stand still. `Page`, the road and the stops wrap their contents in `InFront` (`src/components/front.tsx`), and stickers and rings listen to it.
 - Something new saved on the phone has to be registered before `loadSaved` runs. If only one page uses it, import its file in `_layout.tsx`, as `opened.ts` is.
 - The browser version may not load anything from another address or run a script inside the page. The rule is in `public/index.html`.

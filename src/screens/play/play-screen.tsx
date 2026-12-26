@@ -24,6 +24,8 @@ import { color } from '@/theme/tokens.ts';
 
 const FLASH_MS = 650;
 const WHISTLE_MS = 1700;
+/** Tok taps once a second, twice in the last five, and four times in the last two. */
+const tapsBetween = (left: number): readonly number[] => (left <= 2 ? [250, 500, 750] : left <= 5 ? [500] : []);
 /** Time to find the players. If nobody starts, the phone may go dark by itself after this. */
 const WAIT_MS = 180_000;
 
@@ -114,6 +116,8 @@ export function PlayScreen() {
     if (!running || left < 1 || left > LAST_SECONDS) return;
     playSound('tok');
     buzz.second();
+    const extra = tapsBetween(left).map((ms) => setTimeout(() => playSound('tok'), ms));
+    return () => extra.forEach(clearTimeout);
   }, [running, left]);
 
   const phase = round?.phase;

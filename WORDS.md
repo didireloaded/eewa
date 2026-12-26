@@ -5,9 +5,14 @@ The word lists were reworked on 25 December 2026. They draw on about 50 web sear
 ## Rules
 
 - Controversial is welcome as an event, a debate or a term. Nobody accused of a crime is named.
-- No tribal stereotypes, accent jokes, slurs, crude words, deaths or victims.
+- No tribal stereotypes, accent jokes, slurs, deaths or victims. This holds for adults too.
+- Crude, sexual or drunken cards are for adults only and end with `| 18+`: `'Word | 18+'` or `'Word | meaning | 18+'`. Naughty is fine, explicit is not. Ask of every new card: could you read it out in front of Ouma?
 - A card has to be something people can act or describe. If not everybody knows it, it gets a one-line meaning.
 - No card is in two decks, except easy ones in Small ones.
+
+## For adults only
+
+On 26 December 2026 the owner asked for a game that suits adults at a party, with a family choice beside it. 35 cards in nine existing decks got the `18+` mark, and **After dark** (Eveline Street) was added with 89 scenes about dating, side pieces, drinking and the morning after. The scenes are ours. They name no real person, no people and no place of business. No speaker or test group has read them yet, so the owner should.
 
 ## Please have a speaker check
 

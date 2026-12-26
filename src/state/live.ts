@@ -1,4 +1,4 @@
-import { addScore, teamUp } from '../game/match.ts';
+import { addScore, DECIDER_SECONDS, inDecider, teamUp } from '../game/match.ts';
 import {
   markWord, nextWord, pauseRound, resumeRound, score, startRound, stopRound, switchVerdict, tick, type Round, type Verdict,
 } from '../game/round.ts';
@@ -42,7 +42,9 @@ function apply(change: (round: Round) => Round) {
 export function begin() {
   const chosen = plan.get();
   if (!chosen) return;
-  const round = startRound({ decks: chosen.decks, seen: seenWords.get(), seconds: settings.get().seconds, now: Date.now() });
+  const game = match.get();
+  const seconds = game && inDecider(game) ? DECIDER_SECONDS : settings.get().seconds;
+  const round = startRound({ decks: chosen.decks, seen: seenWords.get(), seconds, now: Date.now() });
   live.set(round);
   seenWords.set(round.seen);
 }

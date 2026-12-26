@@ -11,6 +11,6 @@ The licence: https://openfontlicense.org. The font files are used unchanged and 
 
 ## Libraries, MIT licence
 
-Expo and its modules (asset, audio, constants, font, haptics, image, keep awake, linear gradient, linking, router, screen orientation, sensors, splash screen, status bar, system ui, metro runtime), React, React DOM, React Native, React Native for Web, AsyncStorage, Gesture Handler, Reanimated, Worklets, Safe Area Context, Screens and SVG.
+Expo and its modules (asset, audio, constants, font, haptics, image, keep awake, linear gradient, linking, router, screen orientation, sensors, sharing, splash screen, status bar, system ui, metro runtime), React, React DOM, React Native, React Native for Web, AsyncStorage, Gesture Handler, Reanimated, Worklets, Safe Area Context, Screens, SVG, View Shot and html2canvas-pro (browser version only).
 
 Each one has its notice in `node_modules/<name>/LICENSE` after `npm install`. A version for the stores needs these notices inside the app as well.

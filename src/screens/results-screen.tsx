@@ -3,17 +3,18 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Big } from '@/components/big.tsx';
-import { Pill } from '@/components/buttons.tsx';
+import { Pill, RoundButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
 import { Icon } from '@/components/icon.tsx';
 import { Page } from '@/components/page.tsx';
 import { Press } from '@/components/press.tsx';
 import { Rings } from '@/components/rings.tsx';
 import { Sticker } from '@/components/sticker.tsx';
-import { addScore, isFinished, roundNumber, teamUp } from '@/game/match.ts';
+import { addScore, isFinished, teamUp, turnName } from '@/game/match.ts';
 import { score, type Entry, type Round } from '@/game/round.ts';
 import { buzz } from '@/lib/buzz.ts';
 import { useSideways } from '@/lib/room.ts';
+import { hidden, toggleHidden } from '@/state/crowd.ts';
 import { closeRound, live, plan, setPlan, settle } from '@/state/live.ts';
 import { useStore } from '@/state/store.ts';
 import { match } from '@/state/teams.ts';
@@ -71,7 +72,7 @@ function Results({ round }: { round: Round }) {
         <View style={styles.team}>
           <Sticker name={team.id} area={44} />
           <Copy size="lead" weight="heavy" style={styles.grow} numberOfLines={2}>
-            {team.name}, turn {roundNumber(game)} of {game.rounds}
+            {team.name}: {turnName(game)}
           </Copy>
         </View>
       ) : null}
@@ -93,7 +94,7 @@ function Results({ round }: { round: Round }) {
       </View>
 
       <View style={styles.words}>
-        <Copy weight="strong">Not fair? Tap a word to switch it.</Copy>
+        <Copy weight="strong">Not fair? Tap a word to switch it. The crossed-out eye keeps a word away for good.</Copy>
         <View style={styles.list}>
           {round.entries.map((entry, i) => (
             <Row key={`${entry.deckId}/${entry.word.id}`} entry={entry} first={i === 0} stopped={round.ending === 'stopped'} onSwitch={() => settle(i)} />
@@ -104,36 +105,53 @@ function Results({ round }: { round: Round }) {
   );
 }
 
+/** Words somebody wrote are taken out in their own deck, so only the app's words can be put away. */
+const isOwn = (entry: Entry) => entry.deckId.startsWith('own-');
+
 type RowProps = { entry: Entry; first: boolean; stopped: boolean; onSwitch: () => void };
 
 function Row({ entry, first, stopped, onSwitch }: RowProps) {
   const { word, verdict } = entry;
+  const away = useStore(hidden).includes(word.id);
   const right = verdict === 'right';
   const said = right ? 'Right' : verdict === 'pass' ? 'Passed' : stopped ? 'Cut short' : 'Time ran out';
   return (
-    <Press
-      role="switch"
-      aria-checked={right}
-      aria-label={[word.text, word.meaning, said].filter(Boolean).join('. ')}
-      onPress={() => {
-        buzz.tap();
-        onSwitch();
-      }}
-      style={[styles.row, !first && styles.line]}
-    >
-      <View style={[styles.mark, right ? styles.right : verdict === 'pass' ? styles.pass : styles.none]}>
-        {verdict ? <Icon name={right ? 'check' : 'up'} size={20} tone={right ? color.ink : color.paper} /> : null}
-      </View>
-      <View style={styles.grow}>
-        <Copy size="lead" weight="heavy">
-          {word.text}
-        </Copy>
-        {word.meaning ? <Copy tone={color.inkSoft}>{word.meaning}</Copy> : null}
-      </View>
-      <Copy size="small" weight="strong" tone={color.inkSoft}>
-        {said}
-      </Copy>
-    </Press>
+    <View style={[styles.row, !first && styles.line]}>
+      <Press
+        role="switch"
+        aria-checked={right}
+        aria-label={[word.text, word.meaning, said].filter(Boolean).join('. ')}
+        onPress={() => {
+          buzz.tap();
+          onSwitch();
+        }}
+        frame={styles.grow}
+        style={styles.word}
+      >
+        <View style={[styles.mark, right ? styles.right : verdict === 'pass' ? styles.pass : styles.none]}>
+          {verdict ? <Icon name={right ? 'check' : 'up'} size={20} tone={right ? color.ink : color.paper} /> : null}
+        </View>
+        <View style={styles.grow}>
+          <Copy size="lead" weight="heavy">
+            {word.text}
+          </Copy>
+          {word.meaning ? <Copy tone={color.inkSoft}>{word.meaning}</Copy> : null}
+          <Copy size="small" weight="strong" tone={color.inkSoft}>
+            {away ? `${said}. Will not come back` : said}
+          </Copy>
+        </View>
+      </Press>
+      {isOwn(entry) ? null : (
+        <RoundButton
+          icon={away ? 'again' : 'hide'}
+          label={away ? `Let ${word.text} come back` : `Never show ${word.text} again`}
+          onPress={() => {
+            buzz.tap();
+            toggleHidden(word.id);
+          }}
+        />
+      )}
+    </View>
   );
 }
 
@@ -151,7 +169,8 @@ const styles = StyleSheet.create({
   actionsLow: { flexDirection: 'row' },
   words: { gap: space.md, paddingTop: space.md },
   list: { backgroundColor: color.paper, borderRadius: radius.card, paddingHorizontal: space.lg, paddingVertical: space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingVertical: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  word: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingVertical: space.md },
   line: { borderTopWidth: 1, borderTopColor: color.mist },
   mark: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   right: { backgroundColor: color.go },

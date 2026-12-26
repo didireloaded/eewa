@@ -24,11 +24,19 @@ Top tasks: pick a stop and play within two taps, read the word from across the r
 
 ## The first time
 
-Asked for by the owner on 26 December 2026. On an empty yellow screen Tok falls out of the sky and lands, looks up, and the word EEWA falls on top of him. He pushes it up and comes out in front, and that is the logo. It takes three seconds (`src/screens/welcome/opening.tsx`). Four short steps follow: phone on the forehead, nod or look up, teams, the road. Skip is always there, it is shown once, and Rules can show it again. With reduced motion the logo is simply there.
+Asked for by the owner on 26 December 2026. On an empty yellow screen Tok falls out of the sky and lands, looks up, and the word EEWA falls on top of him. He pushes it up and comes out in front, and that is the logo. It takes three seconds (`src/screens/welcome/opening.tsx`). Then it asks who is playing (see below). Short steps follow: phone on the forehead, nod or look up, a nodding game, teams, the road. In the nodding game Tok gives three tries, about twenty seconds, and says whether you nod like a local or like a tourist. Skip leads to the question if it has no answer yet, and to the road after that. The opening is shown once, and Rules can show it again. With reduced motion the logo is simply there.
+
+## Adults or family
+
+The owner's idea of 26 December 2026: this is a game for adults at a party, and it should not be boring, but a family has to be able to play too. So the opening asks who is playing, with two big cards. It is about the group, not about anybody's age, and it is a choice, not a lock. The left button under the title on the road changes it at any time.
+
+- Adults get every card and one more stop, After dark on Eveline Street.
+- A family never sees a card marked `18+`, on any page, nor that stop. A deck already picked waits until adults play again.
+- Somebody who has not answered counts as a family.
 
 ## Teams
 
-Two teams is the usual way to play charades. Two to six can play, each as an animal: oryx, flamingo, warthog, seal, lion, leopard, cheetah, elephant, rhino or buffalo. They take turns in the order they were added.
+Two teams is the usual way to play charades. Two to six can play, each as an animal: oryx, flamingo, warthog, seal, lion, leopard, cheetah, elephant, rhino or buffalo. They take turns in the order they were added. Before a round the animal of the team that is up fills the screen, so nobody has to ask. A draw can be settled with a tie-breaker: one more turn of 30 seconds for each team in the lead, and only those points count. The result can be sent to a group chat as a picture.
 
 ## Colour
 
@@ -77,7 +85,7 @@ Shadow: one soft neutral shadow, only on things that sit above the page (dock, s
 
 ## Navigation
 
-The road is home. It is the B1, and it stays one road: three stops carry a small sign with the number of the road that leads there (B8, B2, B4), so people from Katima to Lüderitz find themselves without a map full of side roads. The dock holds Road, My decks, a play button, Teams and Rules. The play button says Surprise until decks are picked with their plus sign, then it plays those decks mixed. A stop opens full screen and swipes to the next one. Browse by category, top left on the road, opens the same cards sorted into ten subjects. It is a second way in: a category plays, mixes and counts words like a deck, and no card is copied. Back always returns to the same place on the road, also when the stop was opened from a link.
+The road is home. It is the B1, and it stays one road: three stops carry a small sign with the number of the road that leads there (B8, B2, B4), so people from Katima to Lüderitz find themselves without a map full of side roads. The dock holds Road, My decks, a play button, Teams and Rules. The play button says Surprise me until decks are picked with their plus sign, then it plays those decks mixed. Find a town, under the title, lists every stop and drives the combi there. A stop opens full screen and swipes to the next one. Browse by category, top left on the road, opens the same cards sorted into ten subjects. It is a second way in: a category plays, mixes and counts words like a deck, and no card is copied. Back always returns to the same place on the road, also when the stop was opened from a link.
 
 ## Motion
 
@@ -87,6 +95,7 @@ The owner's rule (25 December 2026): there is always some motion on screen. It o
 - A page that lies behind a round, a stop or the settings stands still, and so does the combi's engine. The phone has better things to do.
 - Every sticker moves the way the real thing would: the tree sways, the tyre rocks, the taxi idles, the concertina breathes. One table, `src/components/moves.ts`. On the road only the ones near the screen move.
 - The circles beat like a toktokkie: two taps and a rest, from the middle outwards. The same circles sit behind the word in a round.
+- Tok taps once a second in the last ten seconds, twice a second in the last five and four times in the last two.
 - The countdown is a robot (traffic light): red, amber, green.
 - Right floods the screen green, pass floods it black, so the people acting see it too.
 - Everything else is a quick press or fade. One easing curve, 120 to 320 ms. Reduced motion stops every loop, and the combi moves without driving.
@@ -94,13 +103,13 @@ The owner's rule (25 December 2026): there is always some motion on screen. It o
 
 ## What the app asks of a phone
 
-Nothing. No account, no internet, no microphone, no storage permission, no background sound. `app.json` switches off what the libraries would add by themselves. Only a browser on an iPhone has to ask before it can feel the tilt, and people can choose to tap instead.
+Nothing. No account, no internet, no microphone, no storage permission, no background sound. Sharing a result opens the phone's own share sheet, which needs no permission. `app.json` switches off what the libraries would add by themselves. Only a browser on an iPhone has to ask before it can feel the tilt, and people can choose to tap instead.
 
 ## Rules that came from other players
 
 Reviews of the app this is based on complain about repeated words, missed tilts, words nobody can act, words nobody knows, and paid decks. So:
 
-1. A word does not come back until its whole deck has been shown, even after the app is closed.
+1. A word does not come back until its whole deck has been shown, even after the app is closed. The crossed-out eye on the results puts a word away for good, and Settings brings them back.
 2. Tilt learns how your forehead slopes, has three strengths, can be swapped, can be practised, and can be turned off for tapping.
 3. Every word has to be something you can act, sing, draw in the air or describe.
 4. Local words carry a one-line meaning, under the word during the round so the people acting know what it is, and on the results list. For a song that line is who sings it.

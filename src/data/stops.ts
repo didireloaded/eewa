@@ -2,6 +2,7 @@ import { parseWords, type PlayDeck } from '../game/words.ts';
 import type { ArtName } from '../theme/art.ts';
 import type { Hue } from '../theme/tokens.ts';
 import act from './decks/act.ts';
+import afterDark from './decks/after-dark.ts';
 import coast from './decks/coast.ts';
 import december from './decks/december.ts';
 import diamonds from './decks/diamonds.ts';
@@ -57,6 +58,10 @@ export const STOPS: readonly Stop[] = [
   { ...stop('coast', 'Swakop and Walvis', ['At the', 'coast'], 'Fog, dunes and a jersey in December.', 'lighthouse', 4, 'sky', coast), turnOff: 'B2' },
   stop('songs', 'Wanaheda', ['Namibian', 'music'], 'Sing or hum a part of the song. They guess the song and who sings it.', 'microphone', 5, 'sky', songs),
   stop('kasi', 'Katutura', ['Kasi', 'talk'], 'Street slang, from sho da to a tiger in your pocket.', 'boombox', -4, 'sky', kasi),
+  {
+    ...stop('after-dark', 'Eveline Street', ['After', 'dark'], 'For adults only. Side pieces, bad dates and the morning after.', 'disco', 4, 'sky', []),
+    words: parseWords(afterDark).map((w) => ({ ...w, grown: true as const })),
+  },
   stop('town', 'Windhoek', ['Town', 'life'], 'Taxis, queues and the neighbour\u2019s music.', 'taxi', -4, 'sky', town),
   stop('music', 'Rehoboth', ['Music', 'and moves'], 'Dance it, hum it or play it on the air guitar.', 'concertina', 7, 'sky', music),
   stop('news', 'Kalkrand', ['Front', 'page'], 'Headlines, debates and stories the whole country argued about.', 'megaphone', -4, 'coral', news),

@@ -2,14 +2,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { Copy } from '@/components/copy.tsx';
 import { Sticker } from '@/components/sticker.tsx';
-import { STOPS } from '@/data/stops.ts';
-import { roundNumber, teamUp } from '@/game/match.ts';
+import { teamUp, turnName } from '@/game/match.ts';
 import { useStore } from '@/state/store.ts';
 import { match } from '@/state/teams.ts';
 import { color, radius, space } from '@/theme/tokens.ts';
 
 /** What to do next: pick a stop, for yourself or for the team whose turn it is. */
-export function TurnCard() {
+export function TurnCard({ decks }: { decks: number }) {
   const game = useStore(match);
   const team = game && teamUp(game);
   if (!game || !team) {
@@ -19,7 +18,7 @@ export function TurnCard() {
           Pick a stop on the B1
         </Copy>
         <Copy size="lead" center>
-          {STOPS.length} decks of charades, border to border
+          {decks} decks, border to border
         </Copy>
       </View>
     );
@@ -32,7 +31,7 @@ export function TurnCard() {
           {team.name} is up
         </Copy>
         <Copy tone={color.inkSoft}>
-          Turn {roundNumber(game)} of {game.rounds}. Pick a stop
+          {turnName(game)}. Pick a stop
         </Copy>
       </View>
     </View>
