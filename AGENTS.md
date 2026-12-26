@@ -3,11 +3,16 @@
 Read `README.md`, then `DESIGN.md` before touching a screen. The owner chose the look (their two reference images), the road map, the name and team scores. Do not change those without asking.
 
 - Expo SDK 58, React Native 0.88, TypeScript strict, React Compiler on. Check the versioned Expo docs before using an API: https://docs.expo.dev/versions/v58.0.0/
-- `npm run check` must pass. Rules of the game live in `src/game` and get a test first.
+- `npm run check` must pass. Rules of the game live in `src/game` and get a test first. After a change to a screen or a word also run the browser checks, see `README.md`.
 - Import with the file extension. The one exception is `@/lib/gravity`, which has a phone version and a browser version.
 - Browser only: Expo Router reports no notch, so `_layout.tsx` measures it again. Reanimated `entering` animations pin the wrong size on the turned stage, so use CSS keyframes there.
+- The road: `geometry.ts` lays it, `drive.ts` drives the combi with plain sums that have tests, `use-ride.ts` runs them on the thread that draws. The combi is one picture with sixty views, made by `art/spin.py` and `art/spin_sheet.py`. After a change to the van run both again.
+- The React Compiler remembers the answer of a function by what is passed in. A function that reads a store by itself goes stale on screen. Pass the value in, or use a hook such as `usePicked`.
+- A page behind a round must stand still. `Page`, the road and the stops wrap their contents in `InFront` (`src/components/front.tsx`), and stickers and rings listen to it.
+- The browser version may not load anything from another address or run a script inside the page. The rule is in `public/index.html`.
 - `useKeys` listens only on the screen that is on top. Keep it that way, or Escape in a round leaves the round.
 - Adding a library can add phone permissions. Look with `npx expo config --type introspect`.
 - The owner wants some motion on every screen. Give a new sticker its own line in `src/components/moves.ts` and use `alive`. Read `WORDS.md` before adding words.
 - Text for people: plain words, no em dashes, no exclamation marks, no emoji. Local words get a one-line meaning.
+- Renaming a card? `src/data/categories.ts` points at cards by their text, and the tests will say so.
 - No accounts, tracking, adverts or network calls.

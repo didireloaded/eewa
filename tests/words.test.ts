@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { deckProblems, MAX_WORD_LENGTH, MAX_WORDS, parseWords, readTypedWords, wordKey } from '../src/game/words.ts';
+import { deckProblems, MAX_WORD_LENGTH, MAX_WORDS, parseWords, readTypedWords, tidy, wordKey } from '../src/game/words.ts';
 
 test('a built-in line splits into word and meaning', () => {
   assert.deepEqual(parseWords(['Kapana | Grilled beef', 'Droëwors']), [
@@ -13,6 +13,17 @@ test('a built-in line splits into word and meaning', () => {
 test('keys ignore case, accents and click marks', () => {
   assert.equal(wordKey('!Nara'), wordKey('nara'));
   assert.equal(wordKey('Lüderitz'), 'luderitz');
+});
+
+test('names that differ only in a click letter stay apart', () => {
+  assert.equal(new Set(['ǀAes', 'ǁAes', 'ǂAes'].map(wordKey)).size, 3);
+  assert.deepEqual(readTypedWords('ǀAes, ǁAes'), ['ǀAes', 'ǁAes']);
+});
+
+test('text is cut between characters and loses its hidden marks', () => {
+  assert.equal(tidy('ab\u{1f418}\u{1f418}', 3), 'ab\u{1f418}');
+  assert.equal(tidy('Tate\u202e Buti\u0007 ', 20), 'Tate Buti');
+  assert.equal(tidy(' \u200f ', 20), '');
 });
 
 test('typed words are cleaned and repeats dropped', () => {

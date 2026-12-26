@@ -1,3 +1,5 @@
+import type { Hue } from '../../theme/tokens.ts';
+
 export type Point = { x: number; y: number };
 /** Start, two handles, end. */
 export type Curve = readonly [Point, Point, Point, Point];
@@ -6,7 +8,9 @@ export type Curve = readonly [Point, Point, Point, Point];
 export const ROW = 216;
 export const ROAD_WIDTH = 52;
 /** How far in from the page edge the road runs at a stop, as a share of the page. */
-const SWING = 0.26;
+const SWING = 0.31;
+/** How far outside the bend the picture of a stop stands, so the combi can be seen going past. */
+export const BESIDE = 30;
 const DASH = 40;
 
 export type RoadMap = {
@@ -73,37 +77,11 @@ export function layRoad(options: { width: number; margin: number; count: number;
   return { curves, stops, height: end + ROAD_WIDTH };
 }
 
-/** Evenly spaced points along the whole road, for the combi to follow. One unit is one stretch. */
-export function trackOf(curves: readonly Curve[], perCurve = 12): { at: number[]; x: number[]; y: number[] } {
-  const at: number[] = [];
-  const x: number[] = [];
-  const y: number[] = [];
-  curves.forEach((curve, i) => {
-    for (let s = i === 0 ? 0 : 1; s <= perCurve; s++) {
-      const p = pointOn(curve, s / perCurve);
-      at.push(i + s / perCurve);
-      x.push(p.x);
-      y.push(p.y);
-    }
-  });
-  return { at, x, y };
-}
-
-/** Just before a stop, where the road crosses the open middle of the page. */
-export const parkingFor = (index: number) => (index < 0 ? 0.3 : index === 0 ? 0.52 : index + 0.5);
+/** Just before a stop, where the road crosses the open middle of the page, clear of the button above it. Counted in curves. */
+const parkingFor = (index: number) => (index < 0 ? 0.3 : index === 0 ? 0.52 : index + 0.61);
 
 /** Every place the combi can park: the corner at the top (0), each stop (1, 2, 3...), and the way out after the last one. */
-export function parkingSpots(track: ReturnType<typeof trackOf>, count: number) {
-  const nth = Array.from({ length: count + 2 }, (_, i) => i);
-  const unit = nth.map((i) => parkingFor(i - 1));
-  const y = unit.map((u) => {
-    const i = Math.max(1, track.at.findIndex((a) => a >= u));
-    const from = track.at[i - 1]!;
-    const share = (u - from) / (track.at[i]! - from);
-    return track.y[i - 1]! + (track.y[i]! - track.y[i - 1]!) * share;
-  });
-  return { nth, unit, y };
-}
+export const parkingUnits = (count: number) => Array.from({ length: count + 2 }, (_, i) => parkingFor(i - 1));
 
 /** How far down the window the combi likes to be. */
 const LINE = 0.45;
@@ -129,16 +107,6 @@ export function placeAt(scroll: number, view: number, page: number, y: readonly 
   return last;
 }
 
-/** Lingers at each place and hurries between them. */
-export function linger(place: number): number {
-  'worklet';
-  const whole = Math.floor(place);
-  const f = place - whole;
-  const a = f * f * f;
-  const b = (1 - f) * (1 - f) * (1 - f);
-  return whole + a / (a + b);
-}
-
 /** Where the page has to be for a place to be the one the combi stops at. */
 export function scrollFor(place: number, view: number, page: number, y: readonly number[]): number {
   let low = 0;
@@ -149,4 +117,21 @@ export function scrollFor(place: number, view: number, page: number, y: readonly
     else high = mid;
   }
   return high;
+}
+
+/** A field of one colour that the road runs through. */
+export type Region = { hue: Hue; top: number; bottom: number };
+
+/** Neighbouring stops of one colour share a field. The last one goes on to the end of the page. */
+export function regionsOf(hues: readonly Hue[], stops: readonly Point[], page: number): Region[] {
+  const regions: Region[] = [];
+  hues.forEach((hue, i) => {
+    const last = regions[regions.length - 1];
+    const bottom = (stops[i]?.y ?? 0) + ROW / 2;
+    if (last?.hue === hue) last.bottom = bottom;
+    else regions.push({ hue, top: last?.bottom ?? 0, bottom });
+  });
+  const south = regions[regions.length - 1];
+  if (south) south.bottom = page;
+  return regions;
 }

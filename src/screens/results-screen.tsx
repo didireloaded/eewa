@@ -114,7 +114,7 @@ function Row({ entry, first, stopped, onSwitch }: RowProps) {
     <Press
       role="switch"
       aria-checked={right}
-      aria-label={`${word.text}. ${said}`}
+      aria-label={[word.text, word.meaning, said].filter(Boolean).join('. ')}
       onPress={() => {
         buzz.tap();
         onSwitch();

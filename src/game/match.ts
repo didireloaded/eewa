@@ -9,6 +9,8 @@ export type Match = {
   rounds: number;
   /** Turns played by everyone so far. */
   played: number;
+  /** Points of a round that is over but still on the results page, where words can be switched. */
+  pending?: number;
 };
 
 export const ROUND_CHOICES = [1, 2, 3, 5] as const;
@@ -49,9 +51,9 @@ export function addScore(match: Match, points: number): Match {
   const team = teamUp(match);
   if (!team) return match;
   return {
-    ...match,
-    played: match.played + 1,
     teams: match.teams.map((t) => (t.id === team.id ? { ...t, scores: [...t.scores, points] } : t)),
+    rounds: match.rounds,
+    played: match.played + 1,
   };
 }
 

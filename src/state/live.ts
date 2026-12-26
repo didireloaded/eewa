@@ -1,4 +1,4 @@
-import { addScore } from '../game/match.ts';
+import { addScore, teamUp } from '../game/match.ts';
 import {
   markWord, nextWord, pauseRound, resumeRound, score, startRound, stopRound, switchVerdict, tick, type Round, type Verdict,
 } from '../game/round.ts';
@@ -35,6 +35,8 @@ function apply(change: (round: Round) => Round) {
   live.set(after);
   // Saved as each word appears, so closing the app never brings a word back.
   if (after.seen !== before.seen) seenWords.set(after.seen);
+  // And the points as soon as the round is over, so closing it on the results page costs a team nothing.
+  if (after !== before && after.phase === 'over') match.set((m) => (m && teamUp(m) ? { ...m, pending: score(after) } : m));
 }
 
 export function begin() {

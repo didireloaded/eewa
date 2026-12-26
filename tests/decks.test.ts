@@ -13,8 +13,8 @@ const decks = await Promise.all(
   }),
 );
 
-test('there are seventeen stops with at least forty words each', () => {
-  assert.equal(decks.length, 17);
+test('there are twenty stops with at least forty words each', () => {
+  assert.equal(decks.length, 20);
   for (const d of decks) assert.ok(d.words.length >= 40, `${d.file} has ${d.words.length}`);
 });
 

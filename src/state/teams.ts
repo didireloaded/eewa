@@ -1,4 +1,5 @@
-import { MAX_TEAM_NAME, ROUND_CHOICES, TEAM_IDS, TEAM_NAMES, type Match, type Team, type TeamId } from '../game/match.ts';
+import { addScore, MAX_TEAM_NAME, ROUND_CHOICES, TEAM_IDS, TEAM_NAMES, type Match, type Team, type TeamId } from '../game/match.ts';
+import { tidy } from '../game/words.ts';
 import { count, isRecord, oneOf } from './read.ts';
 import { saved } from './saved.ts';
 
@@ -17,21 +18,25 @@ export function readLineup(raw: unknown): Lineup {
   const playing = Array.isArray(raw.playing) ? TEAM_IDS.filter((id) => (raw.playing as unknown[]).includes(id)) : [];
   const typed = isRecord(raw.names) ? raw.names : {};
   const names = Object.fromEntries(
-    TEAM_IDS.map((id) => [id, typeof typed[id] === 'string' ? (typed[id] as string).slice(0, MAX_TEAM_NAME) : TEAM_NAMES[id]]),
+    TEAM_IDS.map((id) => [id, typeof typed[id] === 'string' ? tidy(typed[id] as string, MAX_TEAM_NAME) : TEAM_NAMES[id]]),
   ) as Record<TeamId, string>;
   return { playing: playing.length >= 2 ? playing : FIRST_LINEUP.playing, names, rounds: oneOf(raw.rounds, ROUND_CHOICES, 3) };
 }
 
 export function readMatch(raw: unknown): Match | null {
   if (!isRecord(raw) || !Array.isArray(raw.teams)) return null;
+  const taken = new Set<TeamId>();
   const teams = raw.teams.flatMap((t): Team[] => {
-    if (!isRecord(t) || !isTeamId(t.id)) return [];
+    if (!isRecord(t) || !isTeamId(t.id) || taken.has(t.id)) return [];
+    taken.add(t.id);
     const scores = Array.isArray(t.scores) ? t.scores.map(count) : [];
-    return [{ id: t.id, name: typeof t.name === 'string' && t.name ? t.name.slice(0, MAX_TEAM_NAME) : TEAM_NAMES[t.id], scores }];
+    return [{ id: t.id, name: (typeof t.name === 'string' && tidy(t.name, MAX_TEAM_NAME)) || TEAM_NAMES[t.id], scores }];
   });
   if (teams.length < 2) return null;
   const played = teams.reduce((n, t) => n + t.scores.length, 0);
-  return { teams, rounds: oneOf(raw.rounds, ROUND_CHOICES, 3), played };
+  const match: Match = { teams, rounds: oneOf(raw.rounds, ROUND_CHOICES, 3), played };
+  // The app was closed on the results page, so the last round still has to be counted.
+  return typeof raw.pending === 'number' ? addScore(match, count(raw.pending)) : match;
 }
 
 /** Who is playing and what they are called, remembered for next time. */

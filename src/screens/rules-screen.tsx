@@ -52,7 +52,7 @@ export function RulesScreen() {
           <Copy size="lead" style={styles.text}>
             One of you holds the phone on your forehead, screen facing out. Everybody else acts the word, hums it or describes it. Saying part of it or spelling it does not count.
           </Copy>
-          <Sticker name="tok-phone" alive height={212} style={styles.tok} />
+          <Sticker name="tok-phone" alive height={Math.min(212, column * 0.6)} style={styles.tok} />
         </View>
       </View>
       <TiltPractice />
@@ -69,7 +69,7 @@ export function RulesScreen() {
       ))}
       <View style={styles.actions}>
         <Pill label="Set up teams" icon="trophy" onPress={() => router.navigate('/teams')} />
-        <Pill label="Change how far to tilt" tone="paper" icon="sliders" onPress={() => router.push('/settings')} />
+        <Pill label="Change how far to tilt" tone="paper" icon="sliders" onPress={() => router.navigate('/settings')} />
       </View>
     </Page>
   );

@@ -1,6 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 
+import { HELD, useInFront } from './front.tsx';
+
 const BANDS = [
   { share: 1, light: 0.2 },
   { share: 0.78, light: 0.24 },
@@ -28,12 +30,13 @@ const BEATS = [beat(0.06, 220), beat(0.09, 110), beat(0.13, 0)] as const;
 /** Circles of light behind the one object that matters on a screen. */
 export function Rings({ size }: { size: number }) {
   const still = useReducedMotion();
+  const front = useInFront();
   return (
     <View aria-hidden pointerEvents="none" style={[styles.box, { width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2 }]}>
       {BANDS.map(({ share, light }, i) => (
         <Animated.View
           key={share}
-          style={[styles.ring, { width: size * share, height: size * share, borderRadius: size, backgroundColor: `rgba(255, 255, 255, ${light})` }, !still && BEATS[i]]}
+          style={[styles.ring, { width: size * share, height: size * share, borderRadius: size, backgroundColor: `rgba(255, 255, 255, ${light})` }, !still && BEATS[i], !still && !front && HELD]}
         />
       ))}
     </View>

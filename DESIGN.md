@@ -22,13 +22,13 @@ Top tasks: pick a stop and play within two taps, read the word from across the r
 
 ## Colour
 
-Namibia's flag colours turned up to toy brightness. Each region of the road owns one.
+Namibia's flag colours turned up to toy brightness. Each region of the road owns one. Rundu and Katima share the green of Otavi, where the B8 leaves the B1. The coast shares the blue of Okahandja, and Lüderitz the coral of the south.
 
 | Token | Value | Used for |
 | --- | --- | --- |
 | sun | `#FFCB2E` | The north, Eewa brand, home, settings |
 | leaf | `#9BE15D` | Tsumeb to Otjiwarongo, rules |
-| sky | `#4E97FF` | Okahandja to Rehoboth, teams |
+| sky | `#4E97FF` | Okahandja to Rehoboth, the coast, teams |
 | coral | `#FF7A75` | The south |
 | iris | `#9A94FF` | Decks people make themselves |
 | ink | `#17131F` | Text, dock, a passed word |
@@ -61,18 +61,20 @@ Shadow: one soft neutral shadow, only on things that sit above the page (dock, s
 - The page is never wider than 520, so on a tablet or a computer it stays a column. Rounds use the whole screen.
 - A round is always sideways. Phones turn the screen themselves. A phone browser held upright cannot, so there the picture is turned (`play/stage.tsx`).
 - Headings are sized to their longest line (`sizeFor`), so they never break in the middle on a 320 px phone.
+- On the road a phone narrower than 390 has no room for a town beside its plus. There the plus gets a line of its own, at the outer edge and away from the combi.
 - One big word (Eewa, Aaye) may have a sticker standing in front of it. A line of two or more words never does: the sticker would hide a letter, so it stands below.
-- Checked at 320x568, 360x640, 390x844, 393x852 with a notch, 768x1024, 1280x800, and sideways at 568x320, 640x330, 740x360 and 844x390 with a notch.
+- Checked at 320x568, 360x640, 390x844, 430x932, 768x1024, 1280x800, and sideways at 568x320 and 844x390. The road rows also at 344, 375, 402 and 412 wide. With a notch: 393x852 and 844x390, on 25 December 2026.
 
 ## Navigation
 
-The road is home. The dock holds Road, My decks, a play button, Teams and Rules. The play button says Surprise until decks are picked with their plus sign, then it plays those decks mixed. A stop opens full screen and swipes to the next one. Browse by category, top left on the road, opens the same cards sorted into ten subjects. It is a second way in: a category plays, mixes and counts words like a deck, and no card is copied. Back always returns to the same place on the road, also when the stop was opened from a link.
+The road is home. It is the B1, and it stays one road: three stops carry a small sign with the number of the road that leads there (B8, B2, B4), so people from Katima to Lüderitz find themselves without a map full of side roads. The dock holds Road, My decks, a play button, Teams and Rules. The play button says Surprise until decks are picked with their plus sign, then it plays those decks mixed. A stop opens full screen and swipes to the next one. Browse by category, top left on the road, opens the same cards sorted into ten subjects. It is a second way in: a category plays, mixes and counts words like a deck, and no card is copied. Back always returns to the same place on the road, also when the stop was opened from a link.
 
 ## Motion
 
 The owner's rule (25 December 2026): there is always some motion on screen. It outranks the usual advice against motion that loops. So it has to stay small, and it has to belong to the thing that moves.
 
-- The combi drives as the road scrolls: from the corner to the first stop, on to the next, and back again when you scroll up. It lingers at each stop, rolls to the nearest one when the page rests, and faces the way it drives. The circles light up behind the stop it is heading for.
+- The combi drives as the road scrolls. It has an engine, so it pulls away, keeps up, and brakes into the next parking place instead of sticking to the finger. A hard fling makes it hurry, never jump. It turns through the bends as a real van does (sixty views of the same model), leans on its springs, and swings round when you scroll back up. The circles light up behind the stop it is heading for, and the sticker there hops out of the way.
+- A page that lies behind a round, a stop or the settings stands still, and so does the combi's engine. The phone has better things to do.
 - Every sticker moves the way the real thing would: the tree sways, the tyre rocks, the taxi idles, the concertina breathes. One table, `src/components/moves.ts`. On the road only the ones near the screen move.
 - The circles beat like a toktokkie: two taps and a rest, from the middle outwards. The same circles sit behind the word in a round.
 - The countdown is a robot (traffic light): red, amber, green.

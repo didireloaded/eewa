@@ -4,6 +4,7 @@ Shapes are baked in world space, so painted patterns and bevel widths stay the
 same size however deeply a part is nested inside at().
 """
 import math
+import os
 from contextlib import contextmanager
 
 import bmesh
@@ -220,6 +221,21 @@ def lathe(profile, m, loc=(0, 0, 0), rot=(0, 0, 0), scale=1, steps=72, sweep=360
     return _finish(bm, m, loc, rot, scale)
 
 
+def gem(loc, points, colours, rot=(0, 0, 0), scale=1, bevel=.018):
+    """A cut stone: flat facets in several shades, so it still reads as a diamond when it is small."""
+    bm = bmesh.new()
+    for p in points:
+        bm.verts.new(p)
+    bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(1), verts=bm.verts, edges=bm.edges)
+    ob = _finish(bm, None, loc, rot, scale, smooth=False, bevel=bevel, segs=2)
+    for c in colours:
+        ob.data.materials.append(mat(c, .08, 1))
+    for f in ob.data.polygons:
+        f.material_index = int(abs(f.normal.x * 5.1 + f.normal.y * 3.3 + f.normal.z * 2.3) * 4) % len(colours)
+    return ob
+
+
 def _arc(cx, cz, r, a0, a1, n=6):
     return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
              cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
@@ -379,42 +395,9 @@ def _points(limit=30000):
     return pts
 
 
-def shoot(path, size=1100, samples=96, az=-24., el=14., roll=0., far=7.5, exposure=0., keep=None):
-    """Lights the model, frames it edge to edge and renders it on transparency.
-
-    keep(p) picks the points that have to fit, for a close-up of one part.
-    """
+def _studio(c, R, a, samples, exposure=0.):
+    """The same lamps for every picture. They stand still in front of the camera, whichever way it looks."""
     sc = bpy.context.scene
-    pts = [p for p in _points() if keep is None or keep(p)]
-    lo = Vector([min(p[i] for p in pts) for i in range(3)])
-    hi = Vector([max(p[i] for p in pts) for i in range(3)])
-    c = (lo + hi) / 2
-    R = max((p - c).length for p in pts)
-
-    a, e = math.radians(az), math.radians(el)
-    view = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
-    cam.location = c + view * R * far
-    look = (-view).to_track_quat('-Z', 'Y')
-    cam.rotation_euler = (look.to_matrix() @ Matrix.Rotation(math.radians(roll), 3, 'Z')).to_euler()
-    bpy.context.collection.objects.link(cam)
-    sc.camera = cam
-    sc.render.resolution_x = sc.render.resolution_y = size
-    cam.data.sensor_width = 36
-    cam.data.lens = 120
-    cam.data.clip_end = R * far * 4
-    for _ in range(3):
-        bpy.context.view_layer.update()
-        uv = [world_to_camera_view(sc, cam, p) for p in pts]
-        x0, x1 = min(p.x for p in uv), max(p.x for p in uv)
-        y0, y1 = min(p.y for p in uv), max(p.y for p in uv)
-        cam.data.shift_x += (x0 + x1) / 2 - .5
-        cam.data.shift_y += (y0 + y1) / 2 - .5
-        k = .93 / max(x1 - x0, y1 - y0)
-        cam.data.lens *= k
-        cam.data.shift_x *= k
-        cam.data.shift_y *= k
-
     turn = Matrix.Rotation(a, 3, 'Z')
     p = R * R
     for name, d, s, w, col in (
@@ -451,8 +434,86 @@ def shoot(path, size=1100, samples=96, az=-24., el=14., roll=0., far=7.5, exposu
     sc.view_settings.exposure = exposure
     sc.render.image_settings.file_format = 'PNG'
     sc.render.image_settings.color_mode = 'RGBA'
+
+
+def shoot(path, size=1100, samples=96, az=-24., el=14., roll=0., far=7.5, exposure=0., keep=None):
+    """Lights the model, frames it edge to edge and renders it on transparency.
+
+    keep(p) picks the points that have to fit, for a close-up of one part.
+    """
+    sc = bpy.context.scene
+    pts = [p for p in _points() if keep is None or keep(p)]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    c = (lo + hi) / 2
+    R = max((p - c).length for p in pts)
+
+    a, e = math.radians(az), math.radians(el)
+    view = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    cam.location = c + view * R * far
+    look = (-view).to_track_quat('-Z', 'Y')
+    cam.rotation_euler = (look.to_matrix() @ Matrix.Rotation(math.radians(roll), 3, 'Z')).to_euler()
+    bpy.context.collection.objects.link(cam)
+    sc.camera = cam
+    sc.render.resolution_x = sc.render.resolution_y = size
+    cam.data.sensor_width = 36
+    cam.data.lens = 120
+    cam.data.clip_end = R * far * 4
+    for _ in range(3):
+        bpy.context.view_layer.update()
+        uv = [world_to_camera_view(sc, cam, p) for p in pts]
+        x0, x1 = min(p.x for p in uv), max(p.x for p in uv)
+        y0, y1 = min(p.y for p in uv), max(p.y for p in uv)
+        cam.data.shift_x += (x0 + x1) / 2 - .5
+        cam.data.shift_y += (y0 + y1) / 2 - .5
+        k = .93 / max(x1 - x0, y1 - y0)
+        cam.data.lens *= k
+        cam.data.shift_x *= k
+        cam.data.shift_y *= k
+
+    _studio(c, R, a, samples, exposure)
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+def turntable(folder, turns, el, cell, size, samples=64):
+    """One picture of the model for every angle in turns, all to the same scale.
+
+    cell is how many units of the model fit across a picture. Returns where the
+    spot on the ground under the middle of the model ends up, as a share of the
+    picture from the top left.
+    """
+    sc = bpy.context.scene
+    pts = _points()
+    R = max((p - Vector((0, 0, 1))).length for p in pts)
+    e = math.radians(el)
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    cam.data.type, cam.data.ortho_scale, cam.data.clip_end = 'ORTHO', cell, R * 40
+    bpy.context.collection.objects.link(cam)
+    sc.camera = cam
+    sc.render.resolution_x = sc.render.resolution_y = size
+    lamps = None
+    foot = None
+    for i, turn in enumerate(turns):
+        a = math.radians(turn)
+        view = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+        cam.rotation_euler = (-view).to_track_quat('-Z', 'Y').to_euler()
+        # The roof reaches further up the picture than the wheels reach down.
+        aim_at = Vector((0, 0, 1)) + Vector((-math.sin(a), math.cos(a), 0)) * .16
+        cam.location = aim_at + view * R * 10
+        for ob in lamps or []:
+            bpy.data.objects.remove(ob, do_unlink=True)
+        before = set(bpy.data.objects)
+        _studio(Vector((0, 0, 1)), R, a, samples)
+        lamps = [ob for ob in bpy.data.objects if ob not in before]
+        bpy.context.view_layer.update()
+        if foot is None:
+            uv = world_to_camera_view(sc, cam, Vector((0, 0, 0)))
+            foot = (uv.x, 1 - uv.y)
+        sc.render.filepath = os.path.join(folder, f'{i:02d}.png')
+        bpy.ops.render.render(write_still=True)
+    return foot
 
 
 def decal(points, m, centre, radii, lift=.012, thick=.03, steps=16):

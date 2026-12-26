@@ -16,7 +16,9 @@ import { isFinished, leaders, MAX_TEAM_NAME, newMatch, rematch, ROUND_CHOICES, r
 import { buzz } from '@/lib/buzz.ts';
 import { useColumn, useShort } from '@/lib/room.ts';
 import { play } from '@/state/go.ts';
+import { playable } from '@/state/library.ts';
 import { plan } from '@/state/live.ts';
+import { ownDecks } from '@/state/own-decks.ts';
 import { useStore } from '@/state/store.ts';
 import { lineup, match } from '@/state/teams.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
@@ -121,12 +123,13 @@ function Lineup() {
 
 function Halfway({ game }: { game: Match }) {
   const [asking, setAsking] = useState(false);
-  const last = useStore(plan);
+  // One of them may have been deleted since.
+  const last = playable(useStore(plan)?.decks.map((d) => d.id) ?? [], useStore(ownDecks));
   const column = useColumn();
   const team = teamUp(game);
   if (!team) return null;
   const { lines, size } = fitWord(team.name, column - 168, 150, 80, 2);
-  const again = last?.decks.length === 1 ? last.decks[0]?.name : last ? 'the same mix' : null;
+  const again = last.length > 1 ? 'the same mix' : last[0]?.name;
 
   return (
     <>
@@ -143,8 +146,8 @@ function Halfway({ game }: { game: Match }) {
         </View>
       </View>
       <View style={styles.actions}>
-        {last && again ? <Pill label={`Play ${again} again`} icon="play" onPress={() => play(last.decks.map((d) => d.id))} /> : null}
-        <Pill label="Pick a stop" tone={last ? 'paper' : 'ink'} onPress={() => router.navigate('/')} />
+        {again ? <Pill label={`Play ${again} again`} icon="play" onPress={() => play(last.map((d) => d.id))} /> : null}
+        <Pill label="Pick a stop" tone={again ? 'paper' : 'ink'} onPress={() => router.navigate('/')} />
       </View>
       <Scores game={game} />
       <TextButton label="End this match" onPress={() => setAsking(true)} />

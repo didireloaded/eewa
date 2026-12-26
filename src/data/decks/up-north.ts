@@ -47,10 +47,9 @@ export default [
   'Meekulu | Grandmother, or any older woman you respect',
   'Tatekulu | Grandfather, or any older man you respect',
   'Efundja | The big flood that fills the oshanas',
-  'Tombo | Home-brewed traditional beer',
+  'Tombo | Home brew of sorghum, brown sugar and yeast',
   'Ongwediva Trade Fair | The yearly trade show in the north',
   'Omagongo | Drink made from marula fruit',
   'Olufuko | Festival in Outapi for girls becoming women',
-  'Lusata festival | Yearly Mafwe festival in the Zambezi',
   'Otjize | Himba paste of butterfat and ochre',
 ];

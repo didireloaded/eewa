@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { Ask } from '@/components/ask.tsx';
 import { Big } from '@/components/big.tsx';
@@ -37,13 +37,29 @@ export function DeckEditorScreen() {
     else removeDeck(deckNow.id);
   };
 
-  // Words still in the box when somebody leaves belong to the deck too.
+  // Words still in the box when somebody leaves belong to the deck too. A phone may
+  // close the app while it is in the background, so they are written down then as
+  // well, and go back to being typed words once somebody is here again.
   const deleted = useRef(false);
+  const lent = useRef(false);
   const keepTyped = useEffectEvent(() => {
     const extra = readTypedWords(typed, deck.words);
-    if (!deleted.current && extra.length > 0) saveDeck({ ...deck, words: [...extra.reverse(), ...deck.words] });
+    if (deleted.current || extra.length === 0) return;
+    saveDeck({ ...deck, words: [...extra.reverse(), ...deck.words] });
+    lent.current = true;
   });
-  useEffect(() => () => keepTyped(), []);
+  const takeBack = useEffectEvent(() => {
+    if (!lent.current) return;
+    lent.current = false;
+    change({});
+  });
+  useEffect(() => {
+    const away = AppState.addEventListener('change', (state) => (state === 'active' ? takeBack() : keepTyped()));
+    return () => {
+      away.remove();
+      keepTyped();
+    };
+  }, []);
 
   const add = () => {
     const fresh = readTypedWords(typed, deck.words);
@@ -69,11 +85,11 @@ export function DeckEditorScreen() {
       <SaveNotice />
 
       <View style={styles.block}>
-        <Copy nativeID="deck-name" weight="heavy">
+        <Copy weight="heavy">
           Name of the deck
         </Copy>
         <Field
-          aria-labelledby="deck-name"
+          aria-label="Name of the deck"
           value={deck.name}
           onChangeText={(name) => change({ name })}
           maxLength={MAX_NAME_LENGTH}
@@ -98,11 +114,11 @@ export function DeckEditorScreen() {
       </View>
 
       <View style={styles.block}>
-        <Copy nativeID="deck-words" weight="heavy">
+        <Copy weight="heavy">
           Add words
         </Copy>
         <Field
-          aria-labelledby="deck-words"
+          aria-label="Add words"
           value={typed}
           onChangeText={(text) => {
             setTyped(text);
@@ -169,7 +185,14 @@ export function DeckEditorScreen() {
             Needs {missing} before you can play it
           </Copy>
         ) : (
-          <Pill label="Play this deck" icon="play" onPress={() => play([deck.id])} />
+          <Pill
+            label="Play this deck"
+            icon="play"
+            onPress={() => {
+              if (typed.trim()) add();
+              play([deck.id]);
+            }}
+          />
         )}
         {exists ? <Copy center>{Platform.OS === 'web' ? 'Saved in this browser as you type' : 'Saved on this phone as you type'}</Copy> : null}
       </View>

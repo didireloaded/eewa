@@ -9,6 +9,7 @@ import { RoundButton } from '@/components/buttons.tsx';
 import { Choice } from '@/components/choice.tsx';
 import { Copy } from '@/components/copy.tsx';
 import { Fade } from '@/components/fade.tsx';
+import { InFront } from '@/components/front.tsx';
 import { PickButton } from '@/components/pick-button.tsx';
 import { Rings } from '@/components/rings.tsx';
 import { SpeedSign } from '@/components/speed-sign.tsx';
@@ -38,7 +39,12 @@ const ONE_AT_A_TIME = Platform.OS === 'web' ? ({ scrollSnapAlign: 'start', scrol
 export function StopScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const first = STOPS.findIndex((s) => s.id === id);
-  return first === -1 ? <Redirect href="/" /> : <StopPager first={first} />;
+  if (first === -1) return <Redirect href="/" />;
+  return (
+    <InFront>
+      <StopPager first={first} />
+    </InFront>
+  );
 }
 
 function StopPager({ first }: { first: number }) {

@@ -1,6 +1,6 @@
 # Where the words come from
 
-The word lists were reworked on 25 December 2026. They draw on about 50 web searches, just over 100 pages (newspapers, blogs, Wikipedia, one university study) and the text or captions of about 100 public TikTok videos. Facebook showed one post per page without an account and Instagram showed nothing, so neither is a source.
+The word lists were reworked on 25 December 2026. They draw on about 50 web searches, just over 100 pages (newspapers, blogs, Wikipedia, one university study) and the text or captions of about 100 public TikTok videos. Facebook showed one post per page without an account and Instagram showed nothing, so neither was a source then. For 26 December see "Checked again" below.
 
 ## Rules
 
@@ -11,9 +11,12 @@ The word lists were reworked on 25 December 2026. They draw on about 50 web sear
 
 ## Please have a speaker check
 
-Spelling and meaning of: Etse, Atata, Kamastag, Ndungu, Clipper, Block, Meter, Gazie, Shitukutuku, Koue enetjie, Oshakati Mambo, Walalepo, Ongiini, Ngapi, Matisa, Hande hande, Okuhepa, Tangi unene. Slang differs by street and by year.
+- **Clipper, Block, Meter** (money). No written Namibian source was found, only South African ones. They stay on the road but are kept out of the categories (`UNCONFIRMED` in `src/data/categories.ts`) until a speaker confirms them.
+- **China bag.** Is that what people here call the checked bag?
+- **Gatvol.** Common, and rude to some. Does it stay?
+- **The river deck:** Morokeni, Mpandu, Lumela, Ni itumezi, Sitanda, Yisima, Mutete, Maguni, Wato, Ukambe, Hompa. All have a written source, none was read by a speaker. Also Buchter in Wind and diamonds.
 
-These words stay on the road but are kept out of the categories (`UNCONFIRMED` in `src/data/categories.ts`) until a speaker confirms them.
+Slang differs by street and by year.
 
 ## The owner's content pack
 
@@ -24,7 +27,7 @@ On 25 December 2026 the owner supplied a pack of 753 entries. 168 cards came fro
 - Most online slang that is the same everywhere, such as TBH, FR and Ratio.
 - Insults: Jou ma, Dom, Bliksem, Donner, Gwerrie, Small boy.
 - Makakunya. The pack calls it a rural newcomer. It is also remembered as a name for soldiers in the war before independence, so it needs somebody who knows.
-- No reliable source found for the meaning: Ntja, Zimbuka, Hanakam, /Khasa, /Hasa, Mbuae, Gooza, Tjoma, Kamatjona, Papura, Awetera, Was pottet.
+- No reliable source found for the meaning: Ntja, Zimbuka, Hanakam, /Khasa, /Hasa, Tjoma, Kamatjona, Papura, Awetera, Was pottet. Mbuae and Gooza were left out at first and added on 26 December, when The Namibian turned out to explain both.
 - People we could not place with certainty: Kalux, Blossom, DJ Castro, Maria Nepembe, Exit.
 
 Added and worth a speaker's look: Hakahana, Moro, Siestog, Efundja, Omakunde, Oshikandela, Gramadoelas.
@@ -39,6 +42,22 @@ On 26 December 2026, 168 cards were added for the six categories that were short
 - These will date: Prime Minister, Vice President, Minister of Information, Namibia Air, Netball World Cup 2027, Free university.
 
 Pages used: https://en.wikipedia.org/wiki/List_of_Namibians, https://en.wikipedia.org/wiki/Sport_in_Namibia, https://en.wikipedia.org/wiki/2024_in_Namibia, https://ich.unesco.org/en/RL/oshituthi-shomagongo-marula-fruit-festival-01089, https://www.namibian.com.na/desert-jewels-qualify-for-2027-world-cup/, https://neweralive.na/namibia-registers-first-afcon-win-2, https://www.africanews.com/2024/04/26/namibia-tourists-pose-naked-at-big-daddy-dune-in-namib-desert-govt-expresses-anger, https://www.aljazeera.com/news/2022/11/23/namibia-pulls-down-statue-of-german-colonial-officer
+
+## Checked again, and three new decks
+
+On 26 December 2026 every deck was read against sources once more, with the owner's TikTok and Instagram open in Chrome (looked at only, nothing liked, posted or followed). Safari could be looked at but not scrolled, so Facebook is still not a source.
+
+- New decks: River life (Rundu and Katima), At the coast (Swakop and Walvis), Wind and diamonds (Lüderitz). 21 towns joined Landmarks, so that every region has a name on the road.
+- Wrong or unclear meanings were rewritten, among them Atata, Kamastag, Mxm, Ndungu, Gazie, Voetsek and Wa lala po. Doubles were taken out.
+- Added because a Namibian source explains them: Zula, Op daai, Mbuae, Gooza, Binnekant Bacardi, Kathing, Vat my saam, Net so, Plakkies, Kufa po oshikwakwa shoye, Skululu, Uma-dowa, Plakboek, Sunrising, Watching the house, Ozombanui, Okamboroto, Ndota, Januworry.
+- Not looked up one by one: 349 cards that are plain everyday English (Changing a tyre) and the 60 in Small ones.
+- These will date: the diesel price, Miss Namibia, the COSAFA title, and everything in Front page.
+
+Sources for the added words: https://www.namibian.com.na/keeping-up-with-namibian-slang/, https://www.namibian.com.na/kedezembas-money/, https://www.namibian.com.na/kufa-po-oshikwakwa-shoye/, https://www.namibian.com.na/okamboroto-side-piece-or-future-main-dish/, https://www.namibian.com.na/hallo-december, https://www.namibian.com.na/hallo-dezemba/, https://www.namibian.com.na/december-duty-you-are-watching-the-house/, https://www.namibian.com.na/its-ozombanui-time/, https://www.namibian.com.na/playing-traditional-childhood-games-back-in-the-day/, https://www.namibian.com.na/workers-day-braai-break-stuff-repeat/, https://namibiansun.com/my-zone/slang-of-the-week2023-05-1764404, https://www.namibiansun.com/my-zone/slang-of-the-week2022-12-0843074, https://www.namibiansun.com/columns/december-goats-booze-and-annoying-cousins2025-11-15177158, https://matadornetwork.com/life/40-signs-born-raised-namibia, https://en.wikipedia.org/wiki/Namlish
+
+For slang already here: https://gondwana-collection.com/blog/how-to-sound-more-namibian, https://www.namibian.com.na/dear-rain-please/, https://www.namibian.com.na/chommie-the-go-to-helper-app-2/, https://neweralive.na/?p=264514, https://dsae.co.za/entry/make/e04477, https://dsae.co.za/entry/gatvol/e10111, https://namibian.org/namibia/language, https://wingolog.org/pub/te-ti/te-ti.pdf, https://www.namibian.com.na/damaras-celebrate-annual-gaob-festival/, https://www.namibian.com.na/government-workers-get-early-knock-off/, https://www.mtc.com.na/uploads/press_releases/MTCs_Call-Me-Request_Service_Makes_a_Huge_Difference.pdf
+
+For facts and the new decks: https://www.livelingua.com/peace-corps/Kwangali/Rukwangali.pdf, https://nnf.org.na/wp-content/uploads/2026/04/Fish-recipes-from-the-wetlands-of-Namibia_online.pdf, https://neweralive.na/the-ukambe-dance-of-the-okavango, https://hererocoder.github.io/Ouherero, https://theculturetrip.com/africa/namibia/articles/an-introduction-to-namibias-herero-people, https://www.musicinafrica.net/node/14124, https://repository.unam.edu.na/server/api/core/bitstreams/aabf1bde-a81f-4e6b-95df-91df885c5200/content, https://neweralive.na/namibia-crowned-cosafa-womens-champions-as-they-rewrite-history/, https://www.namibian.com.na/charene-labuschagne-crowned-miss-namibia-2026/, https://neweralive.na/cost-of-living-beyond-breaking-point-as-diesel-surges-over-n30p-l/
 
 ## Main sources
 

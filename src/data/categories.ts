@@ -12,15 +12,11 @@ export type Category = PlayDeck & {
 };
 
 /**
- * Local words whose spelling or meaning still needs a speaker. They stay on the
- * road but not in a category. Take one off this list and off WORDS.md once a
- * speaker has confirmed it.
+ * Local words with no written Namibian source for their meaning. They stay on
+ * the road but not in a category. Take one off this list and off WORDS.md once a
+ * source or a speaker has confirmed it.
  */
-export const UNCONFIRMED: readonly string[] = [
-  'Etse', 'Atata', 'Kamastag', 'Ndungu', 'Clipper', 'Block', 'Meter', 'Gazie', 'Shitukutuku', 'Koue enetjie',
-  'Oshakati Mambo', 'Walalepo', 'Ongiini', 'Ngapi', 'Matisa', 'Hande hande', 'Okuhepa', 'Tangi unene',
-  'Hakahana', 'Moro', 'Siestog', 'Efundja', 'Omakunde', 'Oshikandela', 'Gramadoelas',
-];
+export const UNCONFIRMED: readonly string[] = ['Clipper', 'Block', 'Meter'];
 
 type CategoryKey = 'slang' | 'everyday' | 'celebrities' | 'politics' | 'headlines' | 'food' | 'entertainment' | 'sports' | 'places' | 'culture';
 
@@ -47,7 +43,7 @@ const ATHLETES = [
   'Gerhard Erasmus', 'David Wiese', 'Ruben Trumpelmann', 'Zane Green',
   'Jacques Burger', 'Johan Deysel', 'Eugene Jantjies', 'Percy Montgomery', 'Trevor Dodds', 'Luketz Swartbooi', 'Tjipekapora Herunga',
   'Paulus Ambunda', 'Jeremiah Nakathila', 'Ali Nuumbembe', 'Razundara Tjikuzu', 'Ricardo Mannetti', 'Eliphas Shivute', 'Prins Tjiueza',
-  'Bethuel Muzeu', 'Zenatha Coleman', 'Johannes Nambala', 'Lahja Ishitile', 'Alex Miller', 'Vera Looser', 'Gaby Ahrens', 'Jan Frylinck',
+  'Bethuel Muzeu', 'Zenatha Coleman', 'Lovisa Mulunga', 'Tryagain Ndevelo', 'Jonas Jonas', 'Johannes Nambala', 'Lahja Ishitile', 'Alex Miller', 'Vera Looser', 'Gaby Ahrens', 'Jan Frylinck',
   'JJ Smit', 'Bernard Scholtz', 'Rudie van Vuuren',
 ];
 const PERFORMERS = [
@@ -56,7 +52,17 @@ const PERFORMERS = [
   'Oteya', 'Lize Ehlers', 'Adriano Visagie', 'David Ndjavera', 'N!xau',
   'Elemotho', 'Shishani', 'Juanita du Plessis', 'Riana Nel', 'Nianell', 'TeQuila', 'Ann Singer', 'Tre Van Die Kasie', 'Quido', 'Shax Champion',
   'Mapuzza', 'Rose Blvc', 'Girley Jazama', 'Big Mitch', 'Bernhardt Jantze', 'Che Ulenga', 'Perivi Katjavivi', 'Selma Kamanya', 'Jameela Uiras',
-  'Johanna Swartbooi',
+  'Johanna Swartbooi', 'Charene Labuschagne', 'DJ Vuyo',
+];
+/** Places that live in the decks of the three turn-offs. */
+const TURN_OFF_PLACES = [
+  'Rundu', 'Katima Mulilo', 'Okavango River', 'Zambezi River', 'Popa Falls', 'Bwabwata', 'Kwando River', 'Impalila', 'Divundu', 'Nkurenkuru',
+  'Katima bridge', 'Toilet tree',
+  'Swakopmund', 'Walvis Bay', 'Henties Bay', 'Swakopmund jetty', 'Swakopmund lighthouse', 'Walvis Bay lagoon', 'Sandwich Harbour', 'Cape Cross',
+  'Dune 7', 'Moon Landscape', 'Woermannhaus', 'Kristall Galerie', 'Zeila', 'Mondesa', 'Kuisebmond', 'Narraville', 'Langstrand', 'Arandis',
+  'Wlotzkasbaken', 'Pelican Point', 'The Mole', 'Bird Island', 'Pink salt pans', 'Martin Luther',
+  'Lüderitz', 'Kolmanskop', 'Oranjemund', 'Sperrgebiet', 'Felsenkirche', 'Goerke Haus', 'Bogenfels', 'Diaz Point', 'Halifax Island', 'Agate Beach',
+  'Pomona',
 ];
 const TOWN_PLACES = [
   'Independence Avenue', 'Single Quarters', 'Zoo Park', 'Post Street Mall', 'Goreangab Dam', 'Soweto Market', 'Wernhil',
@@ -78,7 +84,7 @@ export const PICKS: Record<CategoryKey, Choice> = {
       'Prime Minister', 'Vice President', 'Speaker of parliament', 'The mace', 'National Council', 'Regional governor', 'Councillor', 'Mayor',
       'Swearing-in ceremony', 'Supreme Court', 'The constitution', 'Coat of arms', 'Swanu', 'UDF', 'NEFF', 'Removing the speaker',
       'Opposition benches', 'Polling station', 'Campaigning door to door', 'Kissing a baby for votes', 'Empty seats in parliament',
-      'Independence Day', 'Minister fired', 'Speaker walks out', 'Free university', 'Visa on arrival',
+      'Independence Day', 'Minister fired', 'Speaker walks out', 'Free university', 'Visa on arrival', 'Jeans in parliament',
     ],
   },
   headlines: {
@@ -95,23 +101,27 @@ export const PICKS: Record<CategoryKey, Choice> = {
       'Home game in another country', 'Green hydrogen', 'Namibia Air', 'Minister fired', 'Unpaid water bill',
       'Journalist removed from State House', 'Mad Max in the desert', 'Angelina Jolie in Swakopmund', 'Miss Universe in Windhoek',
       'Seal harvest', 'Councillor with a dictator\u2019s name', 'Fairy circles', 'Prison break', 'Stadium renovation', 'Removing the speaker',
+      'Beating Banyana Banyana', 'Diesel over N$30', 'Jeans in parliament',
     ],
   },
-  places: { decks: ['places'], also: [...TOWN_PLACES, 'State House'] },
+  places: { decks: ['places'], also: [...TOWN_PLACES, ...TURN_OFF_PLACES, 'State House'] },
   food: {
     decks: ['padkos'],
     also: [
       'Oshifima', 'Oshikundu', 'Omagungu', 'Ombidi', 'Mahangu', 'Marula oil', 'Tombo', 'Braai', 'Bring and braai', 'Cooldrink', 'Watermelon', 'Potato salad',
       'Christmas lunch', 'Leftovers', 'Pumpkin', 'Mielies', 'Grapes', 'Hanging up biltong', 'Show cake', 'Fireball sweet', 'NikNaks', 'Hostel food',
       'Ice in a plastic bag',
+      'Zambezi bream', 'Dried fish', 'Braaing fish on the riverbank', 'Yisima', 'Mutete', 'Water lily stew', 'Maguni', 'Kashipembe', 'Mango season',
+      'Kabeljou', 'Coffee and cake', 'Bee sting cake', 'Crayfish', 'Eating crayfish with your hands', 'Snoek',
     ],
   },
   everyday: {
     decks: ['act', 'town', 'family'],
     not: [...TOWN_PLACES, 'Otjikaiva', 'Ohorokova', 'Herero Day', 'Gaob Festival', 'Okuruwo', 'Living museum'],
     also: [
-      'China bag', 'Packing the car', 'Mattress on the roof', 'Full combi', 'Roadblock', 'Queue at the ATM', 'Broke in January', 'Hugging everyone goodbye',
+      'China bag', 'Packing the car', 'Mattress on the roof', 'Full combi', 'Roadblock', 'Queue at the ATM', 'Januworry', 'Hugging everyone goodbye',
       'Arriving at a braai without meat', 'Lighting a fire in the wind', 'Braai', 'Hostel matron', 'Sent to the shop', 'Home before the lights come on',
+      'Walking into the east wind', 'Stuck in soft sand with an audience', 'Sand in everything', 'No accommodation left',
     ],
   },
   entertainment: {
@@ -130,7 +140,7 @@ export const PICKS: Record<CategoryKey, Choice> = {
       'Sandboarding down a dune', 'Riding a horse',
       'Desert Dash', 'Desert Jewels', 'Netball World Cup 2027', 'COSAFA Cup', 'African Stars', 'Black Africa', 'Blue Waters', 'Eleven Arrows',
       'Inline hockey', 'Independence Stadium', 'Windsurfing record at Lüderitz', 'Beating Tunisia at Afcon', 'Home game in another country',
-      'Stadium renovation',
+      'Stadium renovation', 'Beating Banyana Banyana', 'Golf in a riverbed', 'Casting from the beach', 'Skydiving over the dunes',
     ],
   },
   culture: {
@@ -139,11 +149,14 @@ export const PICKS: Record<CategoryKey, Choice> = {
     also: [
       ...CHIEFS, 'Lobola talks', 'Counting the lobola cattle', 'Two weddings', 'Wedding tent', 'Singing until sunrise', 'Family meeting', 'Black tax',
       'Ululating', 'Nama stap', 'Langarm', 'Oviritje', 'Shambo', 'Ma/gaisa', 'Church choir', 'Going to the village', 'Shaking hands with the whole family',
-      'Stirring oshifima', 'Wood carver', 'Cattle herder', 'Tossing stones', 'Karakul sheep', 'Veldskoene',
+      'Stirring oshifima', 'Wood carver', 'Cattle herder', 'Ndota', 'Karakul sheep', 'Veldskoene',
       'Meme', 'Tate', 'Heroes\u2019 Acre',
       'Outjina', 'Omuhiva', 'Wika', 'Otjikaiva', 'Ohorokova', 'Herero Day', 'Gaob Festival', 'Okuruwo', 'Making fire with sticks',
       'Bow and arrow', 'Setting a snare', 'Drinking water from an ostrich egg', 'Owela', 'Carnival float on Independence Avenue',
       'Living museum',
+      'Lusata festival', 'Masubia cultural festival', 'Hompa', 'Morokeni', 'Mpandu', 'Lumela', 'Ni itumezi', 'Wato', 'Mokoro', 'Poling a dugout canoe',
+      'Ngoma', 'Ukambe', 'Ankle rattles', 'Reed skirt', 'Sitenge', 'Musisi', 'Weaving a reed mat', 'Thatching a roof', 'Carving a wooden elephant',
+      'Küska',
     ],
   },
 };

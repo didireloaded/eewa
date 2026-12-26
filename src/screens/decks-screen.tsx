@@ -14,13 +14,12 @@ import { fitWord, sizeFor } from '@/game/fit.ts';
 import { deckProblems, MIN_WORDS } from '@/game/words.ts';
 import { useColumn, useShort, useUsableHeight } from '@/lib/room.ts';
 import { play } from '@/state/go.ts';
-import { playable } from '@/state/library.ts';
+import { usePicked } from '@/state/library.ts';
 import { ownDecks, type OwnDeck } from '@/state/own-decks.ts';
 import { useStore } from '@/state/store.ts';
-import { trip } from '@/state/trip.ts';
 import { color, radius, space } from '@/theme/tokens.ts';
 
-const write = () => router.push({ pathname: '/deck/[id]', params: { id: 'new' } });
+const write = () => router.navigate({ pathname: '/deck/[id]', params: { id: 'new' } });
 
 export function DecksScreen() {
   const decks = useStore(ownDecks);
@@ -28,7 +27,7 @@ export function DecksScreen() {
   const title = short ? ['My decks'] : ['My', 'decks'];
   const size = sizeFor(title, useColumn(), short ? 76 : 92);
   const tok = Math.max(120, Math.min(212, Math.round(useUsableHeight() * 0.26)));
-  const tray = playable(useStore(trip).picked).length > 0;
+  const tray = usePicked().length > 0;
   return (
     <Page hue="iris" docked tray={tray}>
       <View style={styles.head}>
@@ -80,7 +79,7 @@ function DeckCard({ deck, lean }: { deck: OwnDeck; lean: number }) {
         </Press>
       </Link>
       <View style={styles.buttons}>
-        <RoundButton icon="pencil" label={`Edit ${name}`} onPress={() => router.push({ pathname: '/deck/[id]', params: { id: deck.id } })} />
+        <RoundButton icon="pencil" label={`Edit ${name}`} onPress={() => router.navigate({ pathname: '/deck/[id]', params: { id: deck.id } })} />
         {problems.length === 0 ? (
           <>
             <PickButton id={deck.id} name={name} />

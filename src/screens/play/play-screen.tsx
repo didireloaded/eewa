@@ -8,6 +8,7 @@ import { Roadblock } from './roadblock.tsx';
 import { Splash } from './splashes.tsx';
 import { Stage } from './stage.tsx';
 import { LAST_SECONDS, WordView } from './word-view.tsx';
+import { goBack } from '@/components/top-bar.tsx';
 import { currentEntry, score, secondsLeft, type Verdict } from '@/game/round.ts';
 import { LEVEL, SENSITIVITY, stepTilt, type TiltState } from '@/game/tilt.ts';
 import { stayAwake } from '@/lib/awake.ts';
@@ -23,6 +24,8 @@ import { color } from '@/theme/tokens.ts';
 
 const FLASH_MS = 650;
 const WHISTLE_MS = 1700;
+/** Time to find the players. If nobody starts, the phone may go dark by itself after this. */
+const WAIT_MS = 180_000;
 
 export function PlayScreen() {
   const chosen = useStore(plan);
@@ -33,6 +36,8 @@ export function PlayScreen() {
   const [access, setAccess] = useState<MotionAccess | 'checking'>('checking');
   const [tapThisTime, setTapThisTime] = useState(false);
   const [left, setLeft] = useState(0);
+  /** Somebody put out the lights before the round began. */
+  const [halted, setHalted] = useState(false);
   const rest = useRef<TiltState>(LEVEL);
 
   const tilting = access === 'ready' && !tapToPlay && !tapThisTime;
@@ -40,7 +45,15 @@ export function PlayScreen() {
   // A paused phone may go to sleep. Asking again on resume also covers browsers
   // that drop the lock whenever the tab is hidden.
   const awake = !(step === 'round' && round?.phase === 'paused');
-  useEffect(() => (awake ? stayAwake() : undefined), [awake]);
+  useEffect(() => {
+    if (!awake) return;
+    const letGo = stayAwake();
+    const late = step === 'ready' ? setTimeout(letGo, WAIT_MS) : undefined;
+    return () => {
+      clearTimeout(late);
+      letGo();
+    };
+  }, [awake, step]);
 
   useEffect(() => {
     void holdSideways();
@@ -62,8 +75,19 @@ export function PlayScreen() {
   };
 
   const hold = () => {
-    if (step === 'count') setStep(live.get() ? 'round' : 'ready');
+    // The phone is back in somebody's hand, so the picture may turn with it again.
+    void holdSideways();
+    if (step === 'count') {
+      setHalted(!live.get());
+      setStep(live.get() ? 'round' : 'ready');
+    }
     pause();
+  };
+
+  const count = () => {
+    // Only nodding needs one fixed side. A friend who holds the phone may turn it.
+    if (tilting) void freezeSide();
+    setStep('count');
   };
 
   const onTilt = useEffectEvent((hit: 'down' | 'up') => decide((hit === 'down') !== swapTilt ? 'right' : 'pass'));
@@ -115,7 +139,8 @@ export function PlayScreen() {
   const onAway = useEffectEvent(hold);
   const onBack = useEffectEvent(() => {
     if (step === 'ready') return false;
-    if (phase !== 'over' && phase !== 'paused') hold();
+    if (step === 'round' && phase === 'paused') count();
+    else if (phase !== 'over') hold();
     return true;
   });
   useEffect(() => {
@@ -127,11 +152,6 @@ export function PlayScreen() {
     };
   }, []);
 
-  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const count = () => {
-    void freezeSide();
-    setStep('count');
-  };
   const go = (level: TiltState) => {
     rest.current = level;
     if (live.get()) resume();
@@ -145,7 +165,7 @@ export function PlayScreen() {
     ArrowDown: () => decide('right'),
     ArrowUp: () => decide('pass'),
     p: () => (phase === 'paused' ? count() : hold()),
-    Escape: () => (step === 'ready' ? leave() : hold()),
+    Escape: () => (step === 'ready' ? goBack() : hold()),
   });
 
   if (!chosen) return <Redirect href="/" />;
@@ -164,8 +184,9 @@ export function PlayScreen() {
             access={tapThisTime ? 'missing' : access}
             onAllow={() => void askForMotion().then(setAccess)}
             onTap={() => setTapThisTime(true)}
+            halted={halted}
             onStart={count}
-            onLeave={leave}
+            onLeave={goBack}
           />
         )}
       </Stage>
@@ -177,7 +198,7 @@ export function PlayScreen() {
   }
 
   if (round.phase === 'paused') {
-    return <Stage ground={color.halt}>{(stage) => <Roadblock stage={stage} left={secondsLeft(round, 0)} onResume={count} onEnd={finish} onLeave={leave} />}</Stage>;
+    return <Stage ground={color.halt}>{(stage) => <Roadblock stage={stage} left={secondsLeft(round, 0)} onResume={count} onEnd={finish} onLeave={goBack} />}</Stage>;
   }
 
   if (round.phase === 'over') {

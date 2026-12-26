@@ -25,13 +25,15 @@ type Props = {
   stage: StageSize;
   plan: Plan;
   access: MotionAccess | 'checking';
+  /** The lights were put out by hand, so the phone has to come down once before they go on by themselves. */
+  halted: boolean;
   onAllow: () => void;
   onTap: () => void;
   onStart: () => void;
   onLeave: () => void;
 };
 
-export function Ready({ stage, plan, access, onAllow, onTap, onStart, onLeave }: Props) {
+export function Ready({ stage, plan, access, halted, onAllow, onTap, onStart, onLeave }: Props) {
   const { tapToPlay, swapTilt } = useStore(settings);
   const game = useStore(match);
   const team = game && teamUp(game);
@@ -44,19 +46,22 @@ export function Ready({ stage, plan, access, onAllow, onTap, onStart, onLeave }:
   useEffect(() => {
     if (!tilting) return;
     let since = 0;
+    let lowered = !halted;
     return watchGravity((g) => {
-      if (!isOnForehead(g)) since = 0;
-      else if (since === 0) since = Date.now();
-      else if (Date.now() - since > HOLD_MS) start();
+      if (!isOnForehead(g)) {
+        since = 0;
+        lowered = true;
+      } else if (lowered && since === 0) since = Date.now();
+      else if (lowered && Date.now() - since > HOLD_MS) start();
     });
-  }, [tilting]);
+  }, [tilting, halted]);
 
   const title = onForehead ? ['Phone on', 'your forehead'] : ['Hand it to', 'a friend'];
   const moves = swapTilt ? 'Look up when you get it, nod to pass.' : 'Nod when you get it, look up to pass.';
   const text = asking
     ? 'This browser has to ask before it can feel you nod.'
     : onForehead
-      ? `Screen towards your friends. ${moves} It starts when the phone is still.`
+      ? `Screen towards your friends. ${moves} ${halted && tilting ? 'Lower the phone and lift it again, or tap Start now.' : 'It starts when the phone is still.'}`
       : mouse
         ? 'They show the word to everybody but you. Down arrow when you get it, up arrow to pass, P to pause.'
         : `${access === 'denied' ? 'Motion is switched off in this browser. ' : ''}They show the word to everybody but you, and tap Eewa when you get it or Aaye to pass.`;

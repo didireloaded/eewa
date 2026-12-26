@@ -1,6 +1,5 @@
 export default [
   'Taxi driver', 'Traffic officer', 'Miner',
-  'Diamond diver | Looks for diamonds on the sea floor',
   'Fisherman', 'Tour guide', 'Game ranger', 'Cattle herder', 'Farmer',
   'Kapana seller | Grills and slices beef at the open market',
   'Hairdresser', 'Barber', 'Tailor', 'Nurse','Vet', 'Teacher', 'School principal', 'Petrol attendant',

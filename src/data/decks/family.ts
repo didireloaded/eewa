@@ -44,7 +44,6 @@ export default [
   'Naming the baby',
   'Uncle who starts to dance',
   'Family meeting',
-  'Sugar daddy',
   'Sugar mommy',
   'Ben 10 | A much younger boyfriend',
   'Blesser | Pays for everything, for a reason',
@@ -65,6 +64,6 @@ export default [
   'Otjikaiva | Herero headdress shaped like cow horns',
   'Ohorokova | The long Herero dress',
   'Herero Day | Yearly procession in Okahandja',
-  'Gaob Festival | The Witbooi gathering in Gibeon',
+  'Gaob Festival | King\u2019s festival of the Damara, also held by the Witbooi',
   'Okuruwo | The holy fire that is kept burning',
 ];

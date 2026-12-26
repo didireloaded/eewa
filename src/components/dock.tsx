@@ -9,10 +9,8 @@ import { Icon, type IconName } from './icon.tsx';
 import { Press } from './press.tsx';
 import { TextButton } from './buttons.tsx';
 import { Sticker } from './sticker.tsx';
-import { playable } from '@/state/library.ts';
-import { ownDecks } from '@/state/own-decks.ts';
-import { useStore } from '@/state/store.ts';
-import { clearPicked, trip } from '@/state/trip.ts';
+import { usePicked } from '@/state/library.ts';
+import { clearPicked } from '@/state/trip.ts';
 import { playTrip } from '@/state/go.ts';
 import { color, EDGE, lift, PAGE, radius, space } from '@/theme/tokens.ts';
 
@@ -64,7 +62,7 @@ function Pair({ tabs, path }: { tabs: readonly Tab[]; path: string }) {
         const here = tab.path === path;
         return (
           <Link key={tab.path} href={tab.href} asChild>
-            <Press aria-label={tab.label} aria-current={here ? 'page' : undefined} style={styles.tab}>
+            <Press aria-label={tab.label} aria-current={here ? 'page' : undefined} accessibilityState={{ selected: here }} style={styles.tab}>
               <View style={styles.spot}>
                 <Icon name={tab.icon} />
               </View>
@@ -80,9 +78,7 @@ function Pair({ tabs, path }: { tabs: readonly Tab[]; path: string }) {
 }
 
 function TripTray() {
-  // Own decks are read here so the tray notices when one is renamed or deleted.
-  useStore(ownDecks);
-  const decks = playable(useStore(trip).picked);
+  const decks = usePicked();
   if (decks.length === 0) return null;
   const count = decks.length === 1 ? '1 deck on this trip' : `${decks.length} decks on this trip`;
   return (
@@ -111,8 +107,7 @@ export function Dock() {
   const path = usePathname();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  useStore(ownDecks);
-  const picked = playable(useStore(trip).picked).length;
+  const picked = usePicked().length;
   const scale = Math.min(1, (width - 16) / (WIDTH * 2 + HUB + 24));
   const playLabel = picked > 0 ? `Play ${picked}` : 'Surprise';
 

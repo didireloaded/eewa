@@ -6,10 +6,12 @@ import type { ArtName } from '../theme/art.ts';
 import type { Hue } from '../theme/tokens.ts';
 import { ownDecks, type OwnDeck } from './own-decks.ts';
 import { seenWords } from './progress.ts';
+import { useStore } from './store.ts';
+import { trip } from './trip.ts';
 
 export type ShelfDeck = PlayDeck & { name: string; hue: Hue; art: ArtName };
 
-export const fromOwn = (d: OwnDeck): ShelfDeck => ({
+const fromOwn = (d: OwnDeck): ShelfDeck => ({
   id: d.id,
   name: d.name,
   hue: d.hue,
@@ -17,21 +19,27 @@ export const fromOwn = (d: OwnDeck): ShelfDeck => ({
   words: d.words.map((text) => ({ id: wordKey(text), text })),
 });
 
-export function findDeck(id: string): ShelfDeck | undefined {
+function findDeck(id: string, own: readonly OwnDeck[]): ShelfDeck | undefined {
   const stop = stopById(id);
   if (stop) return { id: stop.id, name: titleOf(stop), hue: stop.hue, art: stop.art, words: stop.words };
   const category = categoryById(id);
   if (category) return { id: category.id, name: categoryName(category), hue: category.hue, art: category.art, words: category.words };
-  const own = ownDecks.get().find((d) => d.id === id);
-  return own && fromOwn(own);
+  const mine = own.find((d) => d.id === id);
+  return mine && fromOwn(mine);
 }
 
-/** Chosen decks that still exist and are ready to play. */
-export const playable = (ids: readonly string[]): ShelfDeck[] =>
+/**
+ * Chosen decks that still exist and are ready to play. A screen hands over the own
+ * decks it is showing, or it would not notice when one of them changes.
+ */
+export const playable = (ids: readonly string[], own: readonly OwnDeck[] = ownDecks.get()): ShelfDeck[] =>
   ids.flatMap((id) => {
-    const deck = findDeck(id);
+    const deck = findDeck(id, own);
     return deck && deckProblems({ name: deck.name, words: deck.words.map((w) => w.text) }).length === 0 ? [deck] : [];
   });
+
+/** The decks on the trip. A screen that shows them hears about changes to the trip and to the decks themselves. */
+export const usePicked = () => playable(useStore(trip).picked, useStore(ownDecks));
 
 /** A stop with fresh words, for people who cannot decide. */
 export function surpriseStop(random: () => number = Math.random): string {

@@ -2,7 +2,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { color, tint, type Hue } from '@/theme/tokens.ts';
+import type { Region } from './geometry.ts';
+import { color, tint } from '@/theme/tokens.ts';
 
 const CREST = 72;
 const HILLS = [
@@ -10,8 +11,6 @@ const HILLS = [
   'M0 24C70 58 132 60 204 34S348 4 400 40V72H0Z',
   'M0 50C64 40 92 10 170 12S318 62 400 44V72H0Z',
 ] as const;
-
-export type Region = { hue: Hue; top: number; bottom: number };
 
 /** The fields the road runs through. Each one fades out until the next hill starts. */
 export function Country({ regions, width }: { regions: readonly Region[]; width: number }) {

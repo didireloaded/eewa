@@ -1,6 +1,6 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
-const TAG = 'round';
+let asked = 0;
 
 /**
  * Keeps the screen on until the returned function is called. A browser may say
@@ -8,11 +8,13 @@ const TAG = 'round';
  * neither half may throw.
  */
 export function stayAwake() {
-  const granted = activateKeepAwakeAsync(TAG).then(
+  // A name for each call, so letting go of an old one never puts out the next.
+  const tag = `eewa-${++asked}`;
+  const granted = activateKeepAwakeAsync(tag).then(
     () => true,
     () => false,
   );
   return () => {
-    void granted.then((on) => (on ? deactivateKeepAwake(TAG) : undefined)).catch(() => undefined);
+    void granted.then((on) => (on ? deactivateKeepAwake(tag) : undefined)).catch(() => undefined);
   };
 }

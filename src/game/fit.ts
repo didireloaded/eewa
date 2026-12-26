@@ -28,6 +28,9 @@ function* splits(parts: readonly string[], lines: number): Generator<string[]> {
   }
 }
 
+/** Drawn letters can come out a hair wider than the typeface says. Without this a word that just fits breaks in two. */
+const SLACK = 0.985;
+
 /** Finds the line breaks that let a word be shown as large as the space allows. */
 export function fitWord(text: string, width: number, height: number, max = 400, maxLines = 3): Fitted {
   const parts = text.toUpperCase().split(/\s+/).filter(Boolean);
@@ -36,7 +39,7 @@ export function fitWord(text: string, width: number, height: number, max = 400, 
     for (const lines of splits(parts, n)) {
       const widest = Math.max(...lines.map(widthOf));
       const tall = CAP_HEIGHT + (n - 1) * LINE_STEP;
-      const size = Math.min(max, width / widest, height / tall);
+      const size = Math.min(max, (width * SLACK) / widest, height / tall);
       if (size > best.size + 0.5) best = { lines, size };
     }
   }

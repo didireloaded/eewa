@@ -35,3 +35,10 @@ test('headings shrink on a narrow phone and stop growing on a wide one', () => {
   assert.ok(widthOf('HOW TO') * narrow <= 200);
   assert.equal(sizeFor(lines, 800, 104), 104);
 });
+
+test('no word fills the width to the last pixel, or it would break in two', () => {
+  for (const word of ['Br\u00f6tchen', 'Kapana', 'Oshikundu']) {
+    const { lines, size } = fitWord(word, 796, 260);
+    for (const line of lines) assert.ok(widthOf(line) * size <= 796 * 0.99, word);
+  }
+});

@@ -43,7 +43,7 @@ def glyph(c):
     return 0
 
 
-chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !'’-.,&/()?:ÀÁÂÄÈÉÊËÌÍÎÏÒÓÔÖÙÚÛÜǃǁŠŽ"
+chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !'’-.,&/()?:$%+€@#\"ÀÁÂÄÈÉÊËÌÍÎÏÒÓÔÖÙÚÛÜǃǁŠŽ"
 out, missing = {}, []
 for ch in chars:
     g = glyph(ord(ch))

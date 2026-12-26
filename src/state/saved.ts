@@ -5,8 +5,17 @@ import { createStore, type Store } from './store.ts';
 const PREFIX = 'eewa/1/';
 const loaders: (() => Promise<void>)[] = [];
 
-/** True once this phone has refused to save something. */
+/** True while something on this phone could not be saved or read. */
 export const saveTrouble = createStore(false);
+
+const failing = new Set<string>();
+
+/** Each list answers for itself: one that does get saved says nothing about the others. */
+function report(name: string, fine: boolean) {
+  if (fine) failing.delete(name);
+  else failing.add(name);
+  saveTrouble.set(failing.size > 0);
+}
 
 /**
  * A store that is written to the phone on every change. `read` turns whatever was
@@ -22,16 +31,19 @@ export function saved<T>(name: string, initial: T, read: (raw: unknown) => T): S
     const text = JSON.stringify(store.get());
     queue = queue
       .then(() => AsyncStorage.setItem(PREFIX + name, text))
-      .then(() => saveTrouble.set(false))
-      .catch(() => saveTrouble.set(true));
+      .then(() => report(name, true))
+      .catch(() => report(name, false));
   });
 
   loaders.push(async () => {
+    let text: string | null = null;
     try {
-      const text = await AsyncStorage.getItem(PREFIX + name);
+      text = await AsyncStorage.getItem(PREFIX + name);
       if (text !== null) store.set(read(JSON.parse(text)));
     } catch {
-      saveTrouble.set(true);
+      // Set aside what cannot be read, so the next save does not wipe it.
+      if (text !== null) await AsyncStorage.setItem(`${PREFIX}${name}.bad`, text).catch(() => undefined);
+      report(name, false);
     } finally {
       ready = true;
     }

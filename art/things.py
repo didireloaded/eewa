@@ -2,7 +2,7 @@
 import math
 import random
 
-from kit import aim, at, ball, box, cyl, fuse, lathe, mat, ngon, paint, prism, puff, ring, rrect, spot, star, tube, words
+from kit import aim, at, ball, box, cyl, fuse, gem, lathe, mat, ngon, paint, prism, puff, ring, rrect, spot, star, tube, words
 
 ANTON = '../node_modules/@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'
 INK, WHITE, SUN, CORAL, BLUE, LEAF, SAND, CREAM = '#241B3A', '#FFFFFF', '#FFC928', '#FF5A55', '#2E7BFF', '#22A95A', '#F2A65A', '#FFF1D6'
@@ -20,8 +20,8 @@ def bead(p, r=.09):
     ball((p[0] - r * .3, p[1] - r * .72, p[2] + r * .42), r * .28, mat(WHITE, .2, .2, emit=.6), seg=16)
 
 
-def wheel(p, r=.34, w=.26, hub='#D9DEE6'):
-    with at(p, (90, 0, 0)):
+def wheel(p, r=.34, w=.26, hub='#D9DEE6', far=False):
+    with at(p, (-90 if far else 90, 0, 0)):
         cyl((0, 0, 0), r, w, mat('#1B1A24', .7, .1), bevel=.08)
         cyl((0, 0, w * .10), r * .58, w, mat(hub, .3, .5, metal=.4), bevel=.04)
         cyl((0, 0, w * .16), r * .20, w, mat('#8E97A8', .3, .5, metal=.6), bevel=.03)
@@ -338,12 +338,18 @@ def combi():
         puff((0, 0, z), (1.745, .842, .055), mat(c, .3, .7), e=.30, e2=.30)
     for x in (-1.02, 1.06):
         wheel((x, -.70, .36), .36, .30)
-        wheel((x, .56, .36), .36, .30)
+        wheel((x, .70, .36), .36, .30, far=True)
     for y in (-.52, .52):
         with at((-1.68, y, .70), (0, -88, 0)):
             cyl((0, 0, 0), .15, .12, mat('#FFF2B8', .2, .8, emit=.9), bevel=.04)
+        with at((1.68, y * 1.12, .72), (0, 88, 0)):
+            cyl((0, 0, 0), .12, .12, mat('#FF3B3B', .2, .8, emit=.5), bevel=.04)
+        box((-1.34, y * 1.80, 1.16), (.10, .12, .24), dark, bevel=.03)
     puff((-1.70, 0, .44), (.10, .74, .11), dark, e=.4)
     puff((1.68, 0, .44), (.10, .74, .11), dark, e=.4)
+    for x in (-1.80, 1.78):
+        box((x, 0, .47), (.04, .62, .17), mat('#FFD21F', .4, .4), bevel=.015)
+        box((x * 1.012, 0, .47), (.02, .44, .06), mat('#1B1A24', .6, .1), bevel=0)
     rail = mat('#8E97A8', .3, .5, metal=.6)
     for y in (-.62, .62):
         tube([(-1.12, y, 1.76), (1.30, y, 1.76)], .04, rail)
@@ -575,6 +581,92 @@ def television():
         ball((s * .92, 0, h), .10, gold)
 
 
+def water(r=1.9):
+    ball((0, 0, .02), (r, r * .86, .16), mat('#2F7BFF', .12, 1))
+    for k in (.82, .60):
+        ring((0, 0, .13), r * k, .035, mat('#BFE0FF', .2, .6), scale=(1, .86, .8))
+
+
+def lily(p, k=1.):
+    with at(p, (0, 0, 0), k):
+        lathe([(0, 0), (.40, 0), (.46, .05), (.40, .08), (0, .06)], mat('#22A45D', .35, .6), sweep=320, rot=(0, 0, 200))
+        for away, n, tilt, c in ((.17, 8, 52, '#FF8FB1'), (.09, 6, 24, '#FFC2D4')):
+            for i in range(n):
+                with at((0, 0, .10), (0, 0, 360 * i / n)):
+                    ball((0, -away, .12), (.07, .05, .19), mat(c, .35, .5), rot=(tilt, 0, 0), seg=24)
+        ball((0, 0, .20), .07, mat(SUN, .4, .4), seg=24)
+
+
+def hippo():
+    skin, pink, dark = mat('#A996C4', .42, .5), mat('#F2A7B8', .45, .4), mat('#5B4A78', .5, .2)
+    water(2.0)
+    parts = [ball((0, .62, .86), (1.02, 1.18, .82), None), ball((0, -.42, 1.12), (.80, .72, .70), None), ball((0, -.98, .96), (.76, .56, .52), None)]
+    for s in (-1, 1):
+        parts.append(ball((s * .34, -1.24, 1.24), (.27, .24, .22), None))
+        parts.append(ball((s * .40, -.42, 1.72), .20, None))
+    fuse(parts, skin, .035, 9)
+    for s in (-1, 1):
+        with at((s * .60, -.14, 1.80), (-8, s * 24, 0)):
+            ball((0, 0, .06), (.17, .09, .20), skin, seg=32)
+            ball((0, -.06, .06), (.10, .06, .13), pink, seg=24)
+        googly((s * .40, -.60, 1.78), .15, look=(-s * .02, 0), face=(s * .12, -1, .10))
+        ball((s * .30, -1.465, 1.28), (.065, .04, .085), dark, seg=20)
+        box((s * .23, -1.375, .64), (.17, .12, .22), mat('#FFF8E6', .3, .5), bevel=.05)
+    tube([(-.62, -1.25, .84), (-.32, -1.42, .73), (0, -1.49, .76), (.32, -1.42, .73), (.62, -1.25, .84)], .034, dark)
+    lily((1.42, -1.02, .12), 1.05)
+
+
+def lighthouse():
+    red, white, dark = mat('#EE4A3C', .3, .7), mat(WHITE, .3, .6), mat(INK, .4, .4)
+    ball((0, 0, 0), (1.75, 1.50, .30), mat('#2F7BFF', .12, 1))
+    fuse([ball((0, .05, .10), (1.30, 1.10, .36), None), ball((-.55, .1, .22), (.60, .60, .34), None), ball((.60, -.05, .18), (.56, .56, .30), None)],
+         mat('#F6C56B', .7, .1), .04, 8)
+    for x, y, k in ((-1.36, -.62, .24), (-.96, -.98, .18), (1.34, -.60, .21), (1.62, -.18, .15)):
+        ball((x, y, .24), (k, k * .8, k * .55), white, seg=32)
+    low, step, bands = .34, .50, 6
+
+    def wide(z):
+        return .74 - (z - low) * .105
+    for i in range(bands):
+        a, b = low + i * step, low + (i + 1) * step
+        lathe([(0, a), (wide(a), a), (wide(b), b), (0, b)], white if i % 2 else red)
+    top = low + bands * step
+    cyl((0, 0, top + .05), .64, .14, white, bevel=.04)
+    for i in range(12):
+        a = math.tau * i / 12
+        cyl((.58 * math.cos(a), .58 * math.sin(a), top + .24), .024, .28, white, bevel=.005)
+    ring((0, 0, top + .38), .58, .035, white)
+    cyl((0, 0, top + .42), .34, .62, mat('#FFE48A', .15, .8, emit=1.7), bevel=.03)
+    for i in range(6):
+        a = math.tau * (i + .5) / 6
+        cyl((.345 * math.cos(a), .345 * math.sin(a), top + .42), .028, .62, dark, bevel=.005)
+    lathe([(0, top + .72), (.46, top + .72), (.48, top + .78), (.36, top + .94), (.16, top + 1.10), (0, top + 1.14)], red)
+    ball((0, 0, top + 1.20), .09, red, seg=24)
+    box((0, -wide(.62), .62), (.32, .09, .50), dark, bevel=.05)
+    for z in (1.60, 2.60):
+        box((0, -wide(z), z), (.18, .08, .25), dark, bevel=.04)
+
+
+ICE = ('#BDE8FF', '#66C6FF', '#2B9BF0', '#93D8FF', '#1C82DC')
+
+
+def diamond():
+    fuse([ball((0, .1, .12), (1.85, 1.35, .46), None), ball((-.75, .2, .30), (.95, .85, .46), None), ball((.85, 0, .22), (.80, .75, .36), None)],
+         mat('#F39A4A', .75, .1), .04, 9)
+    for i, (x, y, z) in enumerate(((-1.05, -.86, .30), (-.62, -1.10, .24), (.95, -.86, .26), (1.32, -.52, .28))):
+        ball((x, y, z), (.42 - i * .03, .035, .028), mat('#D97C2E', .8, 0), rot=(0, 0, (14, 6, -10, -22)[i]), seg=20)
+    sides = 8
+    turn = [math.tau * (i + .5) / sides for i in range(sides)]
+    half = [math.tau * i / sides for i in range(sides)]
+    cut = [(.74 * math.cos(a), .74 * math.sin(a), .54) for a in turn]
+    cut += [(1.02 * math.cos(a), 1.02 * math.sin(a), .36) for a in half]
+    cut += [(1.28 * math.cos(a), 1.28 * math.sin(a), 0) for a in turn]
+    cut += [(.80 * math.cos(a), .80 * math.sin(a), -.68) for a in half]
+    cut.append((0, 0, -1.55))
+    gem((0, -.12, 1.62), cut, ICE, rot=(-15, 13, 9))
+    gem((1.36, -.62, .62), cut, ICE, rot=(24, -28, 30), scale=.26)
+
+
 THINGS = {
     'boombox': (boombox, {}),
     'megaphone': (megaphone, dict(az=-14)),
@@ -583,6 +675,9 @@ THINGS = {
     'december': (december, dict(az=-22, el=12)),
     'north': (north, dict(az=-15, el=4)),
     'elephant': (elephant, dict(az=-34, el=9)),
+    'hippo': (hippo, dict(az=-26, el=14)),
+    'lighthouse': (lighthouse, dict(az=-16, el=8)),
+    'diamond': (diamond, dict(az=-14, el=13)),
     'helmet': (helmet, dict(az=-24, el=12)),
     'tyre': (tyre, dict(az=-6, el=10)),
     'wire-car': (wire_car, dict(az=28, el=16)),

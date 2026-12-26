@@ -1,43 +1,67 @@
 # Checks
 
-Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, touch, keys and notch emulated. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
+Last full run: 26 December 2026, in Google Chrome on a Mac, on the finished browser version, with phone sizes, touch, keys and a pretend tilt sensor. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
 
 | Check | Result |
 | --- | --- |
-| Types, lint, 59 tests (`npm run check`) | PASS |
-| iPhone, Android and browser bundles build | PASS |
-| Every control pressed, one at a time, and motion (165 steps, listed below), and 34 more for Browse by category | PASS |
-| Keyboard only: reach, focus ring, Enter, Space, Escape, arrows | PASS |
+| Types, lint, 79 tests (`npm run check`) | PASS |
+| iPhone, Android and browser versions build | PASS |
+| Every screen and every kind of control, 152 steps (`npm run test:screens`) | PASS |
+| Every card, played to the end in all 20 decks and 10 categories, 2,551 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 55 px high at the small size and 85 at the other, no word twice, meaning on the results | PASS |
+| A round by nodding, with a pretend sensor that reports like Android and like an iPhone, four times over | PASS |
+| The combi driving at five window sizes: 60 frames a second, 95 of 100 frames within 16.8 ms, never off screen | PASS. On its side (844x390) it leaves the screen for 12 frames in one hard fling, accepted |
 | Reduced motion: no loop runs, the combi still follows the page | PASS |
-| Frames per second against the version before the motion | PASS, no difference (30 for both, the limit of the test browser). Not measured on a phone |
-| The new motion on a real phone | NOT RUN |
-| Contrast: lowest text is 5.7 to 1 | PASS |
-| Works without internet: nothing is asked from another address | PASS |
-| Phone build asks for no microphone, storage, activity or background sound | PASS (read from the generated settings) |
-| Real phone, tilt (the owner's own, model not noted) | PASS, reported by the owner |
-| Real phone: sound, vibration, turning the screen, speed | NOT RUN |
-| iOS Simulator, Android emulator | NOT RUN |
+| Pages behind a round stand still | PASS in the browser, where they are not drawn at all. NOT RUN on a phone |
+| Typing in a deck of 200 words on a computer slowed down six times: 44 ms a letter | PASS |
+| Works with the security rule on: sound, own decks, results, live reload | PASS |
+| Nothing is asked from another address | PASS |
+| Phone build: no microphone, storage, activity or background sound, marked as a game for Android | PASS (read from the generated settings) |
+| Contrast: lowest text is 5.7 to 1 | PASS on 25 December, colours unchanged |
+| Real phone, tilt (the owner's own, model not noted) | PASS, reported by the owner on 25 December |
+| Real phone: sound, vibration, turning the screen, the new driving, speed | NOT RUN |
+| iPhone turned the other way round between two rounds | NOT RUN, needs a phone |
+| iOS Simulator (none installed), Android emulator (none installed) | NOT RUN |
 | VoiceOver and TalkBack | NOT RUN |
+| Text larger than 150% | NOT RUN |
 | Local words read by people who speak the languages | NOT RUN |
+
+## Found and fixed on 26 December 2026
+
+- A team's points were lost when the app was closed on the results page. They are kept the moment the round ends.
+- The warning that the phone is not saving went away too early when something else could still be saved.
+- Words with Khoekhoe click letters counted as the same word in a deck of your own.
+- Damaged saved data was written over. A copy is kept now.
+- Words typed but not added were left out when Play was pressed, and lost when the phone closed the app.
+- A deck cut below five words stayed on the trip.
+- Two quick taps on Play opened two rounds.
+- Lights that somebody put out started again by themselves while the phone was still on a forehead.
+- Tilt practice went on listening, and buzzing, behind a round.
+- Names on the road ran under the plus on small phones and were cut short at 360 and 375 wide.
+- VoiceOver on an iPhone had no name for the two fields of a deck.
+- "1 words left".
+
+## Security (26 December 2026)
+
+No secret, personal detail or network call was found in the app or in the history of this repository. Nothing leaves the phone. `npm audit` names two high and five moderate problems in building tools. None of that code is in the finished app, and the offered repair would put the app back to an old version of Expo, so do not run `npm audit fix --force`.
 
 ## Delivery gate (antislop)
 
 **Hard gate**
 
 - R-02 PASS: no em dash in the app, its settings or its notes.
-- R-03 PASS: nothing overflows at the sizes in `DESIGN.md`. No pressed control is under 44 px.
+- R-03 PASS: nothing overflows and no control is under 44 px on ten pages at eight sizes. Names on the road are whole and clear of their button at nine widths, from 320 to 768.
 - R-17, R-18, R-36 PASS: the only numbers are word counts from the decks. No reviews, users or claims.
 - R-23 PASS: the look follows the owner's two references. The owner chose the app icon, Tok winking, from three drawings on 25 December 2026. Looked at in iPhone, round, square and one-colour shapes; not yet on a real home screen.
 - R-24 PASS: all five dock items open a page.
 - R-25 PASS: ink on the five colours 6.3 to 12.0, white on ink 18.3, ink on the red screen 5.7.
-- R-26, R-35 PASS in Chrome: see the list below. On a phone only the tilt has been tried.
+- R-26, R-35 PASS in Chrome: 152 steps, listed below. On a phone only the tilt has been tried.
 - R-27 PASS: first use, no decks yet, too few words, asking for motion, motion refused, paused, no words left, time up, wrong address, broken screen, phone not saving.
 - R-28 PASS: there is no FAQ.
-- R-32 PASS: see "Keyboard only".
+- R-32 PASS: see "Keyboard".
 - R-33 PASS: no script rewrites the app.
 - R-34 PASS: one theme, no switch.
 - R-37 PASS: direction in `DESIGN.md`, chosen by the owner.
-- R-38 PASS: names and facts were looked up. The meanings of local words still need speakers.
+- R-38 PASS: names and facts were looked up, and the slang was read against sources again on 26 December 2026. A few words still need speakers, see `WORDS.md`.
 
 **Technique with a reason**
 
@@ -67,144 +91,212 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 
 ## Every step
 
-### Road, stops, dock, rules and settings (390x844, touch)
+### Stop pages
 
-- PASS Settings button on the road: /settings
-- PASS Settings, Sounds: true to false and back, saved
-- PASS Settings, Vibration: true to false and back, saved
-- PASS Settings, Play by tapping: false to true and back, saved
-- PASS Settings, Swap the tilt: false to true and back, saved
-- PASS Settings, How far to tilt, Light: light
-- PASS Settings, How far to tilt, Firm: firm
-- PASS Settings, How far to tilt, Normal: normal
-- PASS Settings, Start all words over is off while nothing has been shown
-- PASS Settings, Back: /
-- PASS Seventeen stops on the road: 17
-- PASS Road, December: opens /stop/december, back returns
-- PASS Road, Up north: opens /stop/up-north, back returns
-- PASS Road, Wild animals: opens /stop/wild, back returns
-- PASS Road, Hard at work: opens /stop/work, back returns
-- PASS Road, Act it out: opens /stop/act, back returns
-- PASS Road, Small ones: opens /stop/kids, back returns
-- PASS Road, Legends: opens /stop/legends, back returns
-- PASS Road, Town life: opens /stop/town, back returns
-- PASS Road, Music and moves: opens /stop/music, back returns
-- PASS Road, On the farm: opens /stop/farm, back returns
-- PASS Road, Landmarks: opens /stop/places, back returns
-- PASS Road, Padkos: opens /stop/padkos, back returns
-- PASS Road, We say: opens /stop/say, back returns
-- PASS Road, every plus adds a deck: the dock offers 17 decks
-- PASS Road, plus again takes a deck off: 12 decks left
-- PASS Trip tray, Clear: back to Surprise
-- PASS Dock, My decks: /decks
-- PASS Dock, Teams: /teams
-- PASS Dock, Rules: /rules
-- PASS Dock, Road: /
-- PASS Rules, Nod: the card says Eewa
-- PASS Rules, Look up: the card says Aaye
-- PASS Rules, Practise with this phone: Nod / Change how far to tilt
-- PASS Rules, Set up teams: /teams
-- PASS Rules, Change how far to tilt: /settings, back to /rules
-- PASS Road, Back up to Oshikango: at the top
-- PASS console: no errors or warnings
+- PASS 80 seconds: 80
+- PASS 100 seconds: 100
+- PASS 120 seconds: 120
+- PASS 60 seconds: 60
+- PASS plus on and off: 0
+- PASS swiping goes one stop on: /stop/up-north
+- PASS Play opens that stop: /stop/up-north
+- PASS a stop that does not exist goes to the road: /
+- PASS no errors, and nothing asked from anywhere else: 50 requests
 
-### Teams and a whole match (390x844, touch)
+### Categories
 
-- PASS Teams, adding the other two: all four play
-- PASS Teams, taking teams out stops at two: says it takes two teams
-- PASS Teams, name field: the start button uses the new name
-- PASS Teams, 3 turns: saved
-- PASS Teams, 5 turns: saved
-- PASS Teams, 2 turns: saved
-- PASS Teams, 1 turn: saved
-- PASS Teams, Start with Ouma and co: match starts, road opens
-- PASS Halfway page, Pick a stop: /
-- PASS Halfway page, End this match, Play on: match goes on
-- PASS Halfway page, End this match, End the match: back to choosing teams
-- PASS First turn from a stop: Flamingo is next | Pick another stop first | Koeksister. Right | Braai tongs. Right | Peel
-- PASS Results, tapping a word switches it: 3 right to 4 right
-- PASS Results, Pick another stop first: /
-- PASS Halfway page shows the score: Ouma and co, 4 points, turns 4 / Flamingo, 0 points
-- PASS Halfway page, Play the same deck again: last turn offers See who won
-- PASS Results, See who won: Ouma and co wins
-- PASS Winner page, Rematch: same teams, scores at zero, road opens
-- PASS Results, next team straight on: Flamingo is next
-- PASS Winner page, a draw: It is a draw
-- PASS Winner page, New teams: back to choosing teams
-- PASS console: no errors or warnings
+- PASS all 10 open a round, and leaving returns: 10 opened
+- PASS every plus works, and Clear: 0
+- PASS back, opened from a link: /
+- PASS no errors, and nothing asked from anywhere else: 52 requests
 
-### Own decks, a round, results and the stop page (390x844, touch)
+### Own decks
 
-- PASS Wrong address, Back to the B1: /
-- PASS My decks, Write a deck: /deck/new
-- PASS Deck editor, name: saved while typing
-- PASS Deck editor, Green: leaf
-- PASS Deck editor, Blue: sky
-- PASS Deck editor, Coral: coral
-- PASS Deck editor, Purple: iris
-- PASS Deck editor, Yellow: sun
-- PASS Deck editor, Add to the deck: The boss is coming, Monday meeting, Free lunch, Printer jam
-- PASS Deck editor, no play button under five words
-- PASS Deck editor, fifth word: play button appears
-- PASS Deck editor, taking a word out and putting it back: 5 to 4 to 5
-- PASS Deck editor, Delete, Keep it: still there
-- PASS Deck editor, Play this deck: /play
-- PASS Ready screen, Leave this round: /deck/new
-- PASS My decks, card opens the editor: /deck/own-my27x3oa
-- PASS My decks, pencil: /deck/own-my27x3oa
-- PASS My decks, plus: on the trip, then cleared
-- PASS My decks, play: /play
-- PASS Ready screen, Start: lights, then the first word (robot)
-- PASS Round, Eewa: Right
-- PASS Round, Aaye: Passed
-- PASS Round, speed sign pauses: Drive on | End and score
-- PASS Roadblock, Drive on: the word is back
-- PASS Round, all words used: Right, then results
-- PASS Results, Play again: /play
-- PASS Roadblock, End and score: /results
-- PASS Results, Back to the road: /
-- PASS Settings, Start all words over: asks "Start all words over", then "Start words over" clears
-- PASS Deck editor, Delete, Delete deck: gone, /decks
-- PASS My decks is empty again: shows the first-time page
-- PASS Stop, 80 seconds: saved
-- PASS Stop, 100 seconds: saved
-- PASS Stop, 120 seconds: saved
-- PASS Stop, 60 seconds: saved
-- PASS Stop, plus: on and off
-- PASS Stop, swiping goes to the next one: /stop/legends, and back to /stop/kids
-- PASS Stop, play: /play
-- PASS console: no errors or warnings
+- PASS first deck, from the empty page: /deck/new
+- PASS the name is saved while typing: Office jokes
+- PASS Green: leaf
+- PASS Blue: sky
+- PASS Coral: coral
+- PASS Purple: iris
+- PASS Yellow: sun
+- PASS Add with nothing typed says so: Type a word first
+- PASS five words, one per line and with commas: 5
+- PASS a word twice is refused: 1 already in the deck
+- PASS take a word out and put it back: 5
+- PASS words still in the box are kept when the page is hidden, and can still be changed: box still says Payslip
+- PASS Play takes the words in the box along: /deck/new
+- PASS back to the list: /decks
+- PASS the card and its pencil open the deck: both
+- PASS a deck cut below five words leaves the trip: Surprise
+- PASS Delete, Keep it: 4
+- PASS Delete, Delete deck: A deck only your people get
+- PASS a deck that does not exist opens an empty one: Nothing here yet
+- PASS no errors, and nothing asked from anywhere else: 48 requests
 
-### Keyboard only (1280x800)
+### Road and dock
 
-- PASS Tab through Road: 33 stops, all with a ring, in this order: Settings, December, Oshikango, 46 words, Add December to the trip, Up north, Ondangwa, 47 words, Add Up north to the trip, Wild animals, Etosha turn-off, 52 words, A
-- PASS Tab through My decks: 6 stops, all with a ring, in this order: Write a deck, Road, My decks, Surprise stop, play it, Teams, Rules
-- PASS Tab through Teams: 15 stops, all with a ring, in this order: Name of the Oryx team, Oryx is playing. Leave them out, Name of the Flamingo team, Flamingo is playing. Leave them out, Name of the Warthog team, Warthog is playing
-- PASS Tab through Rules: 10 stops, all with a ring, in this order: Nod, Look up, Practise with this phone, Set up teams, Change how far to tilt, Road, My decks ...
-- PASS Tab through Settings: 6 stops, all with a ring, in this order: Back, Sounds. Robot, answers, Tok and the whistle, Vibration. A buzz for every answer, Play by tapping. Two big buttons, no tilting, Swap the tilt. Look up for ri
-- PASS Tab through Stop: 6 stops, all with a ring, in this order: Back to the road, Add Wild animals to the trip, Previous stop, Ondangwa, Next stop, Tsumeb, 60 seconds, Play Wild animals
-- PASS Tab through Deck editor: 5 stops, all with a ring, in this order: Back to my decks, INPUT, Yellow, TEXTAREA, Add to the deck
-- PASS Enter opens a stop: /stop/wild
-- PASS Arrows move between stops: /stop/work and back
-- PASS Space plays the deck: /play
-- PASS Ready screen explains the keys: Down arrow, up arrow, P
-- PASS Enter on Start: Sociable weaver
-- PASS Down arrow is right, up arrow passes: Right, Passed
-- PASS P pauses and drives on: Drive on | End and score
-- PASS Escape pauses, and the round stays put: /play
-- PASS Enter on End and score: /results
-- PASS Space switches a word on the results: 1 right to 0 right
-- PASS A dialog opens on the safe button, keeps Tab inside, Escape closes it: opens on "Leave them", closes, focus back on "Start all words over"
-- PASS console: no errors or warnings
+- PASS Settings and back: /
+- PASS all 20 stops open, and back returns: 20 opened
+- PASS every plus adds its deck: 20 decks on this trip
+- PASS a check takes it off again: 19 decks on this trip
+- PASS the middle button plays the mix: /
+- PASS Clear empties the trip: Surprise
+- PASS Surprise picks a stop: /
+- PASS dock: My decks, Teams, Rules, Road: all four
+- PASS Browse by category: /
+- PASS Back up to the start: at the top
+- PASS no errors, and nothing asked from anywhere else: 108 requests
 
-### Production build
+### Rules and settings
 
-- PASS Production build: road, stop, ready, round, results, road: Lion, Tortoise, Hornbill, Black rhino: 2 right
-- PASS Production build: My decks
-- PASS Production build: Teams
-- PASS Production build: Rules
-- PASS Nothing is asked from anywhere but this computer: 50 requests, 0 elsewhere
-- PASS console: no errors or warnings
+- PASS Nod: Eewa
+- PASS Look up: Aaye
+- PASS Set up teams: /rules
+- PASS Change how far to tilt: /settings
+- PASS Sounds: false
+- PASS Vibration: false
+- PASS Play by tapping: true
+- PASS Swap the tilt: false
+- PASS Light: light
+- PASS Firm: firm
+- PASS Normal: normal
+- PASS Start all words over: Leave them, then yes: 0
+- PASS Back: /rules
+- PASS no errors, and nothing asked from anywhere else: 33 requests
+
+### Wrong addresses
+
+- PASS unknown page: /
+- PASS /play with nothing to show: /
+- PASS /results with nothing to show: /
+- PASS no errors, and nothing asked from anywhere else: 76 requests
+
+### A full phone
+
+- PASS silent while saving works: false
+- PASS says so, and the switch still works: false to true
+- PASS gone after the next save that works: gone
+- PASS no errors, and nothing asked from anywhere else: 23 requests
+
+### A round by nodding
+
+- PASS starts by itself on the forehead: Lanie
+- PASS nod is right: 1 right
+- PASS look up passes: 1 right
+- PASS staying down counts once: 2 right
+- PASS leaving: /stop/kasi
+- PASS lights put out by hand stay out until the phone was lowered: Etse
+- PASS practice on the rules page is silent during a round: 0 sounds
+- PASS no errors, and nothing asked from anywhere else: 59 requests
+
+### Teams, a whole match
+
+- PASS all four play, then two again: 2
+- PASS it takes two: It takes two teams
+- PASS a name of your own: Start with Ouma and co
+- PASS 3 turns each: 3
+- PASS 5 turns each: 5
+- PASS 2 turns each: 2
+- PASS 1 turn each: 1
+- PASS start: the road says who is up: Ouma and co is up
+- PASS End this match, Play on: Ouma and co is up
+- PASS first turn scores two: 1 passed
+- PASS the points survive closing the app on the results page: scores 2 points, turns 2,0 points
+- PASS second turn, one word switched afterwards: See who won
+- PASS a draw: draw
+- PASS Rematch starts at nothing: 0,0
+- PASS End the match goes back to choosing teams: Who plays
+- PASS no errors, and nothing asked from anywhere else: 101 requests
+
+### Keyboard
+
+- PASS arrows walk between stops: /stop/wild
+- PASS Tab reaches everything, each with a ring: 6: Back to the road, Add Wild animals to the trip, Previous stop, Omuthiya, Next stop, Tsumeb, 60 seconds, Play Wild animals
+- PASS Enter on Play, Enter on Start, arrows answer: 1 passed
+- PASS Escape closes a question: opens on the safe button, closes
+- PASS no errors, and nothing asked from anywhere else: 49 requests
+
+### Movement
+
+- PASS something moves on /: 5 loops
+- PASS something moves on /stop/december: 8 loops
+- PASS something moves on /categories: 10 loops
+- PASS something moves on /decks: 4 loops
+- PASS something moves on /teams: 2 loops
+- PASS something moves on /rules: 4 loops
+- PASS pages behind a round stand still: 4 on the round, 0 held behind it
+- PASS no errors, and nothing asked from anywhere else: 140 requests
+
+### Movement switched off
+
+- PASS nothing loops on /: 0 loops
+- PASS nothing loops on /stop/december: 0 loops
+- PASS nothing loops on /categories: 0 loops
+- PASS nothing loops on /teams: 0 loops
+- PASS nothing loops on /rules: 0 loops
+- PASS the combi still follows the road: /stop/coast
+- PASS no errors, and nothing asked from anywhere else: 123 requests
+
+### A round by tapping
+
+- PASS two quick taps on Play open one round: 1 opened
+- PASS the lights, then a word: Ndungu
+- PASS right and pass: Jol
+- PASS stop, and drive on to the same word: Jol
+- PASS the speed sign stops the clock too: 59 seconds, standing still
+- PASS another app in front keeps it stopped: Roadblock
+- PASS End and score: 1 passed
+- PASS tapping a word switches it: Ndungu. Chilli, from the Oshiwambo ondungu. Right
+- PASS Play again: /play
+- PASS Leave, no score: /stop/kasi
+- PASS stopping the lights goes back to the start page: /stop/kasi
+- PASS the clock runs out and shows the results: /results
+- PASS no errors, and nothing asked from anywhere else: 41 requests
+
+### Sound
+
+- PASS lights and answers are heard: 4 played
+- PASS no errors, and nothing asked from anywhere else: 30 requests
+
+### A round by nodding, iPhone
+
+- PASS starts by itself on the forehead: Tiger
+- PASS nod is right: 1 right
+- PASS look up passes: 1 right
+- PASS staying down counts once: 2 right
+- PASS leaving: /stop/kasi
+- PASS lights put out by hand stay out until the phone was lowered: Gazie
+- PASS practice on the rules page is silent during a round: 0 sounds
+- PASS no errors, and nothing asked from anywhere else: 59 requests
+
+### Names on the road
+
+- PASS 320 wide: all names whole and clear of the button
+- PASS 344 wide: all names whole and clear of the button
+- PASS 360 wide: all names whole and clear of the button
+- PASS 375 wide: all names whole and clear of the button
+- PASS 390 wide: all names whole and clear of the button
+- PASS 402 wide: all names whole and clear of the button
+- PASS 412 wide: all names whole and clear of the button
+- PASS 430 wide: all names whole and clear of the button
+- PASS 768 wide: all names whole and clear of the button
+- PASS no errors, and nothing asked from anywhere else: 777 requests
+
+### Every page at every size
+
+- PASS 320x568: 10 pages
+- PASS 360x640: 10 pages
+- PASS 390x844: 10 pages
+- PASS 430x932: 10 pages
+- PASS 568x320: 10 pages
+- PASS 844x390: 10 pages
+- PASS 768x1024: 10 pages
+- PASS 1280x800: 10 pages
+- PASS no errors, and nothing asked from anywhere else: 1260 requests
+
+## From 25 December 2026, not repeated
+
+Also checked then: a notch at 393x852 and 844x390.
 
 ### Production build, a screen that breaks
 
@@ -214,80 +306,8 @@ Last full run: 25 December 2026, in Google Chrome on a Mac, with phone sizes, to
 - PASS Afterwards everything works again: /stop/padkos
 - PASS console: no errors or warnings
 
-### Production build, a phone that is full
-
-- PASS Nothing is said before something fails
-- PASS Phone full: Settings says so: This phone is not saving
-- PASS Phone full: the switch still works
-- PASS Phone full: Road says so
-- PASS Phone full: My decks says so
-- PASS Phone full: Teams says so
-- PASS Phone full: the deck editor says so
-- PASS Room again: the next save clears the message: saved, message gone
-- PASS console: no errors or warnings
-
 ### Production build, storage switched off in the browser
 
 - PASS Storage switched off in the browser: the road still opens and says it cannot save: This phone is not saving
 - PASS and a round can still be played: /results, 2 right
 - PASS console: no errors or warnings
-
-### Stopping a round (844x390, touch)
-
-- PASS a cross is on screen during the lights and goes back: Start | Leave this round
-- PASS a cross is on screen beside the word: Drive on | End and score | Leave, no score
-- PASS Drive on: Klap
-- PASS stopping during the second lights keeps the round: Drive on | End and score | Leave, no score
-- PASS Leave, no score: /stop/kasi
-- PASS End and score: /results
-- PASS console: no errors or warnings
-
-
-### Motion, phone (390x844)
-
-- PASS stickers on screen are moving: 6 of 6
-- PASS phone: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
-- PASS circles on a stop pulse: 227 to 256 px
-- PASS console: no errors or warnings
-
-
-### Motion, small phone (320x568)
-
-- PASS small phone: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
-- PASS console: no errors or warnings
-
-
-### Motion, phone on its side (844x390)
-
-- PASS phone on its side: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
-- PASS console: no errors or warnings
-
-
-### Motion, desktop (1280x1000)
-
-- PASS desktop: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
-- PASS console: no errors or warnings
-
-
-### Motion switched off in the system
-
-- PASS reduced motion: nothing loops: 0 loops
-- PASS reduced motion: drives through every stop going down, and back up: 17 stops, off screen 0 (), December > Up north > Family matters > Wild animals > Hard at work > Act it out ... Wild animals > Family matters > Up north > December
-- PASS console: no errors or warnings
-
-### Browse by category (summary, 25 December 2026, Google Chrome)
-
-34 passed, no console errors, no touch target under 44. The step by step output was not kept.
-
-- 390x844, touch (15): the way in from the road, each of the ten categories opens a round and leaving returns to the page, back button, back button when opened from a link, all four dock items.
-- Mixing (9): all ten picked, tray never covers the last card, taking one off, Clear, a category mixed with a road deck, 30 cards without a repeat, results, words left counts down on that category only. The first run failed two of these because the test tapped during the answer splash. It passed once the test waited.
-- Teams (3): a team turn from a category scores, and the next team gets the same category.
-- Keyboard, 1280x900 (4): Tab reaches all 20 controls in order with a focus ring, Space picks, Enter plays, Escape goes back.
-- Motion (3): all ten stickers move, and none do with reduced motion.
-- Looked at in 320x568, 390x844, 844x390 and 1280x900.
-
-### New cards for the categories (26 December 2026)
-
-- PASS: types, lint and 59 tests, browser, iPhone and Android builds.
-- PASS: production build in the desktop app's browser pane. All ten counts, one card at 844x390, eight Celebrities cards and a round of five mixed categories (20 cards, no repeat) at 568x320, no console messages.
-- NOT RUN: the full browser click-through from 25 December (only words and labels changed), a real phone.

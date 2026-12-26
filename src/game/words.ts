@@ -16,13 +16,23 @@ export const MAX_WORDS = 200;
 export const MAX_WORD_LENGTH = 40;
 export const MAX_NAME_LENGTH = 24;
 
+/** Letters of every alphabet count, so the click letters in ǀAes and ǁAes keep them apart. */
 export function wordKey(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+}
+
+/** One clean line: no hidden control characters, nothing that turns the text around, and never half an emoji at the end. */
+export function tidy(raw: string, most: number): string {
+  const line = raw
+    .replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return Array.from(line).slice(0, most).join('').trim();
 }
 
 /** Built-in decks are written as "Word" or "Word | what it means". */
@@ -40,7 +50,7 @@ export function readTypedWords(input: string, existing: readonly string[] = []):
   const taken = new Set(existing.map(wordKey));
   const out: string[] = [];
   for (const raw of input.split(/[\n,;]+/)) {
-    const text = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_WORD_LENGTH).trim();
+    const text = tidy(raw, MAX_WORD_LENGTH);
     const key = wordKey(text);
     if (!key || taken.has(key)) continue;
     taken.add(key);

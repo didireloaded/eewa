@@ -15,10 +15,9 @@ import { LINE_STEP, sizeFor } from '@/game/fit.ts';
 import { useKeys } from '@/lib/keys.ts';
 import { useColumn, useShort, useSideways } from '@/lib/room.ts';
 import { play } from '@/state/go.ts';
-import { playable } from '@/state/library.ts';
+import { usePicked } from '@/state/library.ts';
 import { seenWords } from '@/state/progress.ts';
 import { useStore } from '@/state/store.ts';
-import { trip } from '@/state/trip.ts';
 import { color, radius, space, TARGET, type as text } from '@/theme/tokens.ts';
 
 const BORDER = 6;
@@ -29,7 +28,7 @@ export function CategoriesScreen() {
   const short = useShort();
   const title = useSideways() ? ['Browse by category'] : ['Browse by', 'category'];
   const seen = useStore(seenWords);
-  const tray = playable(useStore(trip).picked).length > 0;
+  const tray = usePicked().length > 0;
   useKeys({ Escape: () => goBack() });
 
   // One size for all ten names, so none of them looks more important.

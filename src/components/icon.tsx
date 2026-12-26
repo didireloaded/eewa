@@ -6,7 +6,6 @@ const LINES = {
   back: 'M14.5 5.5 8 12l6.5 6.5',
   next: 'M9.5 5.5 16 12l-6.5 6.5',
   up: 'M5.5 14.5 12 8l6.5 6.5',
-  down: 'M5.5 9.5 12 16l6.5-6.5',
   plus: 'M12 5v14M5 12h14',
   check: 'm5 12.6 4.6 4.6L19 7.6',
   close: 'm6.5 6.5 11 11M17.5 6.5l-11 11',
@@ -22,7 +21,6 @@ const LINES = {
 
 const SOLID = {
   play: 'M8 5.3v13.4c0 .9 1 1.5 1.8 1l10.6-6.7c.7-.5.7-1.5 0-2L9.8 4.3C9 3.8 8 4.4 8 5.3Z',
-  pause: 'M7 5.5C7 4.7 7.7 4 8.5 4S10 4.7 10 5.5v13c0 .8-.7 1.5-1.5 1.5S7 19.3 7 18.5v-13ZM14 5.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5s-1.5-.7-1.5-1.5v-13Z',
 } as const;
 
 export type IconName = keyof typeof LINES | keyof typeof SOLID;

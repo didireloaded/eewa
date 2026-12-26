@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -44,9 +45,11 @@ export function TiltPractice() {
     say(hit, true);
   };
 
+  // The page stays alive under a round, so it has to stop listening by itself.
+  const focused = useIsFocused();
   const onHit = useEffectEvent((hit: 'down' | 'up') => say(hit, false));
   useEffect(() => {
-    if (live !== 'ready') return;
+    if (live !== 'ready' || !focused) return;
     const first: number[] = [];
     let state: TiltState = LEVEL;
     return watchGravity((g) => {
@@ -61,7 +64,7 @@ export function TiltPractice() {
       angle.set(withTiming(Math.max(-70, Math.min(70, state.angle)), { duration: 60, easing: Easing.linear }));
       if (step.hit) onHit(step.hit);
     });
-  }, [live, sensitivity, angle]);
+  }, [live, focused, sensitivity, angle]);
 
   const tip = useAnimatedStyle(() => ({ transform: [{ perspective: 640 }, { rotateX: `${still ? 0 : -angle.get()}deg` }] }));
   const ground = said === 'right' ? color.go : said === 'pass' ? color.ink : color.sun;

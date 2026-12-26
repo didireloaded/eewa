@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import test from 'node:test';
+
+/** Stands in for the phone's storage, which only exists on a phone. */
+const phone = new Map<string, string>();
+/** Keys it refuses to write, the way a full phone does. */
+const full = new Set<string>();
+Object.assign(globalThis, { phone, full });
+const STAND_IN = `export default {
+  getItem: async (key) => globalThis.phone.get(key) ?? null,
+  setItem: async (key, text) => {
+    if (globalThis.full.has(key)) throw new Error('No space left');
+    globalThis.phone.set(key, text);
+  },
+}`;
+registerHooks({
+  resolve: (name, context, next) =>
+    name === '@react-native-async-storage/async-storage'
+      ? { url: `data:text/javascript,${encodeURIComponent(STAND_IN)}`, shortCircuit: true }
+      : next(name, context),
+});
+
+const { ownDecks, readOwnDecks, removeDeck, saveDeck } = await import('../src/state/own-decks.ts');
+const { lineup, match, readLineup, readMatch } = await import('../src/state/teams.ts');
+const { loadSaved, saveTrouble } = await import('../src/state/saved.ts');
+const { answer, begin, closeRound, finish, live, setPlan, settle } = await import('../src/state/live.ts');
+const { seenWords } = await import('../src/state/progress.ts');
+const { playable } = await import('../src/state/library.ts');
+const { newMatch } = await import('../src/game/match.ts');
+
+/** Saving happens a moment later, one after the other. */
+const written = () => new Promise((done) => setTimeout(done, 5));
+
+const deck = (id: string, name = 'Family') => ({ id, name, hue: 'sun', words: ['Ouma', 'Oupa', 'Kapana', 'Braai', 'Donkey'] });
+
+test('only decks this app could have made are read back, each once', () => {
+  const read = readOwnDecks([deck('own-a1'), deck('own-a1'), deck('constructor'), deck('kasi'), deck('own-b2'), null, 'x']);
+  assert.deepEqual(read.map((d) => d.id), ['own-a1', 'own-b2']);
+});
+
+test('names read back are clean and short enough', () => {
+  assert.equal(readOwnDecks([deck('own-a1', `Tate\u202e ${'x'.repeat(90)}`)])[0]?.name.length, 24);
+  assert.equal(readLineup({ names: { oryx: 'The\u0000 Oryx' } }).names.oryx, 'The Oryx');
+});
+
+test('a team can only be in a saved game once', () => {
+  const team = { id: 'oryx', name: 'Oryx', scores: [3] };
+  assert.equal(readMatch({ teams: [team, team], rounds: 3 }), null);
+  assert.equal(readMatch({ teams: [team, { ...team, id: 'flamingo', name: ' ' }], rounds: 3 })?.teams[1]?.name.trim().length !== 0, true);
+});
+
+test('saved data that cannot be read is set aside, not wiped', async () => {
+  const broken = '[{"id":"own-a1","name":"Fam';
+  phone.set('eewa/1/own-decks', broken);
+  await loadSaved();
+  assert.equal(phone.get('eewa/1/own-decks.bad'), broken);
+  assert.equal(saveTrouble.get(), true);
+
+  saveDeck(readOwnDecks([deck('own-c3')])[0]!);
+  await written();
+  assert.equal(ownDecks.get().length, 1);
+  assert.match(phone.get('eewa/1/own-decks') ?? '', /own-c3/);
+  assert.equal(phone.get('eewa/1/own-decks.bad'), broken);
+});
+
+test('the warning stays until the list that failed is saved', async () => {
+  saveDeck(readOwnDecks([deck('own-c3', 'Cousins')])[0]!);
+  await written();
+  assert.equal(saveTrouble.get(), false);
+
+  full.add('eewa/1/own-decks');
+  saveDeck(readOwnDecks([deck('own-d4')])[0]!);
+  await written();
+  lineup.set((l) => ({ ...l, rounds: 5 }));
+  await written();
+  assert.equal(saveTrouble.get(), true, 'another list that did save must not hide it');
+
+  full.clear();
+  saveDeck(readOwnDecks([deck('own-e5')])[0]!);
+  await written();
+  assert.equal(saveTrouble.get(), false);
+});
+
+test('a team keeps its points when the app closes on the results page', async () => {
+  const onPhone = () => readMatch(JSON.parse(phone.get('eewa/1/match') ?? 'null'));
+  match.set(newMatch([{ id: 'oryx', name: '' }, { id: 'seal', name: '' }], 2));
+  assert.equal(setPlan(['kids']), true);
+  begin();
+  answer('right');
+  await written();
+  assert.deepEqual(onPhone()?.teams[0]?.scores, [], 'a round that is still going gives nothing');
+
+  finish();
+  await written();
+  assert.deepEqual(onPhone()?.teams.map((t) => t.scores), [[1], []]);
+  assert.equal(onPhone()?.played, 1);
+  assert.deepEqual(match.get()?.teams[0]?.scores, [], 'words can still be switched');
+
+  settle(0);
+  await written();
+  assert.deepEqual(onPhone()?.teams[0]?.scores, [0]);
+
+  settle(0);
+  closeRound();
+  await written();
+  assert.equal(live.get(), null);
+  assert.deepEqual(match.get()?.teams[0]?.scores, [1]);
+  assert.deepEqual(onPhone()?.teams.map((t) => t.scores), [[1], []], 'and they are not counted twice');
+});
+
+test('a deleted deck takes its list of shown words with it', () => {
+  seenWords.set({ 'own-c3': ['ouma'], kasi: ['tura'] });
+  removeDeck('own-c3');
+  assert.deepEqual(seenWords.get(), { kasi: ['tura'] });
+});
+
+test('a deck that got too short is not playable, whoever asks', () => {
+  const five = readOwnDecks([deck('own-f6')]);
+  const four = [{ ...five[0]!, words: five[0]!.words.slice(1) }];
+  assert.equal(playable(['own-f6'], five).length, 1);
+  assert.equal(playable(['own-f6'], four).length, 0);
+  assert.equal(playable(['own-f6', 'kids'], []).length, 1);
+});
