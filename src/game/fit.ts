@@ -45,3 +45,17 @@ export function fitWord(text: string, width: number, height: number, max = 400, 
   }
   return { lines: best.lines, size: Math.floor(best.size) };
 }
+
+/** Width of an average letter of Figtree, in em, with room for lines that break early. */
+const LETTER = 0.56;
+/** Friends stand a few steps away. Below this they would have to come closer. */
+const READABLE = 20;
+const MEANING_STEP = 1.25;
+
+/** The meaning under a word: on one line if it can be read there, otherwise on as few as it takes. */
+export function fitMeaning(text: string, width: number, height: number): { size: number; line: number; height: number } {
+  const want = Math.max(READABLE, Math.min(34, height * 0.08));
+  const size = Math.floor(Math.max(READABLE, Math.min(want, width / (text.length * LETTER))));
+  const line = Math.ceil(size * MEANING_STEP);
+  return { size, line, height: line * Math.ceil((text.length * LETTER * size) / width) };
+}

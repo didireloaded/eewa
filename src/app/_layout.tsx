@@ -11,6 +11,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { holdUpright } from '@/lib/turn.ts';
+// Only the first page asks for this one, and pages are fetched too late for loadSaved to know about it.
+import '@/state/opened.ts';
 import { loadSaved } from '@/state/saved.ts';
 import { color } from '@/theme/tokens.ts';
 
@@ -46,6 +48,7 @@ export default function Root() {
       <StatusBar style="dark" />
       <Edges>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.paper } }}>
+          <Stack.Screen name="welcome" options={{ animation: 'fade', contentStyle: { backgroundColor: color.sun } }} />
           <Stack.Screen name="play" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="results" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack>

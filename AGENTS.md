@@ -9,6 +9,7 @@ Read `README.md`, then `DESIGN.md` before touching a screen. The owner chose the
 - The road: `geometry.ts` lays it, `drive.ts` drives the combi with plain sums that have tests, `use-ride.ts` runs them on the thread that draws. The combi is one picture with sixty views, made by `art/spin.py` and `art/spin_sheet.py`. After a change to the van run both again.
 - The React Compiler remembers the answer of a function by what is passed in. A function that reads a store by itself goes stale on screen. Pass the value in, or use a hook such as `usePicked`.
 - A page behind a round must stand still. `Page`, the road and the stops wrap their contents in `InFront` (`src/components/front.tsx`), and stickers and rings listen to it.
+- Something new saved on the phone has to be registered before `loadSaved` runs. If only one page uses it, import its file in `_layout.tsx`, as `opened.ts` is.
 - The browser version may not load anything from another address or run a script inside the page. The rule is in `public/index.html`.
 - `useKeys` listens only on the screen that is on top. Keep it that way, or Escape in a round leaves the round.
 - Adding a library can add phone permissions. Look with `npx expo config --type introspect`.

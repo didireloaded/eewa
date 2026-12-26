@@ -15,8 +15,10 @@ OUT, ART = os.path.join(HERE, 'out'), os.path.join(HERE, '..', 'assets', 'art')
 INDEX = os.path.join(HERE, '..', 'src', 'theme', 'art.ts')
 
 # Shown small, so they need a heavier edge to stay visible.
-HEAVY = {'combi': .040, 'oryx': .040, 'flamingo': .040, 'warthog': .040, 'seal': .040}
+HEAVY = {'combi': .040, 'oryx': .040, 'flamingo': .040, 'warthog': .040, 'seal': .040,
+         'lion': .040, 'leopard': .040, 'cheetah': .040, 'rhino': .040, 'buffalo': .040}
 SIZE = {'combi': 420, 'oryx': 480, 'flamingo': 480, 'warthog': 480, 'seal': 480,
+        'lion': 480, 'leopard': 480, 'cheetah': 480, 'rhino': 480, 'buffalo': 480,
         'robot-red': 700, 'robot-amber': 700, 'robot-green': 700, 'cards': 640, 'whistle': 640, 'stop': 640}
 
 

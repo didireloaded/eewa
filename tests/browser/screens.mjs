@@ -23,7 +23,7 @@ const same = (got, want, what = 'result') => {
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
   return String(got);
 };
-const store = (more = {}) => Object.fromEntries(Object.entries({ settings: SETTINGS, ...more }).map(([k, v]) => [`eewa/1/${k}`, v]));
+const store = (more = {}) => Object.fromEntries(Object.entries({ settings: SETTINGS, opened: true, ...more }).map(([k, v]) => [`eewa/1/${k}`, v]));
 const arrive = (page, path) => page.until((want) => location.pathname === want && location.pathname, path);
 const says = (page, text) => page.until((want) => document.querySelector('#root').innerText.replace(/\s+/g, ' ').toLowerCase().includes(want.toLowerCase()) && want, text);
 /** The word in the round, or null during the lights and the answer splash. */
@@ -210,6 +210,26 @@ const AREAS = {
     await step('a deck that does not exist opens an empty one', async () => { await page.go(`${page.home}/deck/own-nothing`); return says(page, 'Nothing here yet'); });
   },
 
+  async 'The first time'(page, step) {
+    await page.go(page.home);
+    await step('the opening comes first', async () => { await arrive(page, '/welcome'); return says(page, 'EEWA'); });
+    await step('four steps lead to the road', async () => {
+      await page.press('Show me how to play');
+      for (const title of ['Phone on your forehead', 'Nod when you get it', 'Pick your animal']) { await says(page, title); await page.press('Next'); }
+      await says(page, 'Follow the B1');
+      await page.press('Hit the road');
+      return arrive(page, '/');
+    });
+    await step('it does not come back', async () => { await page.go(page.home); await says(page, 'Pick a stop'); return page.at(); });
+    await step('Rules shows it again, and Skip leaves', async () => {
+      await page.press('Rules');
+      await page.press('Watch the opening again');
+      await arrive(page, '/welcome');
+      await page.press('Skip to the road');
+      return arrive(page, '/');
+    });
+  },
+
   async 'Teams, a whole match'(page, step) {
     const turn = async (answers) => {
       await page.press('Start');
@@ -221,14 +241,15 @@ const AREAS = {
       await arrive(page, '/results');
     };
     await page.go(`${page.home}/teams`);
-    await step('all four play, then two again', async () => {
-      const off = await page.run(() => [...document.querySelectorAll('[aria-label^="Let "]')].map((e) => e.getAttribute('aria-label')));
-      for (const label of off) await page.press(label);
-      same((await page.saved('lineup')).playing.length, 4, 'teams');
-      for (const name of ['Oryx', 'Flamingo']) await page.press(`${name} is playing`);
+    await step('six teams at most, then two again', async () => {
+      for (const name of ['Warthog', 'Lion', 'Rhino', 'Buffalo']) await page.press(`Add ${name}`);
+      same((await page.saved('lineup')).playing, ['oryx', 'flamingo', 'warthog', 'lion', 'rhino', 'buffalo'], 'teams');
+      await page.press('Add Cheetah');
+      await says(page, '6 teams is the most');
+      for (const name of ['Oryx', 'Flamingo', 'Rhino', 'Buffalo']) await page.press(`Take ${name} out`);
       return same((await page.saved('lineup')).playing.length, 2, 'teams');
     });
-    await step('it takes two', async () => { await page.press('Warthog is playing'); return says(page, 'It takes two teams'); });
+    await step('it takes two', async () => { await page.press('Take Warthog out'); return says(page, 'It takes two teams'); });
     await step('a name of your own', async () => {
       await page.run(() => [...document.querySelectorAll('input')].find((e) => e.getAttribute('aria-label').includes('Warthog')).select());
       await page.run(() => [...document.querySelectorAll('input')].find((e) => e.getAttribute('aria-label').includes('Warthog')).focus());
@@ -498,7 +519,7 @@ const AREAS = {
   },
 
   async 'Every page at every size'(page, step) {
-    const PATHS = ['/', '/stop/river', '/stop/growing-up', '/categories', '/decks', '/deck/own-test', '/teams', '/rules', '/settings', '/nowhere'];
+    const PATHS = ['/', '/stop/river', '/stop/growing-up', '/categories', '/decks', '/deck/own-test', '/teams', '/rules', '/settings', '/welcome', '/nowhere'];
     for (const [w, h] of [[320, 568], [360, 640], [390, 844], [430, 932], [568, 320], [844, 390], [768, 1024], [1280, 800]]) {
       await step(`${w}x${h}`, async () => {
         await page.size(w, h);
@@ -532,6 +553,7 @@ const AREAS = {
 const EARS = `{const play=HTMLMediaElement.prototype.play;window.plays=0;window.refused=[];HTMLMediaElement.prototype.play=function(...a){window.plays++;const p=play.apply(this,a);p?.catch((e)=>{if(e.name!=='AbortError')window.refused.push(String(e))});return p}}`;
 const FULL = `{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(...a){if(window.full)throw new DOMException('full','QuotaExceededError');return set.apply(this,a)}}`;
 const SET_UP = {
+  'The first time': { ...UPRIGHT, storage: { 'eewa/1/settings': SETTINGS } },
   'Stop pages': { ...UPRIGHT },
   'A round by tapping': { ...SIDEWAYS },
   'A round by nodding': { ...SIDEWAYS, early: SENSOR + EARS, storage: store({ settings: { ...TILTING, sound: true } }) },

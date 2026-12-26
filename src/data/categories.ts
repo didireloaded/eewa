@@ -11,13 +11,6 @@ export type Category = PlayDeck & {
   hue: Hue;
 };
 
-/**
- * Local words with no written Namibian source for their meaning. They stay on
- * the road but not in a category. Take one off this list and off WORDS.md once a
- * source or a speaker has confirmed it.
- */
-export const UNCONFIRMED: readonly string[] = ['Clipper', 'Block', 'Meter'];
-
 type CategoryKey = 'slang' | 'everyday' | 'celebrities' | 'politics' | 'headlines' | 'food' | 'entertainment' | 'sports' | 'places' | 'culture';
 
 type Choice = {
@@ -125,7 +118,7 @@ export const PICKS: Record<CategoryKey, Choice> = {
     ],
   },
   entertainment: {
-    decks: ['music'],
+    decks: ['music', 'songs'],
     also: [
       ...PERFORMERS, 'The Gods Must Be Crazy', 'GMP or Mshasho', 'Miss Namibia', 'Windhoek Show', 'Oktoberfest', 'Marula festival', 'Ongwediva Trade Fair',
       'Losing your phone at a festival', 'Afterparty', 'DJ', 'Comedian', 'News reader', 'Weather presenter', 'Wedding MC', 'Radio phone-in', 'Time check',
@@ -150,7 +143,7 @@ export const PICKS: Record<CategoryKey, Choice> = {
       ...CHIEFS, 'Lobola talks', 'Counting the lobola cattle', 'Two weddings', 'Wedding tent', 'Singing until sunrise', 'Family meeting', 'Black tax',
       'Ululating', 'Nama stap', 'Langarm', 'Oviritje', 'Shambo', 'Ma/gaisa', 'Church choir', 'Going to the village', 'Shaking hands with the whole family',
       'Stirring oshifima', 'Wood carver', 'Cattle herder', 'Ndota', 'Karakul sheep', 'Veldskoene',
-      'Meme', 'Tate', 'Heroes\u2019 Acre',
+      'Morning, meme', 'Thank you, tate', 'Heroes\u2019 Acre',
       'Outjina', 'Omuhiva', 'Wika', 'Otjikaiva', 'Ohorokova', 'Herero Day', 'Gaob Festival', 'Okuruwo', 'Making fire with sticks',
       'Bow and arrow', 'Setting a snare', 'Drinking water from an ostrich egg', 'Owela', 'Carnival float on Independence Avenue',
       'Living museum',
@@ -161,13 +154,12 @@ export const PICKS: Record<CategoryKey, Choice> = {
   },
 };
 
-const held = new Set(UNCONFIRMED.map(wordKey));
 /** The deck for small children repeats easy words on purpose, so it is left aside. */
 const road = STOPS.filter((s) => s.id !== 'kids');
 const byKey = new Map<string, Word>(road.flatMap((s) => s.words.map((w) => [w.id, w] as const)));
 
 function collect({ decks = [], not = [], also = [] }: Choice): Word[] {
-  const out = new Set([...not.map(wordKey), ...held]);
+  const out = new Set(not.map(wordKey));
   const whole = road.filter((s) => decks.includes(s.id)).flatMap((s) => s.words);
   const single = also.flatMap((text) => byKey.get(wordKey(text)) ?? []);
   return [...new Set([...whole, ...single])].filter((w) => !out.has(w.id));

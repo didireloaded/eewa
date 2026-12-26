@@ -10,6 +10,8 @@ Forehead charades about Namibia. One person holds the phone on their forehead, e
 - **Moments.** The giant word during a round. The sticker waiting at each stop on the road.
 - **Signature.** Tok, a toktokkie beetle. Real toktokkies tap the ground to talk to each other, so Tok taps through the last ten seconds of every round.
 
+- **Logo.** EEWA in Anton with Tok standing in front, feet below the letters. The home screen, the opening and `assets/logo` all use the same pose and proportions. The app icon stays Tok winking.
+
 Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
 
 Look taken from two references the owner chose on 2026-12-24: candy colour fields fading to white, very large condensed black capitals, 3D characters with a white sticker edge, translucent rings behind one object, a black dock with white circles. We keep those qualities and none of their characters, badges or layouts.
@@ -19,6 +21,14 @@ Look taken from two references the owner chose on 2026-12-24: candy colour field
 Three to ten people, all ages, often outside in the sun or around a braai at night. The phone is read from two to four metres away. One hand is usually holding something else.
 
 Top tasks: pick a stop and play within two taps, read the word from across the room, know the score.
+
+## The first time
+
+Asked for by the owner on 26 December 2026. On an empty yellow screen Tok falls out of the sky and lands, looks up, and the word EEWA falls on top of him. He pushes it up and comes out in front, and that is the logo. It takes three seconds (`src/screens/welcome/opening.tsx`). Four short steps follow: phone on the forehead, nod or look up, teams, the road. Skip is always there, it is shown once, and Rules can show it again. With reduced motion the logo is simply there.
+
+## Teams
+
+Two teams is the usual way to play charades. Two to six can play, each as an animal: oryx, flamingo, warthog, seal, lion, leopard, cheetah, elephant, rhino or buffalo. They take turns in the order they were added.
 
 ## Colour
 
@@ -93,7 +103,7 @@ Reviews of the app this is based on complain about repeated words, missed tilts,
 1. A word does not come back until its whole deck has been shown, even after the app is closed.
 2. Tilt learns how your forehead slopes, has three strengths, can be swapped, can be practised, and can be turned off for tapping.
 3. Every word has to be something you can act, sing, draw in the air or describe.
-4. Local words carry a one-line meaning on the results list.
+4. Local words carry a one-line meaning, under the word during the round so the people acting know what it is, and on the results list. For a song that line is who sings it.
 5. Every deck is free and works offline.
 
 ## Avoid

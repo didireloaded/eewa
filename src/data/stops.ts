@@ -17,6 +17,7 @@ import padkos from './decks/padkos.ts';
 import places from './decks/places.ts';
 import river from './decks/river.ts';
 import say from './decks/say.ts';
+import songs from './decks/songs.ts';
 import town from './decks/town.ts';
 import upNorth from './decks/up-north.ts';
 import wild from './decks/wild.ts';
@@ -54,6 +55,7 @@ export const STOPS: readonly Stop[] = [
   stop('kids', 'Otjiwarongo', ['Small', 'ones'], 'Short, easy words for children who have just started reading.', 'wire-car', -4, 'leaf', kids),
   stop('legends', 'Okahandja', ['Legends'], 'Namibians known for medals, music or leading the country.', 'medal', 5, 'sky', legends),
   { ...stop('coast', 'Swakop and Walvis', ['At the', 'coast'], 'Fog, dunes and a jersey in December.', 'lighthouse', 4, 'sky', coast), turnOff: 'B2' },
+  stop('songs', 'Wanaheda', ['Namibian', 'music'], 'Sing or hum a part of the song. They guess the song and who sings it.', 'microphone', 5, 'sky', songs),
   stop('kasi', 'Katutura', ['Kasi', 'talk'], 'Street slang, from sho da to a tiger in your pocket.', 'boombox', -4, 'sky', kasi),
   stop('town', 'Windhoek', ['Town', 'life'], 'Taxis, queues and the neighbour\u2019s music.', 'taxi', -4, 'sky', town),
   stop('music', 'Rehoboth', ['Music', 'and moves'], 'Dance it, hum it or play it on the air guitar.', 'concertina', 7, 'sky', music),

@@ -94,4 +94,11 @@ def pea(t):
 
 add(b, 0, 1.0, pea)
 save('whistle', b, .6)
+
+# The name of the game landing on Tok: a low drop, some gravel, and the letters settling.
+b = blank(.55)
+grit = [random.uniform(-1, 1) for _ in range(RATE)]
+add(b, 0, .5, lambda t: math.sin(math.tau * (150 * t - 110 * t * t)) * math.exp(-t * 9) + .30 * grit[int(t * RATE)] * math.exp(-t * 34))
+knock(b, .11, 240, .45)
+save('thud', b, .9)
 print({f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})

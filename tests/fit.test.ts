@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { fitWord, LINE_STEP, sizeFor, widthOf } from '../src/game/fit.ts';
+import { fitMeaning, fitWord, LINE_STEP, sizeFor, widthOf } from '../src/game/fit.ts';
 import { CAP_HEIGHT } from '../src/theme/anton-metrics.ts';
 
 const W = 700;
@@ -41,4 +41,16 @@ test('no word fills the width to the last pixel, or it would break in two', () =
     const { lines, size } = fitWord(word, 796, 260);
     for (const line of lines) assert.ok(widthOf(line) * size <= 796 * 0.99, word);
   }
+});
+
+test('a meaning is readable from a few steps away and always has a height kept free for it', () => {
+  const longest = 'First black Namibian woman to become a doctor, later Deputy Prime Minister';
+  for (const [width, height] of [[520, 320], [326, 320], [796, 390], [550, 390], [342, 844]] as const) {
+    for (const text of ['But', 'Get lost, said very rudely', longest]) {
+      const note = fitMeaning(text, width, height);
+      assert.ok(note.size >= 20 && note.size <= 34, `${text}: ${note.size}`);
+      assert.ok(note.height >= note.line && note.height <= height / 3, `${text}: ${note.height}`);
+    }
+  }
+  assert.equal(fitMeaning('But', 796, 390).height, fitMeaning('But', 796, 390).line);
 });

@@ -11,12 +11,25 @@ The word lists were reworked on 25 December 2026. They draw on about 50 web sear
 
 ## Please have a speaker check
 
-- **Clipper, Block, Meter** (money). No written Namibian source was found, only South African ones. They stay on the road but are kept out of the categories (`UNCONFIRMED` in `src/data/categories.ts`) until a speaker confirms them.
 - **China bag.** Is that what people here call the checked bag?
 - **Gatvol.** Common, and rude to some. Does it stay?
 - **The river deck:** Morokeni, Mpandu, Lumela, Ni itumezi, Sitanda, Yisima, Mutete, Maguni, Wato, Ukambe, Hompa. All have a written source, none was read by a speaker. Also Buchter in Wind and diamonds.
 
 Slang differs by street and by year.
+
+## Songs, and cards that make sense
+
+On 26 December 2026 the owner asked for a deck of Namibian songs, and for no more bare words that give people nothing to act.
+
+- **Namibian music** (Wanaheda) has 120 songs. The card is the title, the line under it is who sings it. People sing or hum a part. Only titles and names are used, never lyrics or recordings.
+- 91 songs were picked from YouTube on that day, mostly by number of views, and from the lists of award winners. 29 more come from two playlists the owner sent, taking the ones with about 100,000 views or more. Artists from other countries on those playlists were left out, and so were new names that came up in a court case. Spelling follows the video titles.
+- To add a song: one line in `src/data/decks/songs.ts`, `'Title | Artist'`.
+- **Kasi talk** was rewritten. A slang word now stands in something people say or do: Mara became "Broke, mara at the bar", and the line under it explains the word. The scenes are ours, the meanings are the ones checked before. About 30 cards in **We say** got the same.
+- Clipper, Block and Meter (money) were taken out, because no Namibian source was found for them.
+- **Act it out** got 29 new scenes about life here, such as the Tambula dance, Nambia, and hiding wedding meat in a handbag.
+- Worth a speaker's look: Kwata, Druip, Nxa, Op daai and Zula in their new sentences.
+
+Sources: https://www.youtube.com/playlist?list=PLwG1Won5kGQPFprlK70uOhYvJsOVo6gbD, https://www.youtube.com/playlist?list=PLZ6afNou8CGtmRTh8DMS36TwCLsBhW0Fk, https://en.wikipedia.org/wiki/Namibian_Annual_Music_Awards, https://namibiansun.com/news/music-that-stood-the-test-of-time2020-03-13, https://www.musicinafrica.net/node/13721, https://www.namibian.com.na/tambula-boy-explains-viral-video/, https://knowyourmeme.com/memes/nambia
 
 ## The owner's content pack
 

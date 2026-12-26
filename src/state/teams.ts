@@ -1,4 +1,4 @@
-import { addScore, MAX_TEAM_NAME, ROUND_CHOICES, TEAM_IDS, TEAM_NAMES, type Match, type Team, type TeamId } from '../game/match.ts';
+import { addScore, MAX_TEAM_NAME, MAX_TEAMS, ROUND_CHOICES, TEAM_IDS, TEAM_NAMES, type Match, type Team, type TeamId } from '../game/match.ts';
 import { tidy } from '../game/words.ts';
 import { count, isRecord, oneOf } from './read.ts';
 import { saved } from './saved.ts';
@@ -6,6 +6,7 @@ import { saved } from './saved.ts';
 const isTeamId = (v: unknown): v is TeamId => TEAM_IDS.includes(v as TeamId);
 
 export type Lineup = {
+  /** In the order they take their turns. */
   playing: readonly TeamId[];
   names: Readonly<Record<TeamId, string>>;
   rounds: (typeof ROUND_CHOICES)[number];
@@ -15,7 +16,7 @@ const FIRST_LINEUP: Lineup = { playing: ['oryx', 'flamingo'], names: TEAM_NAMES,
 
 export function readLineup(raw: unknown): Lineup {
   if (!isRecord(raw)) return FIRST_LINEUP;
-  const playing = Array.isArray(raw.playing) ? TEAM_IDS.filter((id) => (raw.playing as unknown[]).includes(id)) : [];
+  const playing = Array.isArray(raw.playing) ? [...new Set(raw.playing.filter(isTeamId))].slice(0, MAX_TEAMS) : [];
   const typed = isRecord(raw.names) ? raw.names : {};
   const names = Object.fromEntries(
     TEAM_IDS.map((id) => [id, typeof typed[id] === 'string' ? tidy(typed[id] as string, MAX_TEAM_NAME) : TEAM_NAMES[id]]),

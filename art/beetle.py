@@ -84,7 +84,7 @@ def beetle(pose='wave'):
         up = (z > .52) & (z < 2.18)
         return [(((a > 2.02) & (a < 2.26) | (a > 1.36) & (a < 1.60) | (a > .70) & (a < .94)) & up, CREAM)]
 
-    jump = pose == 'cheer'
+    jump = pose in ('cheer', 'fall')
     ball((0, 0, 1.25), (.80, .64, .94), paint(plates, SAND, .4, .35))
     ball((0, .22, 1.32), (.98, .68, 1.10), paint(wings, INK, .24, .85))
 
@@ -102,8 +102,9 @@ def beetle(pose='wave'):
         _feeler(s, .9 if pose == 'nope' else 0, 1.45 if pose == 'wink' else 1)
         decal(oval(s * .42, 2.44, .095, .07), mat('#FF7E63', .5, .2), FACE_C, FACE_R, lift=.008)
 
-    look = {'wink': (.03, .01), 'wave': (.02, 0), 'phone': (0, .09), 'cheer': (0, .02), 'nope': (.08, -.02), 'write': (-.07, -.08)}[pose]
-    lid = {'wink': 0, 'wave': -52, 'phone': 0, 'cheer': 0, 'nope': -16, 'write': -40}[pose]
+    look = {'wink': (.03, .01), 'wave': (.02, 0), 'phone': (0, .09), 'cheer': (0, .02), 'nope': (.08, -.02), 'write': (-.07, -.08),
+            'fall': (.02, -.09), 'oops': (.02, .10)}[pose]
+    lid = {'wink': 0, 'wave': -52, 'phone': 0, 'cheer': 0, 'nope': -16, 'write': -40, 'fall': 0, 'oops': 0}[pose]
     for s in (-1, 1):
         if pose == 'wink' and s > 0:
             _shut(s)
@@ -117,7 +118,10 @@ def beetle(pose='wave'):
         decal(half_disc(0, cz, w, h), red, lift=.014, **on_face)
         decal(half_disc(0, cz - .03, w * .72, h * .30, .1), white, lift=.026, **on_face)
         decal(oval(0, cz - h * .74, w * .46, h * .19), pink, lift=.022, **on_face)
-    elif pose == 'nope':
+    elif pose == 'fall':
+        decal(oval(0, 2.31, .19, .20), red, lift=.014, **on_face)
+        decal(oval(0, 2.20, .12, .07), pink, lift=.024, **on_face)
+    elif pose in ('nope', 'oops'):
         tube([(-.17, -.735, 2.29), (-.06, -.752, 2.335), (.06, -.752, 2.335), (.17, -.735, 2.29)], .03, red)
     else:
         decal(oval(.02, 2.34, .10, .075), red, lift=.014, **on_face)
@@ -142,9 +146,15 @@ def beetle(pose='wave'):
     ), write=(
         [top_l, (-1.16, -.42, 1.70), (-.86, -.92, 1.66)], [top_r, (1.12, -.44, 1.70), (.60, -1.00, 1.92)],
         [low_l, (-1.18, -.40, 1.12), (-.60, -.86, 1.12)], [low_r, (1.24, -.24, 1.12), (.92, -.52, .88)],
+    ), fall=(
+        [top_l, (-1.16, -.16, 2.30), (-1.46, -.24, 3.02)], [top_r, (1.10, -.16, 2.36), (1.22, -.24, 3.14)],
+        [low_l, (-1.32, -.24, 1.52), (-1.78, -.36, 1.90)], [low_r, (1.32, -.24, 1.50), (1.80, -.36, 1.80)],
+    ), oops=(
+        [top_l, (-1.18, -.30, 2.30), (-1.00, -.46, 3.20)], [top_r, (1.18, -.30, 2.30), (1.00, -.46, 3.20)],
+        [low_l, (-1.28, -.24, 1.24), (-1.56, -.44, 1.56)], [low_r, (1.28, -.24, 1.24), (1.56, -.44, 1.56)],
     ))[pose]
     turns = dict(wink=(180, 180, 150, 210), wave=(-14, 0, 150, 210), phone=(12, -12, -20, 200), cheer=(-12, 12, -28, 28),
-                 nope=(-52, 52, 160, 200), write=(0, -10, 0, 200))[pose]
+                 nope=(-52, 52, 160, 200), write=(0, -10, 0, 200), fall=(-24, 14, -58, 58), oops=(26, -26, -50, 50))[pose]
     grips = dict(wave=(0, 2, 0, 0), phone=(1, 1, 0, 0), write=(1, 1, 1, 0)).get(pose, (0, 0, 0, 0))
     for pts, t, side, g in zip(arm, turns, (-1, 1, -1, 1), grips):
         tube(pts, [.125, .105, .095], ink)

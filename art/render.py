@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 import kit  # noqa: E402
 from beetle import beetle  # noqa: E402
 
-SCENES = {f'tok-{p}': (lambda p=p: beetle(p), dict(az=-20 if p != 'phone' else -12, el=8)) for p in ('wave', 'phone', 'cheer', 'nope', 'write')}
+SCENES = {f'tok-{p}': (lambda p=p: beetle(p), dict(az=-20 if p != 'phone' else -12, el=8)) for p in ('wave', 'phone', 'cheer', 'nope', 'write', 'fall', 'oops')}
 try:
     from things import THINGS
     SCENES.update(THINGS)

@@ -1,6 +1,8 @@
 # Eewa
 
-Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Twenty decks (1,366 words) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz.
+<img src="assets/logo/eewa-logo-yellow.png" alt="The word EEWA with Tok, a cheerful beetle, standing in front of it" width="320">
+
+Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Twenty-one decks (1,508 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz.
 
 ## Run it
 
@@ -19,12 +21,13 @@ npm start
 | Folder | What |
 | --- | --- |
 | `src/data/decks` | The words. One line each: `Word` or `Word \| short meaning`. Change them here |
-| `src/data/stops.ts` | The twenty stops: town, title, picture, colour, and the road to take if it is not on the B1 |
-| `src/data/categories.ts` | Ten subjects that point at the cards in the decks, and the words held back until a speaker confirms them |
+| `src/data/stops.ts` | The twenty-one stops: town, title, picture, colour, and the road to take if it is not on the B1 |
+| `src/data/categories.ts` | Ten subjects that point at the cards in the decks |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |
 | `src/screens`, `src/components` | What people see |
 | `src/theme` | Colours, sizes, pictures |
+| `assets/logo` | The logo, on nothing and on yellow. Made by `art/logo.py` |
 | `plugins` | One setting for Android that Expo has no name for |
 | `tests/browser` | The browser checks and the small driver behind them |
 | `art` | Blender and Python files that make the stickers, sounds and icon |

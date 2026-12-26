@@ -13,5 +13,7 @@ export const buzz = {
   right: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
   pass: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)),
   second: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
+  /** Something heavy hits the ground. */
+  land: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)),
   over: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)),
 };

@@ -1,4 +1,4 @@
-export const TEAM_IDS = ['oryx', 'flamingo', 'warthog', 'seal'] as const;
+export const TEAM_IDS = ['oryx', 'flamingo', 'warthog', 'seal', 'lion', 'leopard', 'cheetah', 'elephant', 'rhino', 'buffalo'] as const;
 export type TeamId = (typeof TEAM_IDS)[number];
 
 export type Team = { id: TeamId; name: string; scores: readonly number[] };
@@ -13,6 +13,8 @@ export type Match = {
   pending?: number;
 };
 
+/** More than this and nobody remembers whose turn it is. */
+export const MAX_TEAMS = 6;
 export const ROUND_CHOICES = [1, 2, 3, 5] as const;
 export const MAX_TEAM_NAME = 16;
 
@@ -21,6 +23,12 @@ export const TEAM_NAMES: Record<TeamId, string> = {
   flamingo: 'Flamingo',
   warthog: 'Warthog',
   seal: 'Seal',
+  lion: 'Lion',
+  leopard: 'Leopard',
+  cheetah: 'Cheetah',
+  elephant: 'Elephant',
+  rhino: 'Rhino',
+  buffalo: 'Buffalo',
 };
 
 export function newMatch(teams: readonly { id: TeamId; name: string }[], rounds: number): Match {

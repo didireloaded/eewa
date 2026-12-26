@@ -27,7 +27,7 @@ const { loadSaved, saveTrouble } = await import('../src/state/saved.ts');
 const { answer, begin, closeRound, finish, live, setPlan, settle } = await import('../src/state/live.ts');
 const { seenWords } = await import('../src/state/progress.ts');
 const { playable } = await import('../src/state/library.ts');
-const { newMatch } = await import('../src/game/match.ts');
+const { MAX_TEAMS, newMatch, TEAM_IDS } = await import('../src/game/match.ts');
 
 /** Saving happens a moment later, one after the other. */
 const written = () => new Promise((done) => setTimeout(done, 5));
@@ -42,6 +42,13 @@ test('only decks this app could have made are read back, each once', () => {
 test('names read back are clean and short enough', () => {
   assert.equal(readOwnDecks([deck('own-a1', `Tate\u202e ${'x'.repeat(90)}`)])[0]?.name.length, 24);
   assert.equal(readLineup({ names: { oryx: 'The\u0000 Oryx' } }).names.oryx, 'The Oryx');
+});
+
+test('a line-up keeps the order of play, and one saved before there were more animals still opens', () => {
+  assert.deepEqual(readLineup({ playing: ['rhino', 'oryx', 'rhino', 'dodo'], names: {}, rounds: 2 }).playing, ['rhino', 'oryx']);
+  const old = readLineup({ playing: ['oryx', 'seal'], names: { oryx: 'A', flamingo: 'B', warthog: 'C', seal: 'D' }, rounds: 3 });
+  assert.deepEqual([old.playing, old.names.seal, old.names.lion], [['oryx', 'seal'], 'D', 'Lion']);
+  assert.equal(readLineup({ playing: TEAM_IDS }).playing.length, MAX_TEAMS);
 });
 
 test('a team can only be in a saved game once', () => {

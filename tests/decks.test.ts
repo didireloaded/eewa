@@ -13,8 +13,8 @@ const decks = await Promise.all(
   }),
 );
 
-test('there are twenty stops with at least forty words each', () => {
-  assert.equal(decks.length, 20);
+test('there are twenty-one stops with at least forty words each', () => {
+  assert.equal(decks.length, 21);
   for (const d of decks) assert.ok(d.words.length >= 40, `${d.file} has ${d.words.length}`);
 });
 
@@ -64,6 +64,11 @@ test('every word can be read from across a room on a small phone', () => {
 test('people always come with a line saying who they are', () => {
   const legends = decks.find((d) => d.file === 'legends.ts');
   assert.ok(legends?.words.every((w) => w.meaning));
+});
+
+test('every song says who sings it', () => {
+  const songs = decks.find((d) => d.file === 'songs.ts');
+  assert.ok(songs?.words.every((w) => w.meaning));
 });
 
 test('every picture a stop asks for exists', () => {

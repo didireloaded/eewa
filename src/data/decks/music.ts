@@ -25,6 +25,5 @@ export default [
   'Outjina | Herero dance with a plank tied to one foot',
   'Omuhiva | Herero dance with stamping feet and raised arms',
   'Wika | The Windhoek carnival',
-  'Tiki Tak Tak | The Ms Gideon song people danced to in 2026',
   'In Windhoek we say | The 2026 song that greets people town by town',
 ];

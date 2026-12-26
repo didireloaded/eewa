@@ -667,6 +667,110 @@ def diamond():
     gem((1.36, -.62, .62), cut, ICE, rot=(24, -28, 30), scale=.26)
 
 
+def _spots(n, turn=0.):
+    """Points spread evenly over a ball, for the coats of the cats."""
+    gold = math.pi * (3 - math.sqrt(5))
+    for i in range(n):
+        z = 1 - 2 * (i + .5) / n
+        r = math.sqrt(1 - z * z)
+        yield r * math.cos(gold * i + turn), r * math.sin(gold * i + turn), z
+
+
+def cat(kind):
+    fur, pale, dark = {'lion': ('#F0A93C', '#FFE9BF', '#8A3F1C'), 'leopard': ('#F2A232', '#FFF3DC', '#3A2430'), 'cheetah': ('#FBDFA0', '#FFF8E8', '#2B2140')}[kind]
+    head, size, chest = (0, 0, 1.62), (.80, .72, .74), (0, .26, .58)
+
+    def coat(x, y, z):
+        out = []
+        for (cx, cy, cz), (rx, ry, rz), n in ((head, size, 62 if kind == 'leopard' else 84), (chest, (.72, .58, .60), 40 if kind == 'leopard' else 56)):
+            for a, b, c in _spots(n, .4):
+                at_face = cz == head[2] and b < -.45 and c < .52 and abs(a) < .74
+                if b > .55 or at_face:
+                    continue
+                p = (cx + a * rx, cy + b * ry, cz + c * rz)
+                if kind == 'leopard':
+                    out += [(spot(x, y, z, p, .125), dark), (spot(x, y, z, p, .066), '#C97A28')]
+                else:
+                    out.append((spot(x, y, z, p, .072), dark))
+        return out
+
+    skin = mat(fur, .5, .2) if kind == 'lion' else paint(coat, fur, .5, .2)
+    light = mat(pale, .5, .2)
+    if kind == 'lion':
+        hair, deep = mat('#C4602A', .6, .15), mat('#9A421C', .6, .15)
+        for row, (r, n, y, m, big) in enumerate(((1.06, 15, .34, deep, .34), (.90, 13, .06, hair, .32))):
+            for i in range(n):
+                a = math.tau * (i + row * .5) / n
+                ball((r * math.sin(a), y, 1.56 + r * math.cos(a)), (big, .26, big), m, seg=32)
+        ball((0, .40, .62), (.84, .52, .70), deep)
+    parts = [ball(head, size, None), ball(chest, (.72, .58, .60), None)]
+    fuse(parts, skin, .03, 8)
+    ball((0, -.20, .56), (.46, .36, .52), light)
+    for s in (-1, 1):
+        with at((s * (.62 if kind != 'lion' else .60), .02, 2.18), (0, s * 34, 0)):
+            ball((0, 0, 0), (.24, .13, .24), skin)
+            ball((0, -.085, -.02), (.15, .07, .15), mat('#FFB3AE' if kind == 'lion' else dark, .6, .1))
+        ball((s * .19, -.70, 1.38), (.26, .20, .21), light)
+        googly((s * .31, -.60, 1.80), .175, (s * -.02, -.01), (s * .24, -1, .10))
+        for i in range(3):
+            tube([(s * .28, -.88, 1.40 - i * .05), (s * .62, -.94, 1.44 - i * .10), (s * .90, -.86, 1.46 - i * .15)], .013, mat(WHITE, .4, .3), sides=8, per=5)
+        tube([(0, -.905, 1.36), (s * .08, -.90, 1.25), (s * .20, -.865, 1.26)], .02, mat('#4A2A2A', .5, .2))
+        if kind == 'cheetah':
+            tube([(s * .15, -.735, 1.74), (s * .30, -.735, 1.55), (s * .455, -.705, 1.42), (s * .45, -.685, 1.18)], [.045, .055, .055, .02], mat(dark, .4, .3))
+        if kind == 'lion':
+            tube([(s * .17, -.63, 2.03), (s * .31, -.62, 2.08), (s * .45, -.54, 2.03)], .042, mat(dark, .6, .2))
+    ball((0, -.71, 1.21), (.20, .14, .12), light)
+    ball((0, -.86, 1.50), (.125, .075, .085), mat('#E26A6A' if kind == 'lion' else '#3B2430', .25, .8))
+
+
+def rhino():
+    skin, horn = mat('#9BA3B4', .6, .15), mat('#FFF1D6', .35, .4)
+    fuse([ball((0, .34, 1.02), (.92, .74, .84), None), ball((0, -.24, 1.42), (.64, .66, .60), None), ball((0, -.90, 1.12), (.50, .50, .42), None)], skin, .032, 9)
+    tube([(0, -1.20, 1.42), (0, -1.36, 1.80), (0, -1.26, 2.36)], [.23, .17, .03], horn)
+    tube([(0, -.76, 1.80), (0, -.82, 2.06), (0, -.76, 2.32)], [.16, .11, .025], horn)
+    for s in (-1, 1):
+        googly((s * .42, -.66, 1.68), .155, (s * -.02, -.01), (s * .42, -1, .12))
+        ball((s * .22, -1.345, 1.12), (.07, .05, .09), mat('#4A5063', .6, .1), rot=(0, s * 20, 0), seg=24)
+        with at((s * .44, .02, 1.86), (0, s * 24, 0)):
+            ball((0, 0, .18), (.17, .12, .30), skin)
+            ball((0, -.075, .17), (.10, .07, .20), mat('#FFB3AE', .6, .1))
+    tube([(-.22, -1.33, .92), (0, -1.38, .87), (.22, -1.33, .92)], .024, mat('#5C6375', .5, .2))
+
+
+def buffalo():
+    skin, horn = mat('#5B4A56', .6, .15), mat('#CFC3B0', .38, .4)
+    fuse([ball((0, .34, .92), (.88, .70, .78), None), ball((0, -.18, 1.50), (.64, .60, .62), None), ball((0, -.66, 1.10), (.46, .46, .42), None)], skin, .032, 9)
+    puff((0, -1.06, 1.02), (.40, .13, .28), mat('#33283A', .4, .5), e=.62)
+    for s in (-1, 1):
+        ball((s * .25, -.26, 2.06), (.32, .30, .20), horn, rot=(0, s * 14, 0))
+        tube([(s * .30, -.24, 2.10), (s * .82, -.14, 1.94), (s * 1.24, -.12, 1.86), (s * 1.46, -.14, 2.16), (s * 1.24, -.16, 2.56)], [.24, .22, .17, .11, .025], horn)
+        with at((s * .78, .02, 1.50), (0, s * 112, 0)):
+            ball((0, 0, .10), (.16, .09, .34), skin)
+            ball((0, -.055, .10), (.09, .06, .24), mat('#E8A79A', .6, .1))
+        googly((s * .32, -.70, 1.62), .155, (s * -.02, -.01), (s * .26, -1, .10))
+        tube([(s * .15, -.76, 1.82), (s * .31, -.75, 1.85), (s * .46, -.66, 1.80)], .042, mat('#33283A', .6, .1))
+        ball((s * .17, -1.175, 1.08), (.075, .04, .085), mat('#15101F', .5, .2), seg=24)
+    tube([(-.18, -1.155, .84), (0, -1.175, .80), (.18, -1.155, .84)], .022, mat('#15101F', .5, .2))
+
+
+def microphone():
+    """Leans like it is being sung into."""
+    steel, dark = mat('#D5DCE8', .25, .6, metal=.6), mat('#2B2140', .4, .5)
+    with at((0, 0, 0), (0, 28, 0)):
+        lathe([(0, -.1), (.20, -.08), (.27, 0), (.30, .5), (.40, 1.95), (.44, 2.06), (0, 2.06)], mat(CORAL, .3, .7))
+        cyl((0, 0, 2.10), .50, .22, steel, bevel=.06)
+        ball((0, 0, 2.72), (.70, .70, .68), mat('#F2F5FA', .4, .5, metal=.3))
+        for i in range(6):
+            with at((0, 0, 2.72), (90, 0, i * 30)):
+                ring((0, 0, 0), .695, .022, steel, scale=(1, .972, 1))
+        for z in (-.36, -.12, .36):
+            ring((0, 0, 2.72 + z), .70 * math.sqrt(1 - (z / .68) ** 2) + .004, .022, steel)
+        ring((0, 0, 2.84), .70, .075, mat(SUN, .3, .6))
+        box((0, -.36, 1.42), (.17, .12, .36), dark, bevel=.05)
+        box((0, -.42, 1.50), (.10, .08, .14), mat(SUN, .3, .6), bevel=.03)
+        tube([(0, 0, -.05), (.02, 0, -.45), (.40, -.1, -.62), (.86, -.15, -.40)], .06, dark)
+
+
 THINGS = {
     'boombox': (boombox, {}),
     'megaphone': (megaphone, dict(az=-14)),
@@ -699,4 +803,10 @@ THINGS = {
     'flamingo': (flamingo, dict(az=-24, el=6)),
     'warthog': (warthog, dict(az=-20, el=8)),
     'seal': (seal, dict(az=-22, el=8)),
+    'lion': (lambda: cat('lion'), dict(az=-18, el=6)),
+    'leopard': (lambda: cat('leopard'), dict(az=-18, el=6)),
+    'cheetah': (lambda: cat('cheetah'), dict(az=-18, el=6)),
+    'rhino': (rhino, dict(az=-20, el=8)),
+    'buffalo': (buffalo, dict(az=-18, el=6)),
+    'microphone': (microphone, dict(az=-10, el=8)),
 }

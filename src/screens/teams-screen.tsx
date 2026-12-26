@@ -8,11 +8,12 @@ import { Pill, RoundButton, TextButton } from '@/components/buttons.tsx';
 import { Choice } from '@/components/choice.tsx';
 import { Copy } from '@/components/copy.tsx';
 import { Page } from '@/components/page.tsx';
+import { Press } from '@/components/press.tsx';
 import { Rings } from '@/components/rings.tsx';
 import { SaveNotice } from '@/components/save-notice.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { fitWord, sizeFor } from '@/game/fit.ts';
-import { isFinished, leaders, MAX_TEAM_NAME, newMatch, rematch, ROUND_CHOICES, roundNumber, TEAM_IDS, TEAM_NAMES, teamUp, total, type Match, type TeamId } from '@/game/match.ts';
+import { isFinished, leaders, MAX_TEAM_NAME, MAX_TEAMS, newMatch, rematch, ROUND_CHOICES, roundNumber, TEAM_IDS, TEAM_NAMES, teamUp, total, type Match, type TeamId } from '@/game/match.ts';
 import { buzz } from '@/lib/buzz.ts';
 import { useColumn, useShort } from '@/lib/room.ts';
 import { play } from '@/state/go.ts';
@@ -42,15 +43,12 @@ function Lineup() {
   const [naming, setNaming] = useState<TeamId | null>(null);
   const nameOf = (id: TeamId) => names[id].trim() || TEAM_NAMES[id];
 
-  const toggle = (id: TeamId) => {
-    const on = playing.includes(id);
-    if (on && playing.length === 2) {
-      setNote('It takes two teams to have a winner');
-      return;
-    }
+  const change = (next: readonly TeamId[]) => {
+    if (next.length < 2) return setNote('It takes two teams to have a winner. Add another one first');
+    if (next.length > MAX_TEAMS) return setNote(`${MAX_TEAMS} teams is the most. Take one out first`);
     buzz.tap();
     setNote('');
-    lineup.set((l) => ({ ...l, playing: TEAM_IDS.filter((t) => (t === id ? !on : l.playing.includes(t))) }));
+    lineup.set((l) => ({ ...l, playing: next }));
   };
 
   const start = () => {
@@ -63,36 +61,47 @@ function Lineup() {
       <Big lines={title} size={size} level={1} style={styles.head} />
       <SaveNotice />
       <View style={styles.teams}>
-        {TEAM_IDS.map((id) => {
-          const on = playing.includes(id);
-          return (
-            <View key={id} style={[styles.team, short && styles.teamShort]}>
-              <View style={[styles.field, !on && styles.fieldOff, naming === id && styles.fieldNow]}>
-                <TextInput
-                  aria-label={`Name of the ${TEAM_NAMES[id]} team`}
-                  value={names[id]}
-                  onChangeText={(name) => lineup.set((l) => ({ ...l, names: { ...l.names, [id]: name } }))}
-                  onFocus={() => {
-                    setNaming(id);
-                    if (!on) toggle(id);
-                  }}
-                  onBlur={() => setNaming(null)}
-                  selectTextOnFocus
-                  maxLength={MAX_TEAM_NAME}
-                  autoCorrect={false}
-                  returnKeyType="done"
-                  placeholder={TEAM_NAMES[id]}
-                  placeholderTextColor={color.mute}
-                  style={styles.input}
-                />
-                <RoundButton icon={on ? 'check' : 'plus'} tone={on ? 'ink' : 'paper'} label={on ? `${nameOf(id)} is playing. Leave them out` : `Let ${nameOf(id)} play`} aria-pressed={on} onPress={() => toggle(id)} />
-              </View>
-              <View pointerEvents="none" style={styles.animal}>
-                <Sticker name={id} alive={on} area={short ? 68 : 80} style={!on && styles.faint} />
-              </View>
+        {playing.map((id) => (
+          <View key={id} style={[styles.team, short && styles.teamShort]}>
+            <View style={[styles.field, naming === id && styles.fieldNow]}>
+              <TextInput
+                aria-label={`Name of the ${TEAM_NAMES[id]} team`}
+                value={names[id]}
+                onChangeText={(name) => lineup.set((l) => ({ ...l, names: { ...l.names, [id]: name } }))}
+                onFocus={() => setNaming(id)}
+                onBlur={() => setNaming(null)}
+                selectTextOnFocus
+                maxLength={MAX_TEAM_NAME}
+                autoCorrect={false}
+                returnKeyType="done"
+                placeholder={TEAM_NAMES[id]}
+                placeholderTextColor={color.mute}
+                style={styles.input}
+              />
+              <RoundButton icon="close" label={`Take ${nameOf(id)} out`} onPress={() => change(playing.filter((t) => t !== id))} />
             </View>
-          );
-        })}
+            <View pointerEvents="none" style={styles.animal}>
+              <Sticker name={id} alive area={short ? 68 : 80} />
+            </View>
+          </View>
+        ))}
+      </View>
+      <View style={styles.more}>
+        <Copy size="lead" weight="heavy">
+          Add a team
+        </Copy>
+        <View style={styles.herd}>
+          {TEAM_IDS.filter((id) => !playing.includes(id)).map((id) => (
+            <Press key={id} role="button" aria-label={`Add ${nameOf(id)}`} onPress={() => change([...playing, id])} frame={styles.cell} style={styles.pick}>
+              <View style={styles.spot}>
+                <Sticker name={id} area={52} />
+              </View>
+              <Copy size="small" weight="strong" center numberOfLines={1}>
+                {nameOf(id)}
+              </Copy>
+            </Press>
+          ))}
+        </View>
       </View>
       {note ? (
         <Copy role="status" weight="heavy">
@@ -173,10 +182,10 @@ function Final({ game }: { game: Match }) {
   const single = best.length === 1 ? best[0] : undefined;
   const { lines, size } = single ? fitWord(single.name, column, 112, 112, 1) : { lines: ['It is a'], size: 88 };
   // The winner stands beside the second line. Two teams that draw stand next to
-  // each other there, three or four in two rows.
+  // each other there, more of them in two rows.
   const room = Math.min(190, column * 0.43);
   const crowd = best.length > 2;
-  const area = room * (single ? 1 : crowd ? 0.46 : 0.62);
+  const area = room * (single ? 1 : best.length > 4 ? 0.33 : crowd ? 0.46 : 0.62);
 
   return (
     <>
@@ -249,9 +258,12 @@ const styles = StyleSheet.create({
   team: { height: ANIMAL, justifyContent: 'center' },
   teamShort: { height: 70 },
   animal: { position: 'absolute', left: 0, top: 0, bottom: 0, width: ANIMAL, alignItems: 'center', justifyContent: 'center' },
-  faint: { opacity: 0.55 },
+  more: { gap: space.md },
+  herd: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md },
+  cell: { width: '25%', borderRadius: radius.field },
+  pick: { alignItems: 'center', gap: space.xs },
+  spot: { width: 68, height: 68, borderRadius: 34, backgroundColor: color.paper, alignItems: 'center', justifyContent: 'center' },
   field: { marginLeft: ANIMAL / 2, minHeight: 64, paddingLeft: ANIMAL / 2 + space.md, paddingRight: space.sm, flexDirection: 'row', alignItems: 'center', borderRadius: radius.card, borderWidth: 3, borderColor: 'transparent', backgroundColor: color.paper },
-  fieldOff: { backgroundColor: 'rgba(255, 255, 255, 0.4)' },
   fieldNow: { borderColor: color.ink },
   input: { flex: 1, minWidth: 0, height: 58, outlineWidth: 0, fontFamily: font.heavy, fontSize: 20, color: color.ink },
   rounds: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },

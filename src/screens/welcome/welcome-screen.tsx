@@ -1,0 +1,123 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { LOGO_HEIGHT, Opening, OPENING } from './opening.tsx';
+import { Big } from '@/components/big.tsx';
+import { Pill, TextButton } from '@/components/buttons.tsx';
+import { Copy } from '@/components/copy.tsx';
+import { Fade } from '@/components/fade.tsx';
+import { InFront } from '@/components/front.tsx';
+import { Rings } from '@/components/rings.tsx';
+import { Sticker } from '@/components/sticker.tsx';
+import { sizeFor, widthOf } from '@/game/fit.ts';
+import { MAX_TEAMS } from '@/game/match.ts';
+import { useColumn, useSideways } from '@/lib/room.ts';
+import { opened } from '@/state/opened.ts';
+import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
+import type { ArtName } from '@/theme/art.ts';
+import { color, EDGE, PAGE, space, TARGET, type Hue } from '@/theme/tokens.ts';
+
+type Step = { hue: Hue; art: ArtName; title: readonly string[]; text: string; next: string };
+
+const STEPS: readonly Step[] = [
+  { hue: 'sky', art: 'tok-phone', title: ['Phone on', 'your forehead'], text: 'You cannot see the word, but everybody else can. They act it, hum it or describe it, and you guess.', next: 'Next' },
+  { hue: 'leaf', art: 'robot-green', title: ['Nod when', 'you get it'], text: 'Look up to pass. When the whistle goes, give the phone to the next person.', next: 'Next' },
+  { hue: 'iris', art: 'lion', title: ['Pick your', 'animal'], text: `Two teams is the usual way, and up to ${MAX_TEAMS} can play. Teams keeps the score and says who is up. You can also play without them.`, next: 'Next' },
+  { hue: 'coral', art: 'combi', title: ['Follow', 'the B1'], text: 'Every stop is a deck of words. The plus mixes a few of them. Surprise picks a stop for you, and My decks is for words you write yourself.', next: 'Hit the road' },
+];
+
+/** Room for the words and buttons under the logo. */
+const PANEL = 196;
+
+const arrive = { animationName: { '0%': { opacity: 0 }, '100%': { opacity: 1 } }, animationDuration: '320ms', animationDelay: `${OPENING - 300}ms`, animationFillMode: 'both' } as const;
+
+function finish() {
+  opened.set(true);
+  router.dismissTo('/');
+}
+
+/** What somebody sees once, the first time. Rules can show it again. */
+export function WelcomeScreen() {
+  const [at, setAt] = useState(0);
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const column = useColumn();
+  const still = useReducedMotion();
+  const sideways = useSideways();
+  const step = STEPS[at - 1];
+
+  const top = insets.top + space.sm + TARGET;
+  const room = height - top - insets.bottom - PANEL - space.xxl;
+  const cap = Math.min((column / widthOf('EEWA')) * CAP_HEIGHT, 208 * CAP_HEIGHT, Math.max(room, 110) / LOGO_HEIGHT);
+
+  return (
+    <View style={styles.screen}>
+      {step ? <Fade hue={step.hue} /> : null}
+      <InFront>
+        {step ? (
+          <ScrollView key={at} contentContainerStyle={[styles.scroll, { paddingTop: top, paddingBottom: insets.bottom + space.xxl }]}>
+            <View style={[styles.column, sideways ? styles.beside : { width: column }]}>
+              <View style={styles.art}>
+                <Rings size={Math.min(300, column * 0.8, height * 0.4)} />
+                <Sticker name={step.art} alive area={Math.min(196, column * 0.52, height * 0.28)} />
+              </View>
+              <View style={[styles.words, { width: column }]}>
+                <View style={styles.text}>
+                  <Big lines={step.title} size={sizeFor(step.title, column, height < 640 ? 56 : 76)} align="center" level={1} />
+                  <Copy size="lead" center>
+                    {step.text}
+                  </Copy>
+                </View>
+                <View style={styles.actions}>
+                  <View role="img" accessible aria-label={`Step ${at} of ${STEPS.length}`} style={styles.dots}>
+                    {STEPS.map((s, i) => (
+                      <View key={s.art} style={[styles.dot, i === at - 1 && styles.dotOn]} />
+                    ))}
+                  </View>
+                  <Pill label={step.next} onPress={() => (at === STEPS.length ? finish() : setAt(at + 1))} />
+                </View>
+              </View>
+            </View>
+          </ScrollView>
+        ) : (
+          <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: top, paddingBottom: insets.bottom + space.xxl }]}>
+            <View style={styles.logo}>
+              <Opening cap={cap} width={Math.min(width, PAGE)} sky={height} />
+            </View>
+            <Animated.View style={[styles.actions, { width: column, minHeight: PANEL }, !still && arrive]}>
+              <Copy size="title" weight="heavy" center>
+                Forehead charades about Namibia
+              </Copy>
+              <Copy size="lead" center>
+                This is Tok, a toktokkie beetle. Tok taps when your time runs out.
+              </Copy>
+              <Pill label="Show me how to play" onPress={() => setAt(1)} />
+            </Animated.View>
+          </ScrollView>
+        )}
+        <View style={[styles.skip, { top: insets.top + space.sm }]}>
+          <TextButton label="Skip" aria-label="Skip to the road" onPress={finish} />
+        </View>
+      </InFront>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color.sun, overflow: 'hidden' },
+  scroll: { flexGrow: 1, alignItems: 'center', justifyContent: 'space-between' },
+  column: { flexGrow: 1, gap: space.lg },
+  beside: { flexDirection: 'row', alignItems: 'center', gap: space.vast },
+  words: { gap: space.lg },
+  logo: { flexGrow: 1, justifyContent: 'center' },
+  art: { flexGrow: 1, minWidth: 200, minHeight: 170, alignItems: 'center', justifyContent: 'center' },
+  text: { gap: space.lg },
+  actions: { gap: space.md, justifyContent: 'flex-end' },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingVertical: space.sm },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(23, 19, 31, 0.22)' },
+  dotOn: { width: 28, backgroundColor: color.ink },
+  skip: { position: 'absolute', right: EDGE, zIndex: 1 },
+});

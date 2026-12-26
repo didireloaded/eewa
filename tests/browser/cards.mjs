@@ -24,7 +24,7 @@ const lists = [
   .filter((list) => only.length === 0 || only.includes(list.id))
   .sort((a, b) => b.words.length - a.words.length);
 
-/** The word on screen, how it was drawn, and where the button for the next one is. */
+/** The word on screen, its meaning, how it was drawn, and where the button for the next one is. */
 function look() {
   const button = [...document.querySelectorAll('[role=button]')].find((e) => e.getAttribute('aria-label') === 'Eewa, right' || e.innerText.trim() === 'Eewa, right');
   if (!button) return { over: location.pathname === '/results' };
@@ -37,6 +37,10 @@ function look() {
     return [...range.getClientRects()];
   });
   const at = button.getBoundingClientRect();
+  const under = word.nextElementSibling;
+  const text = under && document.createRange();
+  text?.selectNodeContents(under);
+  const note = text?.getBoundingClientRect();
   return {
     word: word.getAttribute('aria-label'),
     left: Math.min(...boxes.flat().map((b) => b.left)),
@@ -44,6 +48,10 @@ function look() {
     broken: boxes.some((b) => b.length > 1),
     size: Math.floor(parseFloat(getComputedStyle(lines[0]).fontSize)),
     bottom: word.getBoundingClientRect().bottom,
+    meaning: under?.textContent,
+    note: note && { left: note.left, right: note.right, top: note.top, bottom: note.bottom, size: parseFloat(getComputedStyle(under).fontSize) },
+    sign: document.querySelector('[aria-label^="Pause."]').getBoundingClientRect().bottom,
+    top: word.getBoundingClientRect().top,
     buttons: at.top,
     x: at.x + at.width / 2,
     y: at.y + at.height / 2,
@@ -79,6 +87,11 @@ async function playAll(page, url, list) {
       if (card.broken) faults.push(`broken in two: ${card.word}`);
       if (card.left < MARGIN || card.right > width - MARGIN || card.bottom > card.buttons + 1) faults.push(`does not fit: ${card.word}`);
       if (card.size < SMALLEST) faults.push(`too small: ${card.word}`);
+      if (card.meaning !== wanted.get(card.word)) faults.push(`wrong meaning under: ${card.word}`);
+      if (card.top < card.sign) faults.push(`runs into the clock: ${card.word}`);
+      const { note } = card;
+      if (note && (note.left < MARGIN || note.right > width - MARGIN || note.top < card.bottom || note.bottom > card.buttons + 1)) faults.push(`meaning does not fit: ${card.word}`);
+      if (note && note.size < 20) faults.push(`meaning too small: ${card.word}`);
       seen.set(card.word, card.size);
       await page.tap(card.x, card.y);
     }
@@ -103,7 +116,7 @@ let faults = 0;
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     for (let list = queue.shift(); list; list = queue.shift()) {
-      const page = await chrome.open({ width, height, storage: { 'eewa/1/settings': settings }, early: HURRY });
+      const page = await chrome.open({ width, height, storage: { 'eewa/1/settings': settings, 'eewa/1/opened': true }, early: HURRY });
       const result = await playAll(page, site.url, list).catch((e) => ({ seen: 0, faults: [String(e)] }));
       result.faults.push(...page.errors, ...page.logs.filter((l) => /^(error|warning)/.test(l)));
       cards += result.seen;

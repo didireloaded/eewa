@@ -51,6 +51,12 @@ const MOVES: Partial<Record<ArtName, Move>> = {
   flamingo: sway(3, 3.8),
   warthog: hop(8, 2.8),
   seal: sway(4, 3),
+  lion: { seconds: 3.8, from: FEET, frames: { '0%': { turn: -2 }, '40%': { turn: 2 }, '55%': { turn: 2, wide: 1.05, tall: 1.04 }, '70%': { turn: 1 }, '100%': { turn: -2 } } },
+  leopard: { seconds: 3.4, from: FEET, frames: { '0%': { x: -3 }, '45%': { x: 3, turn: 2 }, '60%': { x: 3 }, '100%': { x: -3 } } },
+  cheetah: { seconds: 2.4, from: FEET, frames: { '0%': {}, '50%': {}, '62%': { x: -4, turn: -3, wide: 0.97 }, '74%': { x: 5, turn: 3, wide: 1.04 }, '88%': {}, '100%': {} } },
+  rhino: { seconds: 3, from: FEET, frames: { '0%': {}, '45%': {}, '58%': { turn: 4 }, '70%': { x: 4, turn: -3 }, '84%': {}, '100%': {} } },
+  buffalo: { seconds: 3.2, from: FEET, frames: { '0%': { turn: -3 }, '30%': { turn: 3 }, '50%': { turn: -1 }, '62%': { y: 3, tall: 0.96 }, '76%': {}, '100%': { turn: -3 } } },
+  microphone: sway(4, 2.2),
   stop: sway(2.4, 3.6),
 };
 

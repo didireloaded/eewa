@@ -221,7 +221,7 @@ export function PlayScreen() {
 
   return (
     <Stage ground={hue}>
-      {(stage) => <WordView stage={stage} word={entry.word.text} left={left} right={score(round)} tapping={!tilting} onAnswer={decide} onPause={hold} />}
+      {(stage) => <WordView stage={stage} word={entry.word.text} meaning={entry.word.meaning} left={left} right={score(round)} tapping={!tilting} onAnswer={decide} onPause={hold} />}
     </Stage>
   );
 }

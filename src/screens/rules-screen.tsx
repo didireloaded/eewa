@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { TiltPractice } from './tilt-practice.tsx';
 import { Big } from '@/components/big.tsx';
-import { Pill } from '@/components/buttons.tsx';
+import { Pill, TextButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
 import { Page } from '@/components/page.tsx';
 import { Sticker } from '@/components/sticker.tsx';
@@ -70,6 +70,7 @@ export function RulesScreen() {
       <View style={styles.actions}>
         <Pill label="Set up teams" icon="trophy" onPress={() => router.navigate('/teams')} />
         <Pill label="Change how far to tilt" tone="paper" icon="sliders" onPress={() => router.navigate('/settings')} />
+        <TextButton label="Watch the opening again" onPress={() => router.navigate('/welcome')} />
       </View>
     </Page>
   );

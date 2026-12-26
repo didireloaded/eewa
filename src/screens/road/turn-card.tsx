@@ -19,7 +19,7 @@ export function TurnCard() {
           Pick a stop on the B1
         </Copy>
         <Copy size="lead" center>
-          {STOPS.length} decks, border to border
+          {STOPS.length} decks of charades, border to border
         </Copy>
       </View>
     );

@@ -9,6 +9,7 @@ const SOURCES = {
   wait: require('../../assets/sounds/wait.wav'),
   go: require('../../assets/sounds/go.wav'),
   whistle: require('../../assets/sounds/whistle.wav'),
+  thud: require('../../assets/sounds/thud.wav'),
 } as const;
 
 export type SoundName = keyof typeof SOURCES;
