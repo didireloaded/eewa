@@ -8,7 +8,7 @@ Last full run: 27 December 2026, just after midnight, in Google Chrome on a Mac,
 | iPhone, Android and browser versions build | PASS |
 | Every screen and every kind of control, 175 steps (`npm run test:screens`) | PASS |
 | "Skip to the road" from Rules 48 times and "See who won" 44 times, on a slowed computer too: always the right page | PASS in the browser |
-| Checks on GitHub (`.github/workflows/checks.yml`) | NOT RUN, they start at the first push |
+| Checks on GitHub (`.github/workflows/checks.yml`) | NOT RUN. The first push on 27 December did not start them: GitHub reports a billing lock on the account |
 | Every card, played to the end in all 22 decks and 10 categories, as adults, 3,053 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 51 px high at the small size, no word twice, the right meaning under the word (20 px or more, clear of the clock and buttons) and again on the results | PASS |
 | A round by nodding, with a pretend sensor that reports like Android and like an iPhone, four times over | PASS |
 | The opening: photographed at thirteen moments at 390x844, and its last picture at 320x568, 844x390 and 1280x800. Shown once, skipped, and shown again from Rules | PASS in the browser. Sound and vibration in it: NOT RUN |

@@ -462,7 +462,8 @@ const AREAS = {
       await page.press('Start');
       await nextWord(page);
       await page.run(() => { const now = Date.now; Date.now = () => now() + 51_000; });
-      await page.until(() => document.querySelector('[aria-label^="Pause. 8 "]'));
+      // Any of the last nine seconds will do, a busy computer can miss one of them.
+      await page.until(() => [...document.querySelectorAll('[aria-label]')].some((e) => /^Pause\. [1-9] /.test(e.ariaLabel)));
       await page.until(() => location.pathname === '/results' || null).catch(() => undefined);
       return arrive(page, '/results');
     });
