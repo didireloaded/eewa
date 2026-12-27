@@ -1,12 +1,12 @@
 # Checks
 
-Last full run: 27 December 2026, just after midnight, in Google Chrome on a Mac, on the finished browser version, with phone sizes, touch, keys and a pretend tilt sensor. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
+Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished browser version, with phone sizes, touch, keys and a pretend tilt sensor. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
 
 | Check | Result |
 | --- | --- |
-| Types, lint, 96 tests (`npm run check`) | PASS |
+| Types, lint, 99 tests (`npm run check`) | PASS |
 | iPhone, Android and browser versions build | PASS |
-| Every screen and every kind of control, 175 steps (`npm run test:screens`) | PASS |
+| Every screen and every kind of control, 176 steps (`npm run test:screens`) | PASS |
 | "Skip to the road" from Rules 48 times and "See who won" 44 times, on a slowed computer too: always the right page | PASS in the browser |
 | Checks on GitHub (`.github/workflows/checks.yml`) | NOT RUN. The first push on 27 December did not start them: GitHub reports a billing lock on the account |
 | Every card, played to the end in all 22 decks and 10 categories, as adults, 3,053 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 51 px high at the small size, no word twice, the right meaning under the word (20 px or more, clear of the clock and buttons) and again on the results | PASS |
@@ -31,6 +31,14 @@ Last full run: 27 December 2026, just after midnight, in Google Chrome on a Mac,
 | VoiceOver and TalkBack | NOT RUN |
 | Text larger than 150% | NOT RUN |
 | Local words read by people who speak the languages | NOT RUN |
+
+## Found and fixed on 27 December 2026
+
+- Saved decks and scores that the phone failed to read at the start were written over by the next change. Nothing is written over them now until they were read or set aside.
+- A word could still be dealt, and used up, in the moment after the time ran out, or after a pause at the very end.
+- Words typed but not added did not count towards the five a deck needs, so Play stayed away.
+- A stop could stay behind the bottom bar on a phone with a line at the bottom edge. Worked out from the sizes, NOT RUN on such a phone.
+- The server for the browser checks stopped on an address it could not read.
 
 ## Found and fixed on 26 December 2026
 
@@ -66,7 +74,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - R-23 PASS: the look follows the owner's two references. The owner chose the app icon, Tok winking, from three drawings on 25 December 2026. Looked at in iPhone, round, square and one-colour shapes; not yet on a real home screen.
 - R-24 PASS: all five dock items open a page.
 - R-25 PASS: ink on the five colours 6.3 to 12.0, white on ink 18.3, ink on the red screen 5.7.
-- R-26, R-35 PASS in Chrome: 175 steps, listed below. On a phone only the tilt has been tried.
+- R-26, R-35 PASS in Chrome: 176 steps, listed below. On a phone only the tilt has been tried.
 - R-27 PASS: first use, no decks yet, too few words, asking for motion, motion refused, paused, no words left, time up, wrong address, broken screen, phone not saving.
 - R-28 PASS: there is no FAQ.
 - R-32 PASS: see "Keyboard".
@@ -113,6 +121,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Purple: iris
 - PASS Yellow: sun
 - PASS Add with nothing typed says so: Type a word first
+- PASS words still in the box count towards playing: Play this deck
 - PASS five words, one per line and with commas: 5
 - PASS a word twice is refused: 1 already in the deck
 - PASS take a word out and put it back: 5

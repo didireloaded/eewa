@@ -157,6 +157,7 @@ const AREAS = {
       await page.until((i) => {
         const box = [...document.querySelectorAll('input,textarea')].filter((e) => e.checkVisibility())[i];
         box?.focus();
+        box?.select();
         return box === document.activeElement;
       }, index);
       await page.type(text);
@@ -167,6 +168,7 @@ const AREAS = {
     await step('the name is saved while typing', async () => { await fill(0, 'Office jokes'); return same((await page.saved('own-decks'))[0].name, 'Office jokes', 'saved name'); });
     for (const [label, hue] of [['Green', 'leaf'], ['Blue', 'sky'], ['Coral', 'coral'], ['Purple', 'iris'], ['Yellow', 'sun']]) await step(label, async () => { await page.press(label); return same((await page.saved('own-decks'))[0].hue, hue, 'colour'); });
     await step('Add with nothing typed says so', async () => { await page.press('Add to the deck'); return says(page, 'Type a word first'); });
+    await step('words still in the box count towards playing', async () => { await fill(1, 'The boss, Tea, Free lunch, Printer jam'); await says(page, 'Needs 1 more word'); await fill(1, 'The boss, Tea, Free lunch, Printer jam, Payday'); return says(page, 'Play this deck'); });
     await step('five words, one per line and with commas', async () => { await fill(1, 'The boss\nMonday meeting, Free lunch\nPrinter jam, The boss, Tea'); await page.press('Add to the deck'); return same(await words(), [5], 'words in the deck'); });
     await step('a word twice is refused', async () => { await fill(1, 'tea'); await page.press('Add to the deck'); return says(page, '1 already in the deck'); });
     await step('take a word out and put it back', async () => {

@@ -18,9 +18,9 @@ test('a round opens on a word with the full time', () => {
 
 test('right and pass are recorded and only right scores', () => {
   let r = begin();
-  r = nextWord(markWord(r, 'right', 2000));
-  r = nextWord(markWord(r, 'pass', 3000));
-  r = nextWord(markWord(r, 'right', 4000));
+  r = nextWord(markWord(r, 'right', 2000), 2000);
+  r = nextWord(markWord(r, 'pass', 3000), 3000);
+  r = nextWord(markWord(r, 'right', 4000), 4000);
   assert.equal(score(r), 2);
   assert.deepEqual(r.entries.map((e) => e.verdict), ['right', 'pass', 'right', null]);
 });
@@ -36,7 +36,15 @@ test('time runs through the flash and ends the round', () => {
   assert.equal(r.phase, 'over');
   assert.equal(r.ending, 'time');
   assert.equal(score(r), 1);
-  assert.equal(nextWord(r), r);
+  assert.equal(nextWord(r, 61_000), r);
+});
+
+test('no word is dealt once the time is gone, in the flash or after a pause', () => {
+  const flash = markWord(begin(60), 'right', 60_900);
+  for (const r of [nextWord(flash, 61_000), resumeRound(pauseRound(flash, 61_050), 90_000)]) {
+    assert.deepEqual([r.phase, r.ending, r.left, r.entries.length], ['over', 'time', 0, 1]);
+    assert.equal(r.seen, flash.seen, 'the next word is not used up');
+  }
 });
 
 test('a tilt after the time is gone does not count', () => {
@@ -63,8 +71,8 @@ test('pausing on the flash moves on to the next word', () => {
 test('running out of words ends the round', () => {
   const few = [{ id: 'few', words: parseWords(['One', 'Two']) }];
   let r = startRound({ decks: few, seen: [], seconds: 60, now: 0 });
-  r = nextWord(markWord(r, 'right', 100));
-  r = nextWord(markWord(r, 'right', 200));
+  r = nextWord(markWord(r, 'right', 100), 100);
+  r = nextWord(markWord(r, 'right', 200), 200);
   assert.equal(r.phase, 'over');
   assert.equal(r.ending, 'words');
   assert.equal(score(r), 2);

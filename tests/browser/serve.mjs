@@ -10,7 +10,14 @@ const TYPES = {
 
 export async function serve(folder) {
   const server = createServer(async (request, response) => {
-    const asked = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    let asked;
+    try {
+      asked = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    } catch {
+      response.writeHead(400);
+      response.end();
+      return;
+    }
     const file = path.join(folder, path.normalize(asked));
     const page = path.extname(file) ? file : path.join(folder, 'index.html');
     try {

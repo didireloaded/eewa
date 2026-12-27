@@ -23,30 +23,51 @@ function report(name: string, fine: boolean) {
  */
 export function saved<T>(name: string, initial: T, read: (raw: unknown) => T): Store<T> {
   const store = createStore(initial);
+  const key = PREFIX + name;
   let ready = false;
+  /** Whether what was saved is in the app or set aside. Until then nothing may be written over it. */
+  let safe = false;
   let queue = Promise.resolve();
 
   store.subscribe(() => {
     if (!ready) return;
     const text = JSON.stringify(store.get());
     queue = queue
-      .then(() => AsyncStorage.setItem(PREFIX + name, text))
+      .then(async () => {
+        if (!safe && (await open())) throw new Error('Readable after all, so it stays for the next start');
+        await AsyncStorage.setItem(key, text);
+      })
       .then(() => report(name, true))
       .catch(() => report(name, false));
   });
 
-  loaders.push(async () => {
-    let text: string | null = null;
-    try {
-      text = await AsyncStorage.getItem(PREFIX + name);
-      if (text !== null) store.set(read(JSON.parse(text)));
-    } catch {
-      // Set aside what cannot be read, so the next save does not wipe it.
-      if (text !== null) await AsyncStorage.setItem(`${PREFIX}${name}.bad`, text).catch(() => undefined);
-      report(name, false);
-    } finally {
-      ready = true;
+  /** What was saved, if there is any that makes sense. What does not is set aside. Throws when the phone refuses. */
+  async function open(): Promise<{ found: T } | null> {
+    const text = await AsyncStorage.getItem(key);
+    if (text !== null) {
+      try {
+        return { found: read(JSON.parse(text)) };
+      } catch {
+        await AsyncStorage.setItem(`${key}.bad`, text);
+        report(name, false);
+      }
     }
+    safe = true;
+    return null;
+  }
+
+  loaders.push(async () => {
+    ready = false;
+    safe = false;
+    try {
+      const saved = await open().catch(open);
+      if (saved) store.set(saved.found);
+      safe = true;
+      if (saved) report(name, true);
+    } catch {
+      report(name, false);
+    }
+    ready = true;
   });
 
   return store;

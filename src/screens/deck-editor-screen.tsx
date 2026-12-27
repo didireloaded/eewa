@@ -71,8 +71,10 @@ export function DeckEditorScreen() {
     if (tried > 0) setTyped('');
   };
 
-  const problems = deckProblems(deck);
-  const short = MIN_WORDS - deck.words.length;
+  // Play takes the words in the box along, so they count here too.
+  const words = [...readTypedWords(typed, deck.words), ...deck.words];
+  const problems = deckProblems({ ...deck, words });
+  const short = MIN_WORDS - words.length;
   const missing = [
     ...(problems.includes('name-missing') ? ['a name'] : []),
     ...(problems.includes('too-few-words') ? [`${short} more ${short === 1 ? 'word' : 'words'}`] : []),

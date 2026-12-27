@@ -6,9 +6,16 @@ import test from 'node:test';
 const phone = new Map<string, string>();
 /** Keys it refuses to write, the way a full phone does. */
 const full = new Set<string>();
-Object.assign(globalThis, { phone, full });
+/** Keys it fails to read, and how many times still. */
+const stuck = new Map<string, number>();
+Object.assign(globalThis, { phone, full, stuck });
 const STAND_IN = `export default {
-  getItem: async (key) => globalThis.phone.get(key) ?? null,
+  getItem: async (key) => {
+    const times = globalThis.stuck.get(key) ?? 0;
+    globalThis.stuck.set(key, times - 1);
+    if (times > 0) throw new Error('Cannot read');
+    return globalThis.phone.get(key) ?? null;
+  },
   setItem: async (key, text) => {
     if (globalThis.full.has(key)) throw new Error('No space left');
     globalThis.phone.set(key, text);
@@ -70,6 +77,38 @@ test('saved data that cannot be read is set aside, not wiped', async () => {
   assert.equal(ownDecks.get().length, 1);
   assert.match(phone.get('eewa/1/own-decks') ?? '', /own-c3/);
   assert.equal(phone.get('eewa/1/own-decks.bad'), broken);
+});
+
+test('what could not be read is never written over', async () => {
+  const [key, before] = ['eewa/1/own-decks', phone.get('eewa/1/own-decks')];
+  const good = JSON.stringify([deck('own-g7', 'Good')]);
+  const add = async (id: string) => { saveDeck(readOwnDecks([deck(id)])[0]!); await written(); };
+
+  phone.set(key, good);
+  stuck.set(key, 1);
+  await loadSaved();
+  assert.deepEqual([ownDecks.get()[0]?.id, saveTrouble.get()], ['own-g7', false], 'a second try is enough');
+
+  stuck.set(key, 2);
+  await loadSaved();
+  await add('own-h8');
+  assert.deepEqual([phone.get(key), saveTrouble.get()], [good, true], 'decks nobody has seen stay');
+  await loadSaved();
+  assert.deepEqual([ownDecks.get().map((d) => d.id), saveTrouble.get()], [['own-g7'], false], 'and are back next time');
+
+  phone.set(key, '[{"broken');
+  full.add(`${key}.bad`);
+  await loadSaved();
+  await add('own-i9');
+  assert.deepEqual([phone.get(key), saveTrouble.get()], ['[{"broken', true], 'no room to set it aside');
+  full.clear();
+  await add('own-j1');
+  assert.equal(phone.get(`${key}.bad`), '[{"broken');
+  assert.match(phone.get(key) ?? '', /own-i9.*own-j1/);
+  assert.equal(saveTrouble.get(), false);
+
+  phone.set(key, before!);
+  await loadSaved();
 });
 
 test('the warning stays until the list that failed is saved', async () => {

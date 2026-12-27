@@ -104,7 +104,7 @@ export function RoadScreen() {
     const y = map.stops[at]?.y;
     if (y === undefined) return;
     const seenFrom = offset.get() + ROW * 0.4;
-    const seenTo = offset.get() + window.height - DOCK_SPACE - tray - ROW * 0.4;
+    const seenTo = offset.get() + window.height - DOCK_SPACE - tray - insets.bottom - ROW * 0.4;
     if (y < seenFrom || y > seenTo) driveTo(at);
   });
   useEffect(() => {

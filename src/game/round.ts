@@ -77,8 +77,10 @@ export function markWord(round: Round, verdict: Verdict, now: number): Round {
   return { ...round, phase: 'flash', entries };
 }
 
-export function nextWord(round: Round, random: Random = Math.random): Round {
-  return round.phase === 'flash' ? deal(round, random) : round;
+/** The clock is only looked at now and then, so a flash can outlast the time. No word is used up then. */
+export function nextWord(round: Round, now: number, random: Random = Math.random): Round {
+  const ticked = tick(round, now);
+  return ticked.phase === 'flash' ? deal(ticked, random) : ticked;
 }
 
 export function tick(round: Round, now: number): Round {
@@ -95,7 +97,7 @@ export function resumeRound(round: Round, now: number, random: Random = Math.ran
   if (round.phase !== 'paused') return round;
   const running: Round = { ...round, phase: 'word', endsAt: now + round.left };
   // Paused during the green or black flash: that word is already settled, so deal the next.
-  return currentEntry(round)?.verdict ? deal(running, random) : running;
+  return currentEntry(round)?.verdict ? nextWord({ ...running, phase: 'flash' }, now, random) : running;
 }
 
 export function stopRound(round: Round, now: number): Round {

@@ -50,7 +50,7 @@ export function begin() {
 }
 
 export const answer = (verdict: Verdict) => apply((r) => markWord(r, verdict, Date.now()));
-export const advance = () => apply((r) => nextWord(r));
+export const advance = () => apply((r) => nextWord(r, Date.now()));
 export const beat = () => apply((r) => tick(r, Date.now()));
 export const pause = () => apply((r) => pauseRound(r, Date.now()));
 export const resume = () => apply((r) => resumeRound(r, Date.now()));
