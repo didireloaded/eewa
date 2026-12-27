@@ -6,7 +6,7 @@ The word lists were reworked on 25 December 2026. They draw on about 50 web sear
 
 - Controversial is welcome as an event, a debate or a term. Nobody accused of a crime is named.
 - No tribal stereotypes, accent jokes, slurs, deaths or victims. This holds for adults too.
-- Crude, sexual or drunken cards are for adults only and end with `| 18+`: `'Word | 18+'` or `'Word | meaning | 18+'`. Naughty is fine, explicit is not. Ask of every new card: could you read it out in front of Ouma?
+- Crude, sexual or drunken cards are for adults only and end with `| 18+`: `'Word | 18+'` or `'Word | meaning | 18+'`. Naughty is fine, explicit is not. A mark typed carelessly still keeps the card from a family, and a test asks for the neat way. Ask of every new card: could you read it out in front of Ouma?
 - A card has to be something people can act or describe. If not everybody knows it, it gets a one-line meaning.
 - No card is in two decks, except easy ones in Small ones.
 
@@ -26,8 +26,9 @@ Slang differs by street and by year.
 
 On 26 December 2026 the owner asked for a deck of Namibian songs, and for no more bare words that give people nothing to act.
 
-- **Namibian music** (Wanaheda) has 120 songs. The card is the title, the line under it is who sings it. People sing or hum a part. Only titles and names are used, never lyrics or recordings.
+- **Namibian music** (Wanaheda) has 183 songs. The card is the title, the line under it is who sings it. People sing or hum a part. Only titles and names are used, never lyrics or recordings.
 - 91 songs were picked from YouTube on that day, mostly by number of views, and from the lists of award winners. 29 more come from two playlists the owner sent, taking the ones with about 100,000 views or more. Artists from other countries on those playlists were left out, and so were new names that came up in a court case. Spelling follows the video titles.
+- 63 more come from two lists the owner sent later that day, 70 songs from 2019 and 2026. All 70 were found in Apple Music's Namibian catalogue with the same title and artist. Seven were here already. How well known they are was not measured, and nothing was found about Jyz Yorke, Sean Blizzy, Jayden Mbinda and Makilla_1 outside that catalogue. I Know and Fokol Is Nex are for adults only.
 - To add a song: one line in `src/data/decks/songs.ts`, `'Title | Artist'`.
 - **Kasi talk** was rewritten. A slang word now stands in something people say or do: Mara became "Broke, mara at the bar", and the line under it explains the word. The scenes are ours, the meanings are the ones checked before. About 30 cards in **We say** got the same.
 - Clipper, Block and Meter (money) were taken out, because no Namibian source was found for them.

@@ -2,7 +2,7 @@
 
 <img src="assets/logo/eewa-logo-yellow.png" alt="The word EEWA with Tok, a cheerful beetle, standing in front of it" width="320">
 
-Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. Twenty-two decks (1,597 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz. The app asks who is playing: adults get everything, families get the 1,473 cards without a grown-up mark.
+Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. 22 decks (1,660 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz. The app asks who is playing: adults get everything, families get the 1,534 cards without a grown-up mark.
 
 ## Run it
 
@@ -14,14 +14,15 @@ npm start
 - Browser: http://localhost:8085
 - Phone: install Expo Go for SDK 58, join the same wifi, scan the code in the terminal
 - Checks: `npm run check` (types, lint, tests)
-- Checks in a real browser: `npm run build:web`, then `npm run test:screens` (every screen and button) and `npm run test:cards` (every card at two phone sizes). They need Google Chrome. Set `CHROME` if it is not in the usual place on a Mac
+- Everything at once: `npm run verify`. It makes a new browser version, then goes through every screen and button and plays every card at two phone sizes. GitHub does the same after every push (`.github/workflows/checks.yml`)
+- One part of it, on the browser version you made last with `npm run build:web`: `npm run test:screens` or `npm run test:cards`. They need Google Chrome. Set `CHROME` if it is not in the usual place on a Mac
 
 ## Where things are
 
 | Folder | What |
 | --- | --- |
 | `src/data/decks` | The words. One line each: `Word` or `Word \| short meaning`, with `\| 18+` at the end for adults only. Change them here |
-| `src/data/stops.ts` | The twenty-two stops: town, title, picture, colour, and the road to take if it is not on the B1 |
+| `src/data/stops.ts` | The 22 stops: town, title, picture, colour, and the road to take if it is not on the B1 |
 | `src/data/categories.ts` | Ten subjects that point at the cards in the decks |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |

@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Big } from '@/components/big.tsx';
 import { Pill, RoundButton } from '@/components/buttons.tsx';
@@ -47,7 +47,9 @@ function Results({ round }: { round: Round }) {
   };
   const leave = (to: '/' | '/teams') => {
     closeRound();
-    router.dismissTo(to);
+    // A slow browser goes back late, and would then end on the road instead of on Teams.
+    if (Platform.OS === 'web' && to === '/teams') router.replace(to);
+    else router.dismissTo(to);
   };
 
   return (

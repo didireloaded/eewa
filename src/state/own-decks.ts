@@ -1,6 +1,6 @@
 import { MAX_NAME_LENGTH, MAX_WORDS, readTypedWords, tidy } from '../game/words.ts';
 import { HUES, type Hue } from '../theme/tokens.ts';
-import { seenWords } from './progress.ts';
+import { ownWordId, seenWords } from './progress.ts';
 import { isRecord, oneOf, strings } from './read.ts';
 import { saved } from './saved.ts';
 
@@ -37,6 +37,7 @@ export const saveDeck = (deck: OwnDeck) =>
 
 export function removeDeck(id: string) {
   ownDecks.set((all) => all.filter((d) => d.id !== id));
-  // The list of words it has shown goes with it.
-  seenWords.set((seen) => (id in seen ? Object.fromEntries(Object.entries(seen).filter(([deck]) => deck !== id)) : seen));
+  // The words it has shown go with it.
+  const mine = ownWordId(id, '');
+  seenWords.set((seen) => seen.filter((word) => !word.startsWith(mine)));
 }

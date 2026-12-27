@@ -25,7 +25,7 @@ const { ownDecks, readOwnDecks, removeDeck, saveDeck } = await import('../src/st
 const { lineup, match, readLineup, readMatch } = await import('../src/state/teams.ts');
 const { loadSaved, saveTrouble } = await import('../src/state/saved.ts');
 const { answer, begin, closeRound, finish, live, setPlan, settle } = await import('../src/state/live.ts');
-const { seenWords } = await import('../src/state/progress.ts');
+const { readSeen, seenWords } = await import('../src/state/progress.ts');
 const { crowd, toggleHidden } = await import('../src/state/crowd.ts');
 const { playable } = await import('../src/state/library.ts');
 const { MAX_TEAMS, newMatch, TEAM_IDS } = await import('../src/game/match.ts');
@@ -118,9 +118,20 @@ test('a team keeps its points when the app closes on the results page', async ()
 });
 
 test('a deleted deck takes its list of shown words with it', () => {
-  seenWords.set({ 'own-c3': ['ouma'], kasi: ['tura'] });
+  seenWords.set(['own-c3:ouma', 'own-c33:ouma', 'tura']);
   removeDeck('own-c3');
-  assert.deepEqual(seenWords.get(), { kasi: ['tura'] });
+  assert.deepEqual(seenWords.get(), ['own-c33:ouma', 'tura']);
+});
+
+test('shown words saved per deck by an older version are kept, each once', () => {
+  assert.deepEqual(readSeen({ kasi: ['tura', 'aweh', 3], 'cat-slang': ['aweh'], 'own-c3': ['aweh'] }), ['tura', 'aweh', 'own-c3:aweh']);
+  assert.deepEqual(readSeen(['tura', 'tura', null]), ['tura']);
+  assert.deepEqual(readSeen('x'), []);
+});
+
+test('a word somebody wrote is not used up by the same word on the road', () => {
+  const [mine] = playable(['own-f6'], readOwnDecks([deck('own-f6')]));
+  assert.deepEqual(mine?.words[3], { id: 'own-f6:braai', text: 'Braai' });
 });
 
 test('a deck that got too short is not playable, whoever asks', () => {

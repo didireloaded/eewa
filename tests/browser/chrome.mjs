@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const APP = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const APP = process.env.CHROME ?? (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome');
 const FLAGS = [
   '--headless=new', '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio',
   '--hide-scrollbars', '--force-color-profile=srgb', '--autoplay-policy=no-user-gesture-required',
@@ -65,6 +65,8 @@ export async function launch() {
     await send('Browser.close').catch(() => undefined);
     socket.close();
     child.kill();
+    // A helper of Chrome can outlive it and hold this pipe, and then the script would never end.
+    child.stderr.destroy();
     await nap(200);
     rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   }

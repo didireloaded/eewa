@@ -37,7 +37,8 @@ export function tidy(raw: string, most: number): string {
   return Array.from(line).slice(0, most).join('').trim();
 }
 
-const GROWN = / \| 18\+$/;
+/** Forgiving on purpose: a mark typed carelessly must never let a card through to a family. The tests ask for the neat way. */
+const GROWN = /\s*\|\s*18\s*\+?\s*$/;
 
 /** Built-in decks are written as "Word" or "Word | what it means", with "| 18+" at the end of a card for adults. */
 export function parseWords(lines: readonly string[]): Word[] {

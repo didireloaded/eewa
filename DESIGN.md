@@ -109,7 +109,7 @@ Nothing. No account, no internet, no microphone, no storage permission, no backg
 
 Reviews of the app this is based on complain about repeated words, missed tilts, words nobody can act, words nobody knows, and paid decks. So:
 
-1. A word does not come back until its whole deck has been shown, even after the app is closed. The crossed-out eye on the results puts a word away for good, and Settings brings them back.
+1. A word does not come back until its whole deck has been shown, even after the app is closed. That goes for the card, wherever it turns up: one shown in Kasi talk counts as shown in Namibian slang too. Words somebody wrote are counted apart. The crossed-out eye on the results puts a word away for good, and Settings brings them back.
 2. Tilt learns how your forehead slopes, has three strengths, can be swapped, can be practised, and can be turned off for tapping.
 3. Every word has to be something you can act, sing, draw in the air or describe.
 4. Local words carry a one-line meaning, under the word during the round so the people acting know what it is, and on the results list. For a song that line is who sings it.

@@ -7,7 +7,7 @@ import type { ArtName } from '../theme/art.ts';
 import type { Hue } from '../theme/tokens.ts';
 import { shelf, useShelf } from './crowd.ts';
 import { ownDecks, type OwnDeck } from './own-decks.ts';
-import { seenWords } from './progress.ts';
+import { ownWordId, seenWords } from './progress.ts';
 import { useStore } from './store.ts';
 import { trip } from './trip.ts';
 
@@ -18,7 +18,7 @@ const fromOwn = (d: OwnDeck): ShelfDeck => ({
   name: d.name,
   hue: d.hue,
   art: 'cards',
-  words: d.words.map((text) => ({ id: wordKey(text), text })),
+  words: d.words.map((text) => ({ id: ownWordId(d.id, wordKey(text)), text })),
 });
 
 function findDeck(id: string, own: readonly OwnDeck[], { stops, categories }: Shelf): ShelfDeck | undefined {

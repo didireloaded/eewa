@@ -41,3 +41,10 @@ test('a deck needs a name and enough words', () => {
   assert.deepEqual(deckProblems({ name: ' ', words: [] }), ['name-missing', 'too-few-words']);
   assert.deepEqual(deckProblems({ name: 'Family', words: ['a', 'b', 'c', 'd', 'e'] }), []);
 });
+
+test('a mark for adults counts even when it is typed carelessly', () => {
+  for (const line of ['Shebeen | A bar | 18+', 'Shebeen | A bar |18+', 'Shebeen | A bar | 18 + ', 'Shebeen | A bar | 18']) {
+    assert.deepEqual(parseWords([line]), [{ id: 'shebeen', text: 'Shebeen', meaning: 'A bar', grown: true }], line);
+  }
+  assert.deepEqual(parseWords(['Matric at 18']), [{ id: 'matric at 18', text: 'Matric at 18' }]);
+});

@@ -70,7 +70,8 @@ export function RulesScreen() {
       <View style={styles.actions}>
         <Pill label="Set up teams" icon="trophy" onPress={() => router.navigate('/teams')} />
         <Pill label="Change how far to tilt" tone="paper" icon="sliders" onPress={() => router.navigate('/settings')} />
-        <TextButton label="Watch the opening again" onPress={() => router.navigate('/welcome')} />
+        {/* Replace, so that leaving the opening never has to go back: a slow browser does that late and ends here. */}
+        <TextButton label="Watch the opening again" onPress={() => router.replace('/welcome')} />
       </View>
     </Page>
   );

@@ -38,6 +38,11 @@ const nextWord = (page, last) => page.until((was) => {
   return now && now !== was ? now : null;
 }, last ?? null);
 const scores = (page) => page.run(() => [...document.querySelectorAll('[role=listitem][aria-label*=" points"]')].map((e) => e.getAttribute('aria-label').replace(/^.*?, (?=\d+ points)/, '')));
+/** A closing card puts the page back where it was, so nothing can be scrolled to until it is gone. */
+const cardGone = async (page) => {
+  await page.until(() => !document.querySelector('[role=dialog]'));
+  await nap(400);
+};
 /** People read the word before they move, and the app wants to feel the phone level once before the next nod. */
 const hold = async (page, how) => {
   await nap(200);
@@ -218,6 +223,23 @@ const AREAS = {
     await step('a deck that does not exist opens an empty one', async () => { await page.go(`${page.home}/deck/own-nothing`); return says(page, 'Nothing here yet'); });
   },
 
+  async 'One card, two ways in'(page, step) {
+    const [last] = CATEGORIES[0].words;
+    const home = STOPS.find((s) => s.id !== 'kids' && s.words.includes(last));
+    await step('a category leaves out what its stops have shown', async () => {
+      await page.go(`${page.home}/categories`);
+      await page.press(`Play ${categoryName(CATEGORIES[0])}`);
+      await page.press('Start');
+      return same(await nextWord(page), last.text, 'the only card left');
+    });
+    await step('and the stop knows it has been shown', async () => {
+      const seen = new Set(await page.saved('seen'));
+      const left = home.words.filter((w) => !seen.has(w.id)).length;
+      await page.go(`${page.home}/stop/${home.id}`);
+      return says(page, left === 0 ? 'All words seen' : left === home.words.length ? `${left} words` : `${left} ${left === 1 ? 'word' : 'words'} left`);
+    });
+  },
+
   async 'Family or adults'(page, step) {
     await page.go(page.home);
     await step('somebody who had the app before is asked once', async () => { await arrive(page, '/welcome'); await says(page, 'Who is playing'); await page.press('Family'); return arrive(page, '/'); });
@@ -230,11 +252,13 @@ const AREAS = {
     await step('a picked deck for adults waits until adults play again', async () => {
       await page.press('Who is playing: Family');
       await page.press('Adults, 18+');
+      await cardGone(page);
       await says(page, `${STOPS.length} decks`);
       await page.press('Add After dark to the trip');
       await says(page, '1 deck on this trip');
       await page.press('Who is playing: Adults');
       await page.press('Family.');
+      await cardGone(page);
       await says(page, 'Surprise me');
       if ((await page.text()).includes('on this trip')) throw new Error('the tray still shows it');
       return says(page, `${STOPS.length - 1} decks`);
@@ -474,9 +498,12 @@ const AREAS = {
       await hold(page, 'lap');
       await page.press('Surprise stop, play it');
       await arrive(page, '/play');
-      const before = await page.run(() => window.plays ?? 0);
+      const before = await page.run(() => window.heard.length);
       for (const how of ['forehead', 'nod', 'lap', 'nod', 'lap']) { await hold(page, how); await nap(250); }
-      return `${same((await page.run(() => window.plays ?? 0)) - before, 0, 'sounds')} sounds`;
+      // The start lights may beep, they belong to the round. Only an answer would come from the practice.
+      const heard = (await page.run((n) => window.heard.slice(n), before)).map((src) => src.split('/').at(-1).split('.')[0]);
+      same(heard.filter((name) => !['wait', 'go'].includes(name)), [], 'heard');
+      return `no answer heard${heard.length ? `, only ${heard.join(', ')}` : ''}`;
     });
   },
 
@@ -498,10 +525,10 @@ const AREAS = {
     await step('Start all words over: Leave them, then yes', async () => {
       await page.press('Start all words over');
       await page.press('Leave them');
-      same(Object.keys(await page.saved('seen')).length, 1, 'decks with seen words');
+      same((await page.saved('seen')).length, 2, 'words shown');
       await page.press('Start all words over');
       await page.press('Start words over');
-      return same(Object.keys(await page.saved('seen')).length, 0, 'decks with seen words');
+      return same((await page.saved('seen')).length, 0, 'words shown');
     });
     await step('Bring them all back', async () => { await says(page, '1 word put away'); await page.press('Bring them all back'); return same((await page.saved('hidden')).length, 0, 'words away'); });
     await step('Back', async () => { await page.press('Back'); return arrive(page, '/rules'); });
@@ -618,7 +645,7 @@ const AREAS = {
         await page.size(width, 800);
         const wrong = [];
         for (const played of [0, 1, -1, 500]) {
-          await page.run((seen) => localStorage.setItem('eewa/1/seen', JSON.stringify(seen)), Object.fromEntries(STOPS.map((s) => [s.id, s.words.slice(0, played).map((w) => w.id ?? w.text)])));
+          await page.run((seen) => localStorage.setItem('eewa/1/seen', JSON.stringify(seen)), STOPS.flatMap((s) => s.words.slice(0, played).map((w) => w.id)));
           await page.go(page.home);
           wrong.push(...(await page.run(look)));
         }
@@ -659,19 +686,20 @@ const AREAS = {
 };
 
 /** Counts what is played, and what the browser would not play. */
-const EARS = `{const play=HTMLMediaElement.prototype.play;window.plays=0;window.refused=[];HTMLMediaElement.prototype.play=function(...a){window.plays++;const p=play.apply(this,a);p?.catch((e)=>{if(e.name!=='AbortError')window.refused.push(String(e))});return p}}`;
+const EARS = `{const play=HTMLMediaElement.prototype.play;window.plays=0;window.heard=[];window.refused=[];HTMLMediaElement.prototype.play=function(...a){window.plays++;window.heard.push(this.currentSrc||this.src);const p=play.apply(this,a);p?.catch((e)=>{if(e.name!=='AbortError')window.refused.push(String(e))});return p}}`;
 const FULL = `{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(...a){if(window.full)throw new DOMException('full','QuotaExceededError');return set.apply(this,a)}}`;
 const SET_UP = {
   'The first time': { ...UPRIGHT, storage: { 'eewa/1/settings': SETTINGS } },
+  'One card, two ways in': { ...SIDEWAYS, storage: store({ seen: CATEGORIES[0].words.slice(1).map((w) => w.id) }) },
   'Family or adults': { ...UPRIGHT, storage: store({ crowd: null }) },
   'The nodding game': { ...UPRIGHT, early: SENSOR, storage: store({ settings: TILTING }) },
   'Stop pages': { ...UPRIGHT },
   'A round by tapping': { ...SIDEWAYS },
   'A round by nodding': { ...SIDEWAYS, early: SENSOR + EARS, storage: store({ settings: { ...TILTING, sound: true } }) },
   'A round by nodding, iPhone': { ...SIDEWAYS, phone: 'iphone', early: SENSOR + EARS, storage: store({ settings: { ...TILTING, sound: true } }) },
-  'Rules and settings': { ...UPRIGHT, storage: store({ hidden: ['oshifima'], seen: { wild: ['Lion', 'Oryx'] } }) },
+  'Rules and settings': { ...UPRIGHT, storage: store({ hidden: ['oshifima'], seen: ['lion', 'oryx'] }) },
   'A full phone': { ...UPRIGHT, early: FULL },
-  'Keyboard': { width: 1280, height: 800, touch: false, storage: store({ seen: { kasi: ['Tjo'] } }) },
+  'Keyboard': { width: 1280, height: 800, touch: false, storage: store({ seen: ['tjo'] }) },
   'Movement switched off': { ...UPRIGHT, reduced: true },
   'Sound': { ...SIDEWAYS, early: EARS, storage: store({ settings: { ...SETTINGS, sound: true } }) },
   'Every page at every size': { ...UPRIGHT, storage: store({ 'own-decks': [OWN] }) },

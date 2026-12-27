@@ -7,7 +7,7 @@ import {
 import { parseWords } from '../src/game/words.ts';
 
 const decks = [{ id: 'a', words: parseWords(Array.from({ length: 30 }, (_, i) => `Word ${i}`)) }];
-const begin = (seconds = 60) => startRound({ decks, seen: {}, seconds, now: 1000 });
+const begin = (seconds = 60) => startRound({ decks, seen: [], seconds, now: 1000 });
 
 test('a round opens on a word with the full time', () => {
   const r = begin();
@@ -62,7 +62,7 @@ test('pausing on the flash moves on to the next word', () => {
 
 test('running out of words ends the round', () => {
   const few = [{ id: 'few', words: parseWords(['One', 'Two']) }];
-  let r = startRound({ decks: few, seen: {}, seconds: 60, now: 0 });
+  let r = startRound({ decks: few, seen: [], seconds: 60, now: 0 });
   r = nextWord(markWord(r, 'right', 100));
   r = nextWord(markWord(r, 'right', 200));
   assert.equal(r.phase, 'over');
@@ -71,7 +71,7 @@ test('running out of words ends the round', () => {
 });
 
 test('an empty choice of decks ends at once instead of crashing', () => {
-  assert.equal(startRound({ decks: [], seen: {}, seconds: 60, now: 0 }).phase, 'over');
+  assert.equal(startRound({ decks: [], seen: [], seconds: 60, now: 0 }).phase, 'over');
 });
 
 test('the group can switch a word over afterwards', () => {

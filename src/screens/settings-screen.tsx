@@ -23,7 +23,7 @@ const STRENGTH_NAMES: Record<Sensitivity, string> = { light: 'Light', normal: 'N
 
 export function SettingsScreen() {
   const now = useStore(settings);
-  const seen = Object.values(useStore(seenWords)).reduce((n, words) => n + words.length, 0);
+  const seen = useStore(seenWords).length;
   const away = useStore(hidden).length;
   const [asking, setAsking] = useState(false);
 
@@ -99,7 +99,7 @@ export function SettingsScreen() {
         yes="Start words over"
         no="Leave them"
         onYes={() => {
-          seenWords.set({});
+          seenWords.set([]);
           setAsking(false);
         }}
         onNo={() => setAsking(false)}

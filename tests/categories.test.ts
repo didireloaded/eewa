@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { CATEGORIES, categoryById, PICKS } from '../src/data/categories.ts';
 import { STOPS, stopById } from '../src/data/stops.ts';
-import { drawWord } from '../src/game/bag.ts';
+import { drawWord, type Seen } from '../src/game/bag.ts';
 import { wordKey } from '../src/game/words.ts';
 
 const cards = STOPS.filter((s) => s.id !== 'kids').flatMap((s) => s.words);
@@ -48,7 +48,7 @@ test('a category never takes the name of a stop', () => {
 test('mixing a category with others never shows a card twice in a round', () => {
   const decks = [...CATEGORIES, ...STOPS.filter((s) => s.id !== 'kids')];
   const shown = new Set<string>();
-  let seen = {};
+  let seen: Seen = [];
   for (let i = 0; i < known.size; i++) {
     const draw = drawWord(decks, seen, shown);
     assert.ok(draw, `ran out after ${i}`);

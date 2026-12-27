@@ -1,13 +1,15 @@
 # Checks
 
-Last full run: 26 December 2026, in Google Chrome on a Mac, on the finished browser version, with phone sizes, touch, keys and a pretend tilt sensor. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
+Last full run: 27 December 2026, just after midnight, in Google Chrome on a Mac, on the finished browser version, with phone sizes, touch, keys and a pretend tilt sensor. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
 
 | Check | Result |
 | --- | --- |
-| Types, lint, 89 tests (`npm run check`) | PASS |
+| Types, lint, 96 tests (`npm run check`) | PASS |
 | iPhone, Android and browser versions build | PASS |
-| Every screen and every kind of control, 172 steps (`npm run test:screens`) | PASS |
-| Every card, played to the end in all 22 decks and 10 categories, as adults, 2,927 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 51 px high at the small size, no word twice, the right meaning under the word (20 px or more, clear of the clock and buttons) and again on the results | PASS |
+| Every screen and every kind of control, 175 steps (`npm run test:screens`) | PASS |
+| "Skip to the road" from Rules 48 times and "See who won" 44 times, on a slowed computer too: always the right page | PASS in the browser |
+| Checks on GitHub (`.github/workflows/checks.yml`) | NOT RUN, they start at the first push |
+| Every card, played to the end in all 22 decks and 10 categories, as adults, 3,053 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 51 px high at the small size, no word twice, the right meaning under the word (20 px or more, clear of the clock and buttons) and again on the results | PASS |
 | A round by nodding, with a pretend sensor that reports like Android and like an iPhone, four times over | PASS |
 | The opening: photographed at thirteen moments at 390x844, and its last picture at 320x568, 844x390 and 1280x800. Shown once, skipped, and shown again from Rules | PASS in the browser. Sound and vibration in it: NOT RUN |
 | Family: no After dark on the road or by its address, and a picked adult deck does not play. The marks themselves are tested in `tests/decks.test.ts` | PASS |
@@ -45,6 +47,10 @@ Last full run: 26 December 2026, in Google Chrome on a Mac, on the finished brow
 - Names on the road ran under the plus on small phones and were cut short at 360 and 375 wide.
 - VoiceOver on an iPhone had no name for the two fields of a deck.
 - "1 words left".
+- In a slow browser, "Skip to the road" could end on Rules (10 of 48 tries) and "See who won" on the road (1 of 14). Phones have no such history and were not affected.
+- A card shown at a stop came back through a category.
+- A mistyped 18+ mark would have let a card through to a family.
+- The browser checks could wait for hours after they had finished, for a helper program of Chrome.
 
 ## Security (26 December 2026)
 
@@ -60,7 +66,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - R-23 PASS: the look follows the owner's two references. The owner chose the app icon, Tok winking, from three drawings on 25 December 2026. Looked at in iPhone, round, square and one-colour shapes; not yet on a real home screen.
 - R-24 PASS: all five dock items open a page.
 - R-25 PASS: ink on the five colours 6.3 to 12.0, white on ink 18.3, ink on the red screen 5.7.
-- R-26, R-35 PASS in Chrome: 172 steps, listed below. On a phone only the tilt has been tried.
+- R-26, R-35 PASS in Chrome: 175 steps, listed below. On a phone only the tilt has been tried.
 - R-27 PASS: first use, no decks yet, too few words, asking for motion, motion refused, paused, no words left, time up, wrong address, broken screen, phone not saving.
 - R-28 PASS: there is no FAQ.
 - R-32 PASS: see "Keyboard".
@@ -97,116 +103,6 @@ No secret, personal detail or network call was found in the app or in the histor
 
 ## Every step
 
-### Sound
-
-- PASS lights and answers are heard: 4 played
-- PASS no errors, and nothing asked from anywhere else: 31 requests
-
-### Road and dock
-
-- PASS Settings and back: /
-- PASS all 22 stops open, and back returns: 22 opened
-- PASS every plus adds its deck: 22 decks on this trip
-- PASS a check takes it off again: 21 decks on this trip
-- PASS the middle button plays the mix: /
-- PASS Clear empties the trip: Surprise
-- PASS Surprise picks a stop: /
-- PASS dock: My decks, Teams, Rules, Road: all four
-- PASS Browse by category: /
-- PASS Find a town drives there: Keetmanshoop on screen
-- PASS Back up to the start: at the top
-- PASS no errors, and nothing asked from anywhere else: 120 requests
-
-### A round by tapping
-
-- PASS two quick taps on Play open one round: 1 opened
-- PASS the lights, then a word: Chommie who only calls for money
-- PASS right and pass: Kamastag on a diet
-- PASS stop, and drive on to the same word: Kamastag on a diet
-- PASS the speed sign stops the clock too: 59 seconds, standing still
-- PASS another app in front keeps it stopped: Roadblock
-- PASS End and score: 1 passed
-- PASS tapping a word switches it: Chommie who only calls for money. A chommie is a friend. Right
-- PASS a word put away does not come back until it is let back: Kamastag on a diet
-- PASS Play again: /play
-- PASS Leave, no score: /stop/kasi
-- PASS stopping the lights goes back to the start page: /stop/kasi
-- PASS the clock runs out and shows the results: /results
-- PASS no errors, and nothing asked from anywhere else: 46 requests
-
-### Names on the road
-
-- PASS 320 wide: all names whole and clear of the button
-- PASS 344 wide: all names whole and clear of the button
-- PASS 360 wide: all names whole and clear of the button
-- PASS 375 wide: all names whole and clear of the button
-- PASS 390 wide: all names whole and clear of the button
-- PASS 402 wide: all names whole and clear of the button
-- PASS 412 wide: all names whole and clear of the button
-- PASS 430 wide: all names whole and clear of the button
-- PASS 768 wide: all names whole and clear of the button
-- PASS no errors, and nothing asked from anywhere else: 814 requests
-
-### Teams, a whole match
-
-- PASS six teams at most, then two again: 2
-- PASS it takes two: It takes two teams
-- PASS a name of your own: Start with Ouma and co
-- PASS 3 turns each: 3
-- PASS 5 turns each: 5
-- PASS 2 turns each: 2
-- PASS 1 turn each: 1
-- PASS start: the road says who is up: Ouma and co is up
-- PASS End this match, Play on: Ouma and co is up
-- PASS first turn scores two: 1 passed
-- PASS the points survive closing the app on the results page: scores 2 points, turns 2,0 points
-- PASS second turn, one word switched afterwards: See who won
-- PASS a draw: draw
-- PASS the result can be shared as a picture: 239 kB
-- PASS tie-breaker: 30 seconds each, then a winner: Ouma and co wins
-- PASS Rematch starts at nothing: 0,0
-- PASS End the match goes back to choosing teams: Who plays
-- PASS no errors, and nothing asked from anywhere else: 239 requests
-
-### Every page at every size
-
-- PASS 320x568: 11 pages
-- PASS 360x640: 11 pages
-- PASS 390x844: 11 pages
-- PASS 430x932: 11 pages
-- PASS 568x320: 11 pages
-- PASS 844x390: 11 pages
-- PASS 768x1024: 11 pages
-- PASS 1280x800: 11 pages
-- PASS no errors, and nothing asked from anywhere else: 1497 requests
-
-### Family or adults
-
-- PASS somebody who had the app before is asked once: /
-- PASS a family has no After dark: /
-- PASS a picked deck for adults waits until adults play again: 21 decks
-- PASS it is remembered: family
-- PASS no errors, and nothing asked from anywhere else: 83 requests
-
-### Stop pages
-
-- PASS 30 seconds: 30
-- PASS 100 seconds: 100
-- PASS 120 seconds: 120
-- PASS 60 seconds: 60
-- PASS plus on and off: 0
-- PASS swiping goes one stop on: /stop/up-north
-- PASS Play opens that stop: /stop/up-north
-- PASS a stop that does not exist goes to the road: /
-- PASS no errors, and nothing asked from anywhere else: 52 requests
-
-### Categories
-
-- PASS all 10 open a round, and leaving returns: 10 opened
-- PASS every plus works, and Clear: 0
-- PASS back, opened from a link: /
-- PASS no errors, and nothing asked from anywhere else: 53 requests
-
 ### Own decks
 
 - PASS first deck, from the empty page: /deck/new
@@ -230,6 +126,94 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS a deck that does not exist opens an empty one: Nothing here yet
 - PASS no errors, and nothing asked from anywhere else: 49 requests
 
+### Wrong addresses
+
+- PASS unknown page: /
+- PASS /play with nothing to show: /
+- PASS /results with nothing to show: /
+- PASS no errors, and nothing asked from anywhere else: 80 requests
+
+### The nodding game
+
+- PASS with the phone: nod, look up, nod is a local: You nod like a local
+- PASS by button, one wrong, is a tourist: 2 out of 3
+- PASS Next goes on: Pick your animal
+- PASS no errors, and nothing asked from anywhere else: 57 requests
+
+### Movement
+
+- PASS something moves on /: 5 loops
+- PASS something moves on /stop/december: 8 loops
+- PASS something moves on /categories: 10 loops
+- PASS something moves on /decks: 4 loops
+- PASS something moves on /teams: 2 loops
+- PASS something moves on /rules: 4 loops
+- PASS pages behind a round stand still: 4 on the round, 0 held behind it
+- PASS no errors, and nothing asked from anywhere else: 148 requests
+
+### Road and dock
+
+- PASS Settings and back: /
+- PASS all 22 stops open, and back returns: 22 opened
+- PASS every plus adds its deck: 22 decks on this trip
+- PASS a check takes it off again: 21 decks on this trip
+- PASS the middle button plays the mix: /
+- PASS Clear empties the trip: Surprise
+- PASS Surprise picks a stop: /
+- PASS dock: My decks, Teams, Rules, Road: all four
+- PASS Browse by category: /
+- PASS Find a town drives there: Keetmanshoop on screen
+- PASS Back up to the start: at the top
+- PASS no errors, and nothing asked from anywhere else: 120 requests
+
+### A round by tapping
+
+- PASS two quick taps on Play open one round: 1 opened
+- PASS the lights, then a word: Oshakati Mambo
+- PASS right and pass: Grootman giving advice
+- PASS stop, and drive on to the same word: Grootman giving advice
+- PASS the speed sign stops the clock too: 58 seconds, standing still
+- PASS another app in front keeps it stopped: Roadblock
+- PASS End and score: 1 passed
+- PASS tapping a word switches it: Oshakati Mambo. The handshake in three parts. Right
+- PASS a word put away does not come back until it is let back: Grootman giving advice
+- PASS Play again: /play
+- PASS Leave, no score: /stop/kasi
+- PASS stopping the lights goes back to the start page: /stop/kasi
+- PASS the clock runs out and shows the results: /results
+- PASS no errors, and nothing asked from anywhere else: 46 requests
+
+### Names on the road
+
+- PASS 320 wide: all names whole and clear of the button
+- PASS 344 wide: all names whole and clear of the button
+- PASS 360 wide: all names whole and clear of the button
+- PASS 375 wide: all names whole and clear of the button
+- PASS 390 wide: all names whole and clear of the button
+- PASS 402 wide: all names whole and clear of the button
+- PASS 412 wide: all names whole and clear of the button
+- PASS 430 wide: all names whole and clear of the button
+- PASS 768 wide: all names whole and clear of the button
+- PASS no errors, and nothing asked from anywhere else: 814 requests
+
+### Stop pages
+
+- PASS 30 seconds: 30
+- PASS 100 seconds: 100
+- PASS 120 seconds: 120
+- PASS 60 seconds: 60
+- PASS plus on and off: 0
+- PASS swiping goes one stop on: /stop/up-north
+- PASS Play opens that stop: /stop/up-north
+- PASS a stop that does not exist goes to the road: /
+- PASS no errors, and nothing asked from anywhere else: 52 requests
+
+### One card, two ways in
+
+- PASS a category leaves out what its stops have shown: Sho da
+- PASS and the stop knows it has been shown: All words seen
+- PASS no errors, and nothing asked from anywhere else: 48 requests
+
 ### The first time
 
 - PASS the opening comes first: EEWA
@@ -239,12 +223,53 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Skip still asks who is playing: family
 - PASS no errors, and nothing asked from anywhere else: 112 requests
 
-### Wrong addresses
+### A full phone
 
-- PASS unknown page: /
-- PASS /play with nothing to show: /
-- PASS /results with nothing to show: /
-- PASS no errors, and nothing asked from anywhere else: 80 requests
+- PASS silent while saving works: false
+- PASS says so, and the switch still works: false to true
+- PASS gone after the next save that works: gone
+- PASS no errors, and nothing asked from anywhere else: 24 requests
+
+### Movement switched off
+
+- PASS nothing loops on /: 0 loops
+- PASS nothing loops on /stop/december: 0 loops
+- PASS nothing loops on /categories: 0 loops
+- PASS nothing loops on /teams: 0 loops
+- PASS nothing loops on /rules: 0 loops
+- PASS the combi still follows the road: /stop/coast
+- PASS no errors, and nothing asked from anywhere else: 130 requests
+
+### A round by nodding
+
+- PASS starts by itself on the forehead: The plug
+- PASS nod is right: 1 right
+- PASS look up passes: 1 right
+- PASS staying down counts once: 2 right
+- PASS leaving: /stop/kasi
+- PASS lights put out by hand stay out until the phone was lowered: Atata, is that true
+- PASS practice on the rules page is silent during a round: no answer heard
+- PASS no errors, and nothing asked from anywhere else: 61 requests
+
+### Every page at every size
+
+- PASS 320x568: 11 pages
+- PASS 360x640: 11 pages
+- PASS 390x844: 11 pages
+- PASS 430x932: 11 pages
+- PASS 568x320: 11 pages
+- PASS 844x390: 11 pages
+- PASS 768x1024: 11 pages
+- PASS 1280x800: 11 pages
+- PASS no errors, and nothing asked from anywhere else: 1497 requests
+
+### Family or adults
+
+- PASS somebody who had the app before is asked once: /
+- PASS a family has no After dark: /
+- PASS a picked deck for adults waits until adults play again: 21 decks
+- PASS it is remembered: family
+- PASS no errors, and nothing asked from anywhere else: 83 requests
 
 ### Rules and settings
 
@@ -264,19 +289,17 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Back: /rules
 - PASS no errors, and nothing asked from anywhere else: 40 requests
 
-### A full phone
+### Categories
 
-- PASS silent while saving works: false
-- PASS says so, and the switch still works: false to true
-- PASS gone after the next save that works: gone
-- PASS no errors, and nothing asked from anywhere else: 24 requests
+- PASS all 10 open a round, and leaving returns: 10 opened
+- PASS every plus works, and Clear: 0
+- PASS back, opened from a link: /
+- PASS no errors, and nothing asked from anywhere else: 53 requests
 
-### The nodding game
+### Sound
 
-- PASS with the phone: nod, look up, nod is a local: You nod like a local
-- PASS by button, one wrong, is a tourist: 2 out of 3
-- PASS Next goes on: Pick your animal
-- PASS no errors, and nothing asked from anywhere else: 57 requests
+- PASS lights and answers are heard: 4 played
+- PASS no errors, and nothing asked from anywhere else: 31 requests
 
 ### Keyboard
 
@@ -286,48 +309,37 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Escape closes a question: opens on the safe button, closes
 - PASS no errors, and nothing asked from anywhere else: 50 requests
 
-### Movement
-
-- PASS something moves on /: 5 loops
-- PASS something moves on /stop/december: 8 loops
-- PASS something moves on /categories: 10 loops
-- PASS something moves on /decks: 4 loops
-- PASS something moves on /teams: 2 loops
-- PASS something moves on /rules: 4 loops
-- PASS pages behind a round stand still: 4 on the round, 0 held behind it
-- PASS no errors, and nothing asked from anywhere else: 148 requests
-
-### Movement switched off
-
-- PASS nothing loops on /: 0 loops
-- PASS nothing loops on /stop/december: 0 loops
-- PASS nothing loops on /categories: 0 loops
-- PASS nothing loops on /teams: 0 loops
-- PASS nothing loops on /rules: 0 loops
-- PASS the combi still follows the road: /stop/coast
-- PASS no errors, and nothing asked from anywhere else: 130 requests
-
-### A round by nodding
-
-- PASS starts by itself on the forehead: Voetsek, dog
-- PASS nod is right: 1 right
-- PASS look up passes: 1 right
-- PASS staying down counts once: 2 right
-- PASS leaving: /stop/kasi
-- PASS lights put out by hand stay out until the phone was lowered: Zula the whole day
-- PASS practice on the rules page is silent during a round: 0 sounds
-- PASS no errors, and nothing asked from anywhere else: 61 requests
-
 ### A round by nodding, iPhone
 
-- PASS starts by itself on the forehead: Me I know everything
+- PASS starts by itself on the forehead: Chommie who only calls for money
 - PASS nod is right: 1 right
 - PASS look up passes: 1 right
 - PASS staying down counts once: 2 right
 - PASS leaving: /stop/kasi
-- PASS lights put out by hand stay out until the phone was lowered: Weekend in Tura
-- PASS practice on the rules page is silent during a round: 0 sounds
+- PASS lights put out by hand stay out until the phone was lowered: Voetsek, dog
+- PASS practice on the rules page is silent during a round: no answer heard
 - PASS no errors, and nothing asked from anywhere else: 61 requests
+
+### Teams, a whole match
+
+- PASS six teams at most, then two again: 2
+- PASS it takes two: It takes two teams
+- PASS a name of your own: Start with Ouma and co
+- PASS 3 turns each: 3
+- PASS 5 turns each: 5
+- PASS 2 turns each: 2
+- PASS 1 turn each: 1
+- PASS start: the road says who is up: Ouma and co is up
+- PASS End this match, Play on: Ouma and co is up
+- PASS first turn scores two: 1 passed
+- PASS the points survive closing the app on the results page: scores 2 points, turns 2,0 points
+- PASS second turn, one word switched afterwards: See who won
+- PASS a draw: draw
+- PASS the result can be shared as a picture: 239 kB
+- PASS tie-breaker: 30 seconds each, then a winner: Ouma and co wins
+- PASS Rematch starts at nothing: 0,0
+- PASS End the match goes back to choosing teams: Who plays
+- PASS no errors, and nothing asked from anywhere else: 251 requests
 
 ## From 25 December 2026, not repeated
 

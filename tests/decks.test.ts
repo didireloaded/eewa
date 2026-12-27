@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { STOPS } from '../src/data/stops.ts';
 import { shelfFor } from '../src/data/shelf.ts';
 import { fitWord } from '../src/game/fit.ts';
 import { MAX_WORD_LENGTH, parseWords } from '../src/game/words.ts';
@@ -95,4 +96,24 @@ test('a family never gets a card for adults, by any way in', () => {
 test('a card that was put away is gone from its stop and from every category', () => {
   const { stops, categories } = shelfFor('adults', ['oshifima']);
   assert.equal([...stops, ...categories].some((d) => d.words.some((w) => w.id === 'oshifima')), false);
+});
+
+test('a mark for adults is always written the same way, so none is missed', () => {
+  const wrong: string[] = [];
+  for (const d of decks) {
+    for (const line of d.lines) {
+      const [text = '', ...rest] = line.replace(/ \| 18\+$/, '').split(' | ');
+      // What is left may not hold another bar, a second meaning or a stray 18.
+      if (rest.length > 1 || [text, ...rest].some((part) => !part.trim() || part !== part.trim() || /\||\b18\b|18\s*\+/.test(part))) wrong.push(`${d.file}: ${line}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('the README counts the decks and cards that are really there', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const total = (stops: readonly { words: readonly unknown[] }[]) => stops.reduce((n, s) => n + s.words.length, 0).toLocaleString('en-US');
+  for (const claim of [`${STOPS.length} decks (${total(STOPS)} cards)`, `the ${total(shelfFor('family', []).stops)} cards without a grown-up mark`, `The ${STOPS.length} stops`]) {
+    assert.ok(readme.includes(claim), `README.md should say: ${claim}`);
+  }
 });

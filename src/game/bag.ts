@@ -1,12 +1,12 @@
 import { wordKey, type PlayDeck, type Word } from './words.ts';
 
-/** Deck id to the ids of words already shown, oldest first. */
-export type Seen = Readonly<Record<string, readonly string[]>>;
+/** Ids of the cards already shown. A card that is in a stop and in a category counts for both. */
+export type Seen = readonly string[];
 
 export type Draw = { word: Word; deckId: string; seen: Seen };
 
 export function unseenCount(deck: PlayDeck, seen: Seen): number {
-  const shown = new Set(seen[deck.id] ?? []);
+  const shown = new Set(seen);
   return deck.words.reduce((n, w) => n + (shown.has(w.id) ? 0 : 1), 0);
 }
 
@@ -25,28 +25,25 @@ export function drawWord(
   shownThisRound: ReadonlySet<string>,
   random: () => number = Math.random,
 ): Draw | null {
-  const fresh = (deck: PlayDeck, shown: readonly string[]) => {
+  const fresh = (shown: Seen) => {
     const used = new Set(shown);
-    return deck.words.filter((w) => !used.has(w.id) && !shownThisRound.has(wordKey(w.text)));
+    return decks
+      .map((deck) => ({ deck, words: deck.words.filter((w) => !used.has(w.id) && !shownThisRound.has(wordKey(w.text))) }))
+      .filter((o) => o.words.length > 0);
   };
 
-  let options = decks.map((deck) => ({ deck, words: fresh(deck, seen[deck.id] ?? []) })).filter((o) => o.words.length > 0);
+  let options = fresh(seen);
   let base = seen;
 
   if (options.length === 0) {
     // Every chosen deck is finished: start them over, keeping this round's words out.
-    options = decks.map((deck) => ({ deck, words: fresh(deck, []) })).filter((o) => o.words.length > 0);
-    if (options.length === 0) return null;
-    const reset: Record<string, readonly string[]> = { ...seen };
-    for (const deck of decks) {
-      reset[deck.id] = deck.words.filter((w) => shownThisRound.has(wordKey(w.text))).map((w) => w.id);
-    }
-    base = reset;
+    const again = new Set(decks.flatMap((deck) => deck.words.filter((w) => !shownThisRound.has(wordKey(w.text))).map((w) => w.id)));
+    base = seen.filter((id) => !again.has(id));
+    options = fresh(base);
   }
 
   const choice = pick(options, random);
   const word = choice && pick(choice.words, random);
   if (!choice || !word) return null;
-  const id = choice.deck.id;
-  return { word, deckId: id, seen: { ...base, [id]: [...(base[id] ?? []), word.id] } };
+  return { word, deckId: choice.deck.id, seen: [...base, word.id] };
 }

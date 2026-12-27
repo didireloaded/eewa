@@ -3,6 +3,9 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "expo start --port 8085",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc.tsbuildinfo",
@@ -11,7 +14,8 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "build:web": "expo export --platform web --output-dir dist",
     "test:screens": "node --no-warnings tests/browser/screens.mjs dist",
-    "test:cards": "node --no-warnings tests/browser/cards.mjs dist 844x390 && node --no-warnings tests/browser/cards.mjs dist 568x320"
+    "test:cards": "node --no-warnings tests/browser/cards.mjs dist 844x390 && node --no-warnings tests/browser/cards.mjs dist 568x320",
+    "verify": "npm run check && npm run build:web && node --no-warnings tests/browser/all.mjs dist"
   },
   "dependencies": {
     "@expo-google-fonts/anton": "^0.4.2",
