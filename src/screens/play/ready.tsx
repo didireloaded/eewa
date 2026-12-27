@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Beside, isSmall, type StageSize } from './stage.tsx';
+import { Beside, type StageSize } from './stage.tsx';
 import { Big } from '@/components/big.tsx';
 import { Pill, RoundButton, TextButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
@@ -71,7 +71,7 @@ export function Ready({ stage, plan, access, halted, onAllow, onTap, onStart, on
   const what = plan.decks.length === 1 ? first?.name : `${plan.decks.length} decks mixed`;
   const label = team ? `${turnName(game)}: ${what}` : plan.surprise ? `Surprise stop: ${what}` : what;
 
-  const { width, height, wide, insets } = stage;
+  const { width, height, wide, low, insets } = stage;
   const side = Math.max(insets.left, insets.right, space.xl);
   const tall = wide ? Math.min(height * 0.8, 420) : Math.min(height * 0.36, 320);
   const picture = team?.id ?? 'tok-phone';
@@ -79,8 +79,7 @@ export function Ready({ stage, plan, access, halted, onAllow, onTap, onStart, on
   const natural = stickerSize(picture, { height: team ? tall * 0.92 : tall });
   const art = stickerSize(picture, { height: natural.height * Math.min(1, (wide ? width * 0.26 : width * 0.7) / natural.width) });
   const column = wide ? width - side * 2 - art.width * 1.5 : width - side * 2;
-  const small = isSmall(stage);
-  const size = sizeFor(title, column, wide ? Math.min(104, height * (small ? 0.16 : 0.19)) : 84);
+  const size = sizeFor(title, column, wide ? Math.min(104, height * (low ? 0.16 : 0.19)) : 84);
 
   return (
     <View style={[styles.stage, { paddingHorizontal: side, paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md }, wide ? styles.wide : styles.tall]}>
@@ -93,7 +92,7 @@ export function Ready({ stage, plan, access, halted, onAllow, onTap, onStart, on
           {label}
         </Copy>
         <Big lines={title} size={size} level={1} align={wide ? 'left' : 'center'} />
-        <Copy size={small ? 'body' : 'lead'} center={!wide} style={styles.how}>
+        <Copy size={low ? 'body' : 'lead'} center={!wide} style={styles.how}>
           {text}
         </Copy>
         <View style={[styles.actions, !wide && styles.stack]}>

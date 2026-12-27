@@ -73,7 +73,7 @@ export function WelcomeScreen() {
   const cap = Math.min((column / widthOf('EEWA')) * CAP_HEIGHT, 208 * CAP_HEIGHT, Math.max(room, 110) / LOGO_HEIGHT);
 
   return (
-    <View style={styles.screen}>
+    <View role="main" style={styles.screen}>
       {page === 'opening' ? null : <Fade hue={step?.hue ?? (page === 'who' ? 'sky' : 'sun')} />}
       <InFront>
         {step ? (
@@ -133,7 +133,7 @@ export function WelcomeScreen() {
           </ScrollView>
         )}
         {page === 'who' && !asked ? null : (
-          <View style={[styles.skip, { top: insets.top + space.sm }]}>
+          <View style={[styles.skip, { top: insets.top + space.sm, right: Math.max(insets.right, EDGE) }]}>
             <TextButton label="Skip" aria-label="Skip to the road" onPress={skip} />
           </View>
         )}
@@ -166,5 +166,5 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingVertical: space.sm },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(23, 19, 31, 0.22)' },
   dotOn: { width: 28, backgroundColor: color.ink },
-  skip: { position: 'absolute', right: EDGE, zIndex: 1 },
+  skip: { position: 'absolute', zIndex: 1 },
 });

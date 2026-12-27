@@ -1,6 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 
-import { color, font, type } from '@/theme/tokens.ts';
+import { color, font, TEXT_LIMIT, type } from '@/theme/tokens.ts';
 
 const LINE = { small: 18, body: 22, lead: 24, title: 26 } as const;
 
@@ -15,7 +15,7 @@ type Props = TextProps & {
 export function Copy({ size = 'body', weight = 'regular', tone = color.ink, center, style, ...rest }: Props) {
   return (
     <Text
-      maxFontSizeMultiplier={1.5}
+      maxFontSizeMultiplier={TEXT_LIMIT}
       {...rest}
       style={[{ fontFamily: font[weight], fontSize: type[size], lineHeight: LINE[size], color: tone }, center && { textAlign: 'center' }, style]}
     />

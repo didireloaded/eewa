@@ -10,11 +10,13 @@ import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useSpoken } from '@/components/status.tsx';
 import { holdUpright } from '@/lib/turn.ts';
 // Only pages ask for these, and pages are fetched too late for loadSaved to know about them.
 import '@/state/crowd.ts';
 import '@/state/opened.ts';
-import { loadSaved } from '@/state/saved.ts';
+import { loadSaved, saveTrouble } from '@/state/saved.ts';
+import { useStore } from '@/state/store.ts';
 import { color } from '@/theme/tokens.ts';
 
 export { Breakdown as ErrorBoundary } from '@/screens/breakdown.tsx';
@@ -32,6 +34,8 @@ export default function Root() {
   const [fonts, fontProblem] = useFonts({ Anton_400Regular, Figtree_400Regular, Figtree_600SemiBold, Figtree_700Bold });
   const [loaded, setLoaded] = useState(false);
   const ready = loaded && (fonts || fontProblem !== null);
+  // Several pages carry the notice, and it only has to be heard once.
+  useSpoken(useStore(saveTrouble) ? 'This phone is not saving' : '');
 
   useEffect(() => {
     void holdUpright();

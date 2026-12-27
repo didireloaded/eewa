@@ -9,6 +9,7 @@ import { Icon, type IconName } from './icon.tsx';
 import { Press } from './press.tsx';
 import { TextButton } from './buttons.tsx';
 import { Sticker } from './sticker.tsx';
+import { useTextScale } from '@/lib/room.ts';
 import { usePicked } from '@/state/library.ts';
 import { clearPicked } from '@/state/trip.ts';
 import { playTrip } from '@/state/go.ts';
@@ -46,8 +47,9 @@ const WITH_TRAY: readonly string[] = ['/', '/decks', '/categories'];
 
 /** Room to leave at the end of a page, so nothing hides behind the dock. */
 export const DOCK_SPACE = 136;
-/** And the extra that the trip tray takes once a deck is on it. */
-export const TRAY_SPACE = 80;
+const TRAY_SPACE = 80;
+/** And the extra that the trip tray takes once a deck is on it. Its lines break when text is large, and then it is taller. */
+export const useTraySpace = () => TRAY_SPACE * useTextScale();
 
 function Pair({ tabs, path }: { tabs: readonly Tab[]; path: string }) {
   return (
@@ -90,10 +92,8 @@ function TripTray() {
           ))}
         </View>
         <View style={styles.trayText}>
-          <Copy weight="heavy" numberOfLines={1}>
-            {count}
-          </Copy>
-          <Copy size="small" tone={color.inkSoft} numberOfLines={1}>
+          <Copy weight="heavy">{count}</Copy>
+          <Copy size="small" tone={color.inkSoft}>
             {decks.length === 1 ? 'Add another to mix them' : 'All mixed together'}
           </Copy>
         </View>
@@ -112,10 +112,10 @@ export function Dock() {
   const playLabel = picked > 0 ? `Play ${picked}` : 'Surprise me';
 
   return (
-    <View pointerEvents="box-none" style={styles.dock}>
+    <View role="navigation" pointerEvents="box-none" style={styles.dock}>
       <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.92)', '#FFFFFF']} locations={[0, 0.45, 1]} style={styles.mist} />
       {WITH_TRAY.includes(path) ? <TripTray /> : null}
-      <View role="navigation" style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12), transform: [{ scale }] }]}>
+      <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12), transform: [{ scale }] }]}>
         <Pair tabs={LEFT} path={path} />
         <Press
           role="button"
@@ -155,6 +155,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingLeft: space.lg,
     paddingRight: space.sm,
+    paddingVertical: space.sm,
     minHeight: TRAY_SPACE - space.lg,
     borderRadius: radius.card,
     backgroundColor: color.paper,
@@ -162,5 +163,5 @@ const styles = StyleSheet.create({
   },
   trayText: { flex: 1 },
   pile: { flexDirection: 'row', alignItems: 'center' },
-  overlap: { marginLeft: -12 },
+  overlap: { marginLeft: -24 },
 });

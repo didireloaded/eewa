@@ -32,6 +32,9 @@ export const radius = { field: 16, card: 28 } as const;
 
 export const type = { small: 13, body: 15, lead: 17, title: 20 } as const;
 
+/** As far as text grows with the setting of the phone. */
+export const TEXT_LIMIT = 1.5;
+
 export const font = {
   big: 'Anton_400Regular',
   regular: 'Figtree_400Regular',

@@ -31,6 +31,7 @@ export function wordKey(text: string): string {
 /** One clean line: no hidden control characters, nothing that turns the text around, and never half an emoji at the end. */
 export function tidy(raw: string, most: number): string {
   const line = raw
+    .replace(/[\u00ad\u200b\u2060\ufeff]+/g, '')
     .replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();

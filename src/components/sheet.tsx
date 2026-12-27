@@ -15,8 +15,8 @@ export function Sheet({ open, title, onClose, children }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   return (
-    <Cover open={open} onClose={onClose}>
-      <View role="dialog" aria-modal aria-label={title} style={[styles.card, { marginTop: insets.top, marginBottom: insets.bottom }]}>
+    <Cover open={open} title={title} onClose={onClose}>
+      <View style={[styles.card, { marginTop: insets.top, marginBottom: insets.bottom }]}>
         <View style={styles.head}>
           <Big lines={[title]} size={sizeFor([title], Math.min(width, PAGE) - 152, 32)} level={2} style={styles.title} />
           <RoundButton icon="close" label="Close" onPress={onClose} />

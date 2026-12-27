@@ -5,6 +5,7 @@ import { Big } from '@/components/big.tsx';
 import { Pill } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
 import { Sheet } from '@/components/sheet.tsx';
+import { Status } from '@/components/status.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { fitWord } from '@/game/fit.ts';
 import { deciderScore, leaders, ranked, total, type Match } from '@/game/match.ts';
@@ -46,9 +47,9 @@ export function ShareResult({ game }: { game: Match }) {
             <Card game={game} width={width} card={card} />
           </View>
           {state === 'failed' ? (
-            <Copy role="status" weight="heavy" center>
+            <Status weight="heavy" center>
               The picture could not be shared. A screenshot works too.
-            </Copy>
+            </Status>
           ) : null}
           <Pill label={state === 'busy' ? 'Making the picture' : 'Share this picture'} disabled={state === 'busy'} onPress={() => void share()} />
         </View>

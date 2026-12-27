@@ -15,11 +15,11 @@ export async function sharePicture(view: RefObject<ComponentRef<typeof View> | n
   if (navigator.canShare?.({ files: [file] }) && navigator.maxTouchPoints > 0) {
     try {
       await navigator.share({ files: [file] });
+      return true;
     } catch (e) {
-      // Closing the share sheet is not a mistake.
-      if (!(e instanceof DOMException && e.name === 'AbortError')) throw e;
+      // Closing the share sheet is not a mistake. Anything else is, such as Safari finding the tap too long ago.
+      if (e instanceof DOMException && e.name === 'AbortError') return true;
     }
-    return true;
   }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
-import { color, radius, space } from '@/theme/tokens.ts';
+import { color, radius, space, TEXT_LIMIT } from '@/theme/tokens.ts';
 
 /** A white text box whose edge turns dark while you type in it, on phones as well as in a browser. */
 export function Field({ style, onFocus, onBlur, ...input }: TextInputProps) {
   const [on, setOn] = useState(false);
   return (
     <TextInput
+      maxFontSizeMultiplier={TEXT_LIMIT}
       {...input}
       onFocus={(e) => {
         setOn(true);

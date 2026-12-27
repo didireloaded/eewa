@@ -24,6 +24,11 @@ test('text is cut between characters and loses its hidden marks', () => {
   assert.equal(tidy('ab\u{1f418}\u{1f418}', 3), 'ab\u{1f418}');
   assert.equal(tidy('Tate\u202e Buti\u0007 ', 20), 'Tate Buti');
   assert.equal(tidy(' \u200f ', 20), '');
+  // Websites hide these inside long words. They leave no gap behind.
+  assert.equal(tidy('\u200bOka\u200bhan\u00addja\u2060', 20), 'Okahandja');
+  assert.equal(tidy('\u200b', 20), '');
+  // Holds a family of emoji together, so it stays.
+  assert.equal(tidy('\u{1f468}\u200d\u{1f467}', 20), '\u{1f468}\u200d\u{1f467}');
 });
 
 test('typed words are cleaned and repeats dropped', () => {

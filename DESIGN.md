@@ -79,7 +79,9 @@ Shadow: one soft neutral shadow, only on things that sit above the page (dock, s
 - The page is never wider than 520, so on a tablet or a computer it stays a column. Rounds use the whole screen.
 - A round is always sideways. Phones turn the screen themselves. A phone browser held upright cannot, so there the picture is turned (`play/stage.tsx`).
 - Headings are sized to their longest line (`sizeFor`), so they never break in the middle on a 320 px phone.
-- On the road a phone narrower than 390 has no room for a town beside its plus. There the plus gets a line of its own, at the outer edge and away from the combi.
+- On the road a phone narrower than 390, or one with large text, has no room for a town beside its plus. There the plus gets a line of its own, at the outer edge and away from the combi.
+- Text follows the setting of the phone up to one and a half times. Where text needs the room, the picture beside it gets smaller. The big Anton words do not grow, they fill the width already.
+- The two pages with only one way out (Wrong turn, Flat tyre) share one layout, `dead-end.tsx`, that keeps the button in sight on a phone lying on its side.
 - One big word (Eewa, Aaye) may have a sticker standing in front of it. A line of two or more words never does: the sticker would hide a letter, so it stands below.
 - Checked at 320x568, 360x640, 390x844, 430x932, 768x1024, 1280x800, and sideways at 568x320 and 844x390. The road rows also at 344, 375, 402 and 412 wide. With a notch: 393x852 and 844x390, on 25 December 2026.
 
@@ -104,6 +106,8 @@ The owner's rule (25 December 2026): there is always some motion on screen. It o
 ## What the app asks of a phone
 
 Nothing. No account, no internet, no microphone, no storage permission, no background sound. Sharing a result opens the phone's own share sheet, which needs no permission. `app.json` switches off what the libraries would add by themselves. Only a browser on an iPhone has to ask before it can feel the tilt, and people can choose to tap instead.
+
+Teams, scores and decks stay on the phone. If its owner lets Android make backups, they are in that backup as well. An iPhone leaves them out, so decks of your own do not come along to a new iPhone.
 
 ## Rules that came from other players
 

@@ -20,7 +20,7 @@ type Card = {
 /** Asked before anything that cannot be undone. */
 export function Ask({ open, ...card }: Card & { open: boolean }) {
   return (
-    <Cover open={open} onClose={card.onNo}>
+    <Cover open={open} title={card.title.join(' ')} onClose={card.onNo}>
       <Question {...card} />
     </Cover>
   );
@@ -36,7 +36,7 @@ function Question({ title, text, yes, no, onYes, onNo }: Card) {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <View role="alertdialog" aria-modal aria-label={title.join(' ')} style={styles.card}>
+    <View style={styles.card}>
       <Big lines={title} size={40} level={2} />
       <Copy size="lead">{text}</Copy>
       <View style={styles.actions}>

@@ -12,6 +12,7 @@ import { Icon } from '@/components/icon.tsx';
 import { Page } from '@/components/page.tsx';
 import { Press } from '@/components/press.tsx';
 import { SaveNotice } from '@/components/save-notice.tsx';
+import { Status, useSpoken } from '@/components/status.tsx';
 import { goBack, TopBar } from '@/components/top-bar.tsx';
 import { deckProblems, MAX_NAME_LENGTH, MAX_WORDS, MIN_WORDS, readTypedWords } from '@/game/words.ts';
 import { play } from '@/state/go.ts';
@@ -28,6 +29,7 @@ export function DeckEditorScreen() {
   const [note, setNote] = useState('');
   const [gone, setGone] = useState<{ word: string; at: number } | null>(null);
   const [asking, setAsking] = useState(false);
+  useSpoken(gone ? `${gone.word} is out` : '');
 
   // Every change is kept straight away, so nobody loses words to a phone call.
   const change = (next: Partial<OwnDeck>) => {
@@ -133,9 +135,9 @@ export function DeckEditorScreen() {
           style={styles.words}
         />
         <View style={styles.addRow}>
-          <Copy role="status" weight="strong" style={styles.grow}>
+          <Status weight="strong" style={styles.grow}>
             {note}
-          </Copy>
+          </Status>
           <Pill label="Add to the deck" icon="plus" onPress={add} />
         </View>
       </View>

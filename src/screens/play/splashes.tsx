@@ -4,6 +4,7 @@ import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated
 import type { StageSize } from './stage.tsx';
 import { Big } from '@/components/big.tsx';
 import { Rings } from '@/components/rings.tsx';
+import { useSpoken } from '@/components/status.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { fitWord } from '@/game/fit.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
@@ -22,6 +23,7 @@ const POP = {
 
 /** One word that fills the screen, with whoever is saying it: Eewa, Aaye, Time up. */
 export function Splash({ stage, word, label, art, dark }: Props) {
+  useSpoken(label);
   const still = useReducedMotion();
   const { width, height, wide, insets } = stage;
   const side = Math.max(insets.left, insets.right, space.xxl);

@@ -73,6 +73,4 @@ export const STOPS: readonly Stop[] = [
   stop('say', 'Noordoewer', ['We', 'say'], 'The way we talk, from now now to tjaila.', 'bubbles', 4, 'coral', say),
 ];
 
-export const stopById = (id: string | undefined): Stop | undefined => STOPS.find((s) => s.id === id);
-
 export const titleOf = (s: Pick<Stop, 'id' | 'title'>): string => s.title.join(' ');

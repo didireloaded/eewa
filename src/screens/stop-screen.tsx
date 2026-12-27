@@ -20,7 +20,7 @@ import { unseenCount } from '@/game/bag.ts';
 import { sizeFor } from '@/game/fit.ts';
 import { useKeys } from '@/lib/keys.ts';
 import { useMouse } from '@/lib/pointer.ts';
-import { useSideways } from '@/lib/room.ts';
+import { useSideways, useTextScale } from '@/lib/room.ts';
 import { wordsLeft } from '@/screens/road/stop-row.tsx';
 import { useShelf } from '@/state/crowd.ts';
 import { play } from '@/state/go.ts';
@@ -60,6 +60,8 @@ function StopPager({ first, stops }: { first: number; stops: readonly Stop[] }) 
   const [index, setIndex] = useState(first);
   const stop = stops[index] ?? stops[0]!;
 
+  // Set once. A swipe changes the address and with it `first`, and a phone would jump there under the finger.
+  const [opening] = useState(() => ({ x: first * width, y: 0 }));
   // Opens on the right page, and stays on it when the window changes size.
   const page = useRef(first);
   useEffect(() => {
@@ -82,7 +84,7 @@ function StopPager({ first, stops }: { first: number; stops: readonly Stop[] }) 
   const tight = (sideways ? width * (1 - SPLIT) - side : width - EDGE * 2) < 320;
 
   return (
-    <View style={styles.screen}>
+    <View role="main" style={styles.screen}>
       <ScrollView
         ref={pager}
         horizontal
@@ -90,7 +92,7 @@ function StopPager({ first, stops }: { first: number; stops: readonly Stop[] }) 
         tabIndex={-1}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={32}
-        contentOffset={{ x: first * width, y: 0 }}
+        contentOffset={opening}
         onScroll={(e) => {
           // Measured against the content itself, because while a window is being
           // resized the pages can still have their old width.
@@ -159,8 +161,10 @@ function StopPage({ stop, width, height, top, foot, side, sideways, here }: Page
   const column = sideways ? width * (1 - SPLIT) - side - EDGE : Math.min(width, PAGE) - EDGE * 2;
   const tallest = sideways ? (height - top - foot - 92) / stop.title.length : height < 700 ? 60 : 96;
   const size = Math.max(32, sizeFor(stop.title, column, Math.min(96, Math.floor(tallest))));
-  const text = stop.title.length * size + 118;
-  const room = sideways ? height - space.lg * 2 : Math.max(150, height - top - foot - text - 40);
+  // Large text pushes the picture to be smaller, or its last lines would end up behind the speed signs.
+  const textScale = useTextScale();
+  const text = stop.title.length * size + 40 + 78 * textScale;
+  const room = sideways ? height - space.lg * 2 : Math.max(textScale > 1.2 ? 80 : 150, height - top - foot - text - 40);
   const natural = stickerSize(stop.art, { area: Math.min(300, column * 0.82) });
   const fit = Math.min(1, room / natural.height, (sideways ? width * SPLIT * 0.72 : column) / natural.width);
   const align = sideways ? 'left' : 'center';

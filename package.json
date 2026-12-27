@@ -9,10 +9,10 @@
   "scripts": {
     "start": "expo start --port 8085",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc.tsbuildinfo",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests plugins",
     "test": "node --no-warnings --test 'tests/*.test.ts'",
     "check": "npm run typecheck && npm run lint && npm test",
-    "build:web": "expo export --platform web --output-dir dist",
+    "build:web": "expo export --platform web --output-dir dist && node plugins/tighten.mjs dist",
     "test:screens": "node --no-warnings tests/browser/screens.mjs dist",
     "test:cards": "node --no-warnings tests/browser/cards.mjs dist 844x390 && node --no-warnings tests/browser/cards.mjs dist 568x320",
     "verify": "npm run check && npm run build:web && node --no-warnings tests/browser/all.mjs dist"

@@ -6,7 +6,12 @@ Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished brow
 | --- | --- |
 | Types, lint, 99 tests (`npm run check`) | PASS |
 | iPhone, Android and browser versions build | PASS |
-| Every screen and every kind of control, 176 steps (`npm run test:screens`) | PASS |
+| Every screen and every kind of control, 194 steps (`npm run test:screens`) | PASS |
+| 27 screens photographed and looked at, one by one: 390x844, 320x568, 844x390 and 820x1180, and with a pretend notch and bottom line at 393x852 and 852x393 | PASS after the repairs below |
+| The stop somebody has just picked stays above the trip tray, on four phone sizes, three of them with a pretend bottom line | PASS, at least 65 px clear |
+| axe 4.13, a scanner for accessibility mistakes, on 20 screens | PASS on 19. On a stop it says that the keyboard cannot reach the part that swipes. The arrow keys do that instead, see "Keyboard" |
+| Taps, keys, typing and going back at random, by eight pretend players: 1,842 moves | PASS, no crash, no dead end, nothing wider than the screen |
+| What was saved is broken or of the wrong kind | PASS: Eewa opens and a round can be played |
 | "Skip to the road" from Rules 48 times and "See who won" 44 times, on a slowed computer too: always the right page | PASS in the browser |
 | Checks on GitHub (`.github/workflows/checks.yml`) | NOT RUN. The first push on 27 December did not start them: GitHub reports a billing lock on the account |
 | Every card, played to the end in all 22 decks and 10 categories, as adults, 3,053 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 51 px high at the small size, no word twice, the right meaning under the word (20 px or more, clear of the clock and buttons) and again on the results | PASS |
@@ -15,21 +20,21 @@ Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished brow
 | Family: no After dark on the road or by its address, and a picked adult deck does not play. The marks themselves are tested in `tests/decks.test.ts` | PASS |
 | The nodding game with a pretend sensor (Android only) and by button | PASS in the browser. On a phone: NOT RUN |
 | The result as a picture: drawn and handed to the browser's share sheet | PASS in the browser. The phone version uses other code and is NOT RUN |
-| The new pages photographed at 390x844, 320x568 and 844x390 | PASS |
 | The combi driving at five window sizes: 60 frames a second, 95 of 100 frames within 16.8 ms, never off screen | PASS, measured before the evening of 26 December and not again since. On its side (844x390) it leaves the screen for 12 frames in one hard fling, accepted |
 | Reduced motion: no loop runs, the combi still follows the page | PASS |
 | Pages behind a round stand still | PASS in the browser, where they are not drawn at all. NOT RUN on a phone |
 | Typing in a deck of 200 words on a computer slowed down six times: 44 ms a letter | PASS |
-| Works with the security rule on: sound, own decks, results, live reload | PASS |
+| Works with the security rule on, and in its stricter form in the finished version: sound, own decks, results. Live reload with the rule for developing | PASS |
 | Nothing is asked from another address | PASS |
-| Phone build: no microphone, storage, activity or background sound, marked as a game for Android | PASS (read from the generated settings) |
-| Contrast: lowest text is 5.7 to 1 | PASS on 25 December, colours unchanged |
+| Phone build: no microphone, storage, activity or background sound, no connections without encryption, marked as a game for Android | PASS (read from the generated settings) |
+| Contrast: lowest text is 5.7 to 1 | PASS |
 | Real phone, tilt (the owner's own, model not noted) | PASS, reported by the owner on 25 December |
 | Real phone: sound, vibration, turning the screen, the new driving, speed | NOT RUN |
 | iPhone turned the other way round between two rounds | NOT RUN, needs a phone |
 | iOS Simulator (none installed), Android emulator (none installed) | NOT RUN |
 | VoiceOver and TalkBack | NOT RUN |
-| Text larger than 150% | NOT RUN |
+| Text at 115, 135 and 150%, on four phone sizes from 320x568 to 390x844 | PASS after the repairs below, in a copy of the browser version made for this, because a browser does not pass the setting of the phone on. On a phone: NOT RUN |
+| Text above 150% | Not offered. Text stops growing there, because small phones have no room left. The big words fill the screen already, and a browser can still enlarge the whole page |
 | Local words read by people who speak the languages | NOT RUN |
 
 ## Found and fixed on 27 December 2026
@@ -37,8 +42,20 @@ Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished brow
 - Saved decks and scores that the phone failed to read at the start were written over by the next change. Nothing is written over them now until they were read or set aside.
 - A word could still be dealt, and used up, in the moment after the time ran out, or after a pause at the very end.
 - Words typed but not added did not count towards the five a deck needs, so Play stayed away.
-- A stop could stay behind the bottom bar on a phone with a line at the bottom edge. Worked out from the sizes, NOT RUN on such a phone.
+- A stop could stay behind the bottom bar on a phone with a line at the bottom edge. Tried with a pretend line in the browser, NOT RUN on such a phone.
 - The server for the browser checks stopped on an address it could not read.
+
+In a last round over the whole app, the same day:
+
+- On a phone, a swipe to the next stop could make the page jump under the finger. It was told its opening place again with every stop. Read from the code of the phone version and tested in the browser, NOT RUN on a phone.
+- Sharing the result did nothing when Safari found the tap too long ago. The picture is saved instead.
+- The only button of Wrong turn and Flat tyre lay below the screen when a phone was held sideways in its browser, and the page did not scroll.
+- The trip tray cut its own words on phones narrower than 390.
+- With large text, half of Start was out of view, names on the road and in the tray were cut, the last lines of a stop ran into the dots, and text boxes grew without end.
+- Skip, in the opening, lay under the notch when a phone was held sideways in its browser.
+- Messages that appear by themselves ("Time up", "1 already in the deck") were not told to VoiceOver and TalkBack. Questions and lists that open over a page had no name, and pages had no parts to jump between. NOT RUN with either of the two.
+- Words copied from a website could bring hidden characters along, and then the same word counted twice.
+- The finished browser version still allowed code made out of text, which only live reload needs.
 
 ## Found and fixed on 26 December 2026
 
@@ -60,21 +77,23 @@ Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished brow
 - A mistyped 18+ mark would have let a card through to a family.
 - The browser checks could wait for hours after they had finished, for a helper program of Chrome.
 
-## Security (26 December 2026)
+## Security (27 December 2026)
 
-No secret, personal detail or network call was found in the app or in the history of this repository. Nothing leaves the phone. `npm audit` names two high and five moderate problems in building tools. None of that code is in the finished app, and the offered repair would put the app back to an old version of Expo, so do not run `npm audit fix --force`.
+No secret, personal detail or network call was found in the app or in the history of this repository. The app sends nothing. The phone itself may: if its owner lets Android make backups, saved teams and decks are in there. An iPhone leaves them out.
+
+`npm audit` names two high and five moderate problems in building tools. None of that code is in the browser, iPhone or Android version, and the offered repair would put the app back to an old version of Expo, so do not run `npm audit fix --force`.
 
 ## Delivery gate (antislop)
 
 **Hard gate**
 
 - R-02 PASS: no em dash in the app, its settings or its notes.
-- R-03 PASS: nothing overflows and no control is under 44 px on eleven pages at eight sizes. Names on the road are whole and clear of their button at nine widths, from 320 to 768.
+- R-03 PASS: nothing overflows and no control is under 44 px on eleven pages at eight sizes. The one button of a dead end is in sight on a phone lying on its side. Names on the road are whole and clear of their button at nine widths, from 320 to 768.
 - R-17, R-18, R-36 PASS: the only numbers are word counts from the decks. No reviews, users or claims.
 - R-23 PASS: the look follows the owner's two references. The owner chose the app icon, Tok winking, from three drawings on 25 December 2026. Looked at in iPhone, round, square and one-colour shapes; not yet on a real home screen.
 - R-24 PASS: all five dock items open a page.
 - R-25 PASS: ink on the five colours 6.3 to 12.0, white on ink 18.3, ink on the red screen 5.7.
-- R-26, R-35 PASS in Chrome: 176 steps, listed below. On a phone only the tilt has been tried.
+- R-26, R-35 PASS in Chrome: 194 steps, listed below. On a phone only the tilt has been tried.
 - R-27 PASS: first use, no decks yet, too few words, asking for motion, motion refused, paused, no words left, time up, wrong address, broken screen, phone not saving.
 - R-28 PASS: there is no FAQ.
 - R-32 PASS: see "Keyboard".
@@ -111,6 +130,26 @@ No secret, personal detail or network call was found in the app or in the histor
 
 ## Every step
 
+### Stop pages
+
+- PASS 30 seconds: 30
+- PASS 100 seconds: 100
+- PASS 120 seconds: 120
+- PASS 60 seconds: 60
+- PASS plus on and off: 0
+- PASS swiping goes one stop on: /stop/up-north
+- PASS the swipe leaves the opening position alone: 0
+- PASS Play opens that stop: /stop/up-north
+- PASS a stop that does not exist goes to the road: /
+- PASS no errors, and nothing asked from anywhere else: 52 requests
+
+### Categories
+
+- PASS all 10 open a round, and leaving returns: 10 opened
+- PASS every plus works, and Clear: 0
+- PASS back, opened from a link: /
+- PASS no errors, and nothing asked from anywhere else: 53 requests
+
 ### Own decks
 
 - PASS first deck, from the empty page: /deck/new
@@ -135,33 +174,32 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS a deck that does not exist opens an empty one: Nothing here yet
 - PASS no errors, and nothing asked from anywhere else: 49 requests
 
-### Wrong addresses
+### One card, two ways in
 
-- PASS unknown page: /
-- PASS /play with nothing to show: /
-- PASS /results with nothing to show: /
-- PASS no errors, and nothing asked from anywhere else: 80 requests
+- PASS a category leaves out what its stops have shown: Sho da
+- PASS and the stop knows it has been shown: All words seen
+- PASS no errors, and nothing asked from anywhere else: 48 requests
 
-### The nodding game
+### Family or adults
 
-- PASS with the phone: nod, look up, nod is a local: You nod like a local
-- PASS by button, one wrong, is a tourist: 2 out of 3
-- PASS Next goes on: Pick your animal
-- PASS no errors, and nothing asked from anywhere else: 57 requests
+- PASS somebody who had the app before is asked once: /
+- PASS a family has no After dark: /
+- PASS a picked deck for adults waits until adults play again: 21 decks
+- PASS it is remembered: family
+- PASS no errors, and nothing asked from anywhere else: 83 requests
 
-### Movement
+### The first time
 
-- PASS something moves on /: 5 loops
-- PASS something moves on /stop/december: 8 loops
-- PASS something moves on /categories: 10 loops
-- PASS something moves on /decks: 4 loops
-- PASS something moves on /teams: 2 loops
-- PASS something moves on /rules: 4 loops
-- PASS pages behind a round stand still: 4 on the round, 0 held behind it
-- PASS no errors, and nothing asked from anywhere else: 148 requests
+- PASS the opening comes first: EEWA
+- PASS the steps lead to the road: /
+- PASS it does not come back: /
+- PASS Rules shows it again, and Skip leaves: /
+- PASS Skip still asks who is playing: family
+- PASS no errors, and nothing asked from anywhere else: 112 requests
 
 ### Road and dock
 
+- PASS the page refuses code made out of text: false
 - PASS Settings and back: /
 - PASS all 22 stops open, and back returns: 22 opened
 - PASS every plus adds its deck: 22 decks on this trip
@@ -175,110 +213,12 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Back up to the start: at the top
 - PASS no errors, and nothing asked from anywhere else: 120 requests
 
-### A round by tapping
+### The nodding game
 
-- PASS two quick taps on Play open one round: 1 opened
-- PASS the lights, then a word: Oshakati Mambo
-- PASS right and pass: Grootman giving advice
-- PASS stop, and drive on to the same word: Grootman giving advice
-- PASS the speed sign stops the clock too: 58 seconds, standing still
-- PASS another app in front keeps it stopped: Roadblock
-- PASS End and score: 1 passed
-- PASS tapping a word switches it: Oshakati Mambo. The handshake in three parts. Right
-- PASS a word put away does not come back until it is let back: Grootman giving advice
-- PASS Play again: /play
-- PASS Leave, no score: /stop/kasi
-- PASS stopping the lights goes back to the start page: /stop/kasi
-- PASS the clock runs out and shows the results: /results
-- PASS no errors, and nothing asked from anywhere else: 46 requests
-
-### Names on the road
-
-- PASS 320 wide: all names whole and clear of the button
-- PASS 344 wide: all names whole and clear of the button
-- PASS 360 wide: all names whole and clear of the button
-- PASS 375 wide: all names whole and clear of the button
-- PASS 390 wide: all names whole and clear of the button
-- PASS 402 wide: all names whole and clear of the button
-- PASS 412 wide: all names whole and clear of the button
-- PASS 430 wide: all names whole and clear of the button
-- PASS 768 wide: all names whole and clear of the button
-- PASS no errors, and nothing asked from anywhere else: 814 requests
-
-### Stop pages
-
-- PASS 30 seconds: 30
-- PASS 100 seconds: 100
-- PASS 120 seconds: 120
-- PASS 60 seconds: 60
-- PASS plus on and off: 0
-- PASS swiping goes one stop on: /stop/up-north
-- PASS Play opens that stop: /stop/up-north
-- PASS a stop that does not exist goes to the road: /
-- PASS no errors, and nothing asked from anywhere else: 52 requests
-
-### One card, two ways in
-
-- PASS a category leaves out what its stops have shown: Sho da
-- PASS and the stop knows it has been shown: All words seen
-- PASS no errors, and nothing asked from anywhere else: 48 requests
-
-### The first time
-
-- PASS the opening comes first: EEWA
-- PASS the steps lead to the road: /
-- PASS it does not come back: /
-- PASS Rules shows it again, and Skip leaves: /
-- PASS Skip still asks who is playing: family
-- PASS no errors, and nothing asked from anywhere else: 112 requests
-
-### A full phone
-
-- PASS silent while saving works: false
-- PASS says so, and the switch still works: false to true
-- PASS gone after the next save that works: gone
-- PASS no errors, and nothing asked from anywhere else: 24 requests
-
-### Movement switched off
-
-- PASS nothing loops on /: 0 loops
-- PASS nothing loops on /stop/december: 0 loops
-- PASS nothing loops on /categories: 0 loops
-- PASS nothing loops on /teams: 0 loops
-- PASS nothing loops on /rules: 0 loops
-- PASS the combi still follows the road: /stop/coast
-- PASS no errors, and nothing asked from anywhere else: 130 requests
-
-### A round by nodding
-
-- PASS starts by itself on the forehead: The plug
-- PASS nod is right: 1 right
-- PASS look up passes: 1 right
-- PASS staying down counts once: 2 right
-- PASS leaving: /stop/kasi
-- PASS lights put out by hand stay out until the phone was lowered: Atata, is that true
-- PASS practice on the rules page is silent during a round: no answer heard
-- PASS no errors, and nothing asked from anywhere else: 61 requests
-
-### Every page at every size
-
-- PASS 320x568: 11 pages
-- PASS 360x640: 11 pages
-- PASS 390x844: 11 pages
-- PASS 430x932: 11 pages
-- PASS 568x320: 11 pages
-- PASS 844x390: 11 pages
-- PASS 768x1024: 11 pages
-- PASS 1280x800: 11 pages
-- PASS no errors, and nothing asked from anywhere else: 1497 requests
-
-### Family or adults
-
-- PASS somebody who had the app before is asked once: /
-- PASS a family has no After dark: /
-- PASS a picked deck for adults waits until adults play again: 21 decks
-- PASS it is remembered: family
-- PASS no errors, and nothing asked from anywhere else: 83 requests
+- PASS with the phone: nod, look up, nod is a local: You nod like a local
+- PASS by button, one wrong, is a tourist: 2 out of 3
+- PASS Next goes on: Pick your animal
+- PASS no errors, and nothing asked from anywhere else: 57 requests
 
 ### Rules and settings
 
@@ -298,17 +238,71 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Back: /rules
 - PASS no errors, and nothing asked from anywhere else: 40 requests
 
-### Categories
+### Wrong addresses
 
-- PASS all 10 open a round, and leaving returns: 10 opened
-- PASS every plus works, and Clear: 0
-- PASS back, opened from a link: /
+- PASS unknown page: /
+- PASS with the phone on its side, the way back is in sight: from 269 to 325 in a window of 390
+- PASS /play with nothing to show: /
+- PASS /results with nothing to show: /
+- PASS no errors, and nothing asked from anywhere else: 109 requests
+
+### A screen that breaks
+
+- PASS says so instead of going blank: This screen stopped working
+- PASS with the phone on its side, the way back is in sight: from 266 to 322 in a window of 390
+- PASS it leads to the road, also while that screen is still broken: Pick a stop
+- PASS and so does a round that breaks: Pick a stop
+- PASS no errors, and nothing asked from anywhere else: 65 requests
+
+### Every width of the trip tray
+
+- PASS 320 wide, one to three decks: every line whole
+- PASS 360 wide, one to three decks: every line whole
+- PASS 375 wide, one to three decks: every line whole
+- PASS 390 wide, one to three decks: every line whole
+- PASS no errors, and nothing asked from anywhere else: 88 requests
+
+### A round by nodding
+
+- PASS starts by itself on the forehead: Chommie who only calls for money
+- PASS nod is right: 1 right
+- PASS look up passes: 1 right
+- PASS staying down counts once: 2 right
+- PASS leaving: /stop/kasi
+- PASS lights put out by hand stay out until the phone was lowered: Skinner at the washing line
+- PASS practice on the rules page is silent during a round: no answer heard
+- PASS no errors, and nothing asked from anywhere else: 61 requests
+
+### A full phone
+
+- PASS silent while saving works: false
+- PASS says so, and the switch still works: false to true
+- PASS gone after the next save that works: gone
+- PASS no errors, and nothing asked from anywhere else: 29 requests
+
+### Saving switched off
+
+- PASS opens like the first time: Pick a stop
+- PASS the road says so: This phone is not saving
+- PASS a round counts all the same: 1 right
 - PASS no errors, and nothing asked from anywhere else: 53 requests
 
-### Sound
+### A round by tapping
 
-- PASS lights and answers are heard: 4 played
-- PASS no errors, and nothing asked from anywhere else: 31 requests
+- PASS two quick taps on Play open one round: 1 opened
+- PASS the lights, then a word: Shimaliwa is finished
+- PASS right and pass: Sies, who did that
+- PASS stop, and drive on to the same word: Sies, who did that
+- PASS the speed sign stops the clock too: 59 seconds, standing still
+- PASS another app in front keeps it stopped: Roadblock
+- PASS End and score: 1 passed
+- PASS tapping a word switches it: Shimaliwa is finished. Shimaliwa is money. Right
+- PASS a word put away does not come back until it is let back: Sies, who did that
+- PASS Play again: /play
+- PASS Leave, no score: /stop/kasi
+- PASS stopping the lights goes back to the start page: /stop/kasi
+- PASS the clock runs out and shows the results: /results
+- PASS no errors, and nothing asked from anywhere else: 42 requests
 
 ### Keyboard
 
@@ -318,16 +312,26 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Escape closes a question: opens on the safe button, closes
 - PASS no errors, and nothing asked from anywhere else: 50 requests
 
-### A round by nodding, iPhone
+### Movement switched off
 
-- PASS starts by itself on the forehead: Chommie who only calls for money
-- PASS nod is right: 1 right
-- PASS look up passes: 1 right
-- PASS staying down counts once: 2 right
-- PASS leaving: /stop/kasi
-- PASS lights put out by hand stay out until the phone was lowered: Voetsek, dog
-- PASS practice on the rules page is silent during a round: no answer heard
-- PASS no errors, and nothing asked from anywhere else: 61 requests
+- PASS nothing loops on /: 0 loops
+- PASS nothing loops on /stop/december: 0 loops
+- PASS nothing loops on /categories: 0 loops
+- PASS nothing loops on /teams: 0 loops
+- PASS nothing loops on /rules: 0 loops
+- PASS the combi still follows the road: /stop/coast
+- PASS no errors, and nothing asked from anywhere else: 140 requests
+
+### Movement
+
+- PASS something moves on /: 5 loops
+- PASS something moves on /stop/december: 8 loops
+- PASS something moves on /categories: 10 loops
+- PASS something moves on /decks: 4 loops
+- PASS something moves on /teams: 2 loops
+- PASS something moves on /rules: 4 loops
+- PASS pages behind a round stand still: 4 on the round, 0 held behind it
+- PASS no errors, and nothing asked from anywhere else: 159 requests
 
 ### Teams, a whole match
 
@@ -345,25 +349,49 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS second turn, one word switched afterwards: See who won
 - PASS a draw: draw
 - PASS the result can be shared as a picture: 239 kB
+- PASS a browser that refuses to share saves the picture instead: eewa-result.png
 - PASS tie-breaker: 30 seconds each, then a winner: Ouma and co wins
 - PASS Rematch starts at nothing: 0,0
 - PASS End the match goes back to choosing teams: Who plays
-- PASS no errors, and nothing asked from anywhere else: 251 requests
+- PASS no errors, and nothing asked from anywhere else: 322 requests
 
-## From 25 December 2026, not repeated
+### Sound
 
-Also checked then: a notch at 393x852 and 844x390.
+- PASS lights and answers are heard: 4 played
+- PASS no errors, and nothing asked from anywhere else: 31 requests
 
-### Production build, a screen that breaks
+### A round by nodding, iPhone
 
-- PASS A screen that breaks shows Flat tyre: Flat tyre, decks and scores are safe
-- PASS Back to the road, even while that screen is still broken: the road, with all 17 stops
-- PASS A broken round also ends on the road: back on the road
-- PASS Afterwards everything works again: /stop/padkos
-- PASS console: no errors or warnings
+- PASS starts by itself on the forehead: Gatvol of the queue
+- PASS nod is right: 1 right
+- PASS look up passes: 1 right
+- PASS staying down counts once: 2 right
+- PASS leaving: /stop/kasi
+- PASS lights put out by hand stay out until the phone was lowered: A tiger for the taxi
+- PASS practice on the rules page is silent during a round: no answer heard
+- PASS no errors, and nothing asked from anywhere else: 61 requests
 
-### Production build, storage switched off in the browser
+### Names on the road
 
-- PASS Storage switched off in the browser: the road still opens and says it cannot save: This phone is not saving
-- PASS and a round can still be played: /results, 2 right
-- PASS console: no errors or warnings
+- PASS 320 wide: all names whole and clear of the button
+- PASS 344 wide: all names whole and clear of the button
+- PASS 360 wide: all names whole and clear of the button
+- PASS 375 wide: all names whole and clear of the button
+- PASS 390 wide: all names whole and clear of the button
+- PASS 402 wide: all names whole and clear of the button
+- PASS 412 wide: all names whole and clear of the button
+- PASS 430 wide: all names whole and clear of the button
+- PASS 768 wide: all names whole and clear of the button
+- PASS no errors, and nothing asked from anywhere else: 999 requests
+
+### Every page at every size
+
+- PASS 320x568: 11 pages
+- PASS 360x640: 11 pages
+- PASS 390x844: 11 pages
+- PASS 430x932: 11 pages
+- PASS 568x320: 11 pages
+- PASS 844x390: 11 pages
+- PASS 768x1024: 11 pages
+- PASS 1280x800: 11 pages
+- PASS no errors, and nothing asked from anywhere else: 1530 requests

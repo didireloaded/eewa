@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { CATEGORIES, categoryById, PICKS } from '../src/data/categories.ts';
-import { STOPS, stopById } from '../src/data/stops.ts';
+import { CATEGORIES, PICKS } from '../src/data/categories.ts';
+import { STOPS } from '../src/data/stops.ts';
 import { drawWord, type Seen } from '../src/game/bag.ts';
 import { wordKey } from '../src/game/words.ts';
 
@@ -21,7 +21,7 @@ test('every card a category names exists on the road', () => {
 
 test('leaving a card out only makes sense when its deck is in', () => {
   const pointless = Object.entries(PICKS).flatMap(([id, p]) => {
-    const whole = new Set((p.decks ?? []).flatMap((d) => stopById(d)?.words.map((w) => w.id) ?? []));
+    const whole = new Set(STOPS.filter((s) => p.decks?.includes(s.id)).flatMap((s) => s.words.map((w) => w.id)));
     return [
       ...(p.not ?? []).filter((t) => !whole.has(wordKey(t))).map((t) => `${id} leaves out ${t}`),
       ...(p.also ?? []).filter((t) => whole.has(wordKey(t))).map((t) => `${id} adds ${t} twice`),
@@ -39,10 +39,8 @@ test('a category uses the very same cards, each once', () => {
 });
 
 test('a category never takes the name of a stop', () => {
-  for (const c of CATEGORIES) {
-    assert.equal(stopById(c.id), undefined, c.id);
-    assert.equal(categoryById(c.id), c);
-  }
+  const ids = [...CATEGORIES, ...STOPS].map((d) => d.id);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test('mixing a category with others never shows a card twice in a round', () => {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="referrer" content="no-referrer" />
-    <!-- Nothing may be loaded from or sent to another site. 'unsafe-eval' is only for live reload while developing. -->
+    <!-- Nothing may be loaded from or sent to another site. 'unsafe-eval' is only for live reload, and plugins/tighten.mjs takes it out of the finished version. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'"

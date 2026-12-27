@@ -13,9 +13,11 @@ Read `README.md`, then `DESIGN.md` before touching a screen. The owner chose the
 - `src/lib/share-picture` has a phone and a browser version. `react-native-view-shot` must not reach the browser version.
 - A page behind a round must stand still. `Page`, the road and the stops wrap their contents in `InFront` (`src/components/front.tsx`), and stickers and rings listen to it.
 - Something new saved on the phone has to be registered before `loadSaved` runs. If only one page uses it, import its file in `_layout.tsx`, as `opened.ts` is.
-- The browser version may not load anything from another address or run a script inside the page. The rule is in `public/index.html`.
+- The browser version may not load anything from another address or run a script inside the page. The rule is in `public/index.html`, and `plugins/tighten.mjs` makes it stricter at the end of `npm run build:web`.
 - `useKeys` listens only on the screen that is on top. Keep it that way, or Escape in a round leaves the round.
 - Adding a library can add phone permissions. Look with `npx expo config --type introspect`.
+- A message that appears by itself goes through `Status` or `useSpoken` (`src/components/status.tsx`). Without it VoiceOver and TalkBack say nothing.
+- Text grows up to `TEXT_LIMIT`. A layout that counts on the height of text uses `useTextScale()` from `src/lib/room.ts`. A browser always reports 1, so there the effect cannot be seen.
 - The owner wants some motion on every screen. Give a new sticker its own line in `src/components/moves.ts` and use `alive`. Read `WORDS.md` before adding words.
 - Text for people: plain words, no em dashes, no exclamation marks, no emoji. Local words get a one-line meaning.
 - Added or removed cards? The counts in `README.md` have to follow, and a test says so.

@@ -42,11 +42,11 @@ export function Countdown({ stage, tilting, onGo, onStop }: Props) {
   return (
     <View style={styles.fill}>
       <View role="timer" aria-live="polite" aria-label={`Starting, ${['red', 'amber', 'green'][light]} light`} style={styles.fill}>
-      <Rings size={size * 1.2} />
-      {/* All three stay mounted, so a light never blinks while its picture loads. */}
-      {LIGHTS.map((name, i) => (
-        <Sticker key={name} name={name} height={size} style={[styles.light, i !== light && styles.off]} />
-      ))}
+        <Rings size={size * 1.2} />
+        {/* All three stay mounted, so a light never blinks while its picture loads. */}
+        {LIGHTS.map((name, i) => (
+          <Sticker key={name} name={name} height={size} style={[styles.light, i !== light && styles.off]} />
+        ))}
       </View>
       <View style={[styles.stop, { left: Math.max(stage.insets.left, stage.insets.right, space.xxl), top: stage.insets.top + space.md }]}>
         <RoundButton icon="close" label="Stop this round" onPress={onStop} />

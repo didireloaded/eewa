@@ -5,6 +5,7 @@ import { useSharedValue, withTiming } from 'react-native-reanimated';
 import { EASE, PracticePhone, TIP, useNods } from './practice-phone.tsx';
 import { Pill, TextButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
+import { Status } from '@/components/status.tsx';
 import type { Verdict } from '@/game/round.ts';
 import { buzz } from '@/lib/buzz.ts';
 import { askForMotion, type MotionAccess } from '@/lib/gravity';
@@ -57,13 +58,13 @@ export function TiltPractice() {
         </View>
       </View>
       {live === 'ready' ? (
-        <Copy role="status" weight="strong" center>
+        <Status weight="strong" center>
           Hold the phone upright and tip it. The picture follows you.
-        </Copy>
+        </Status>
       ) : live === 'missing' || live === 'denied' ? (
-        <Copy role="status" center tone={color.inkSoft}>
+        <Status center tone={color.inkSoft}>
           {live === 'missing' ? 'This device cannot feel movement, so rounds are played by tapping.' : 'Motion is switched off for this browser, so rounds are played by tapping.'}
-        </Copy>
+        </Status>
       ) : (
         <TextButton label="Practise with this phone" onPress={() => void askForMotion().then(setLive)} />
       )}

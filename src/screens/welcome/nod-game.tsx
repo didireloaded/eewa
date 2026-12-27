@@ -4,7 +4,7 @@ import { useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Big } from '@/components/big.tsx';
 import { Pill, TextButton } from '@/components/buttons.tsx';
-import { Copy } from '@/components/copy.tsx';
+import { Status } from '@/components/status.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { sizeFor } from '@/game/fit.ts';
 import type { Verdict } from '@/game/round.ts';
@@ -100,9 +100,9 @@ export function NodGame({ onNext }: { onNext: () => void }) {
           <Sticker name={local ? 'tok-cheer' : 'tok-nope'} alive area={low ? 104 : 148} />
         </View>
         <Big lines={title} size={sizeFor(title, column, 64)} align="center" level={1} />
-        <Copy role="status" size="lead" center>
+        <Status size="lead" center>
           {local ? 'Three out of three. Tok is impressed.' : `${game.good} out of ${CALLS.length}. Tok has seen worse at the airport.`}
-        </Copy>
+        </Status>
         <Pill label="Next" onPress={onNext} />
         <TextButton label="Once more" onPress={() => void start()} />
       </View>
@@ -129,9 +129,9 @@ export function NodGame({ onNext }: { onNext: () => void }) {
       {low && game.step !== 'before' ? null : <Big lines={title} size={sizeFor(title, column, low ? 48 : 64)} align="center" level={1} />}
       {height < 420 && game.step === 'before' ? null : <PracticePhone angle={angle} said={game.step === 'said' ? game.said : null} word={call?.word ?? 'Toktokkie'} />}
       <View style={styles.cue}>
-        <Copy role="status" size="lead" weight={call ? 'heavy' : 'regular'} center>
+        <Status size="lead" weight={call ? 'heavy' : 'regular'} center>
           {cue}
-        </Copy>
+        </Status>
       </View>
       {game.step === 'before' ? (
         <>

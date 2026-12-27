@@ -29,7 +29,7 @@ npm start
 | `src/screens`, `src/components` | What people see |
 | `src/theme` | Colours, sizes, pictures |
 | `assets/logo` | The logo, on nothing and on yellow. Made by `art/logo.py` |
-| `plugins` | One setting for Android that Expo has no name for |
+| `plugins` | One setting for Android that Expo has no name for, and the step that makes the security rule of the finished browser version stricter |
 | `tests/browser` | The browser checks and the small driver behind them |
 | `art` | Blender and Python files that make the stickers, sounds and icon |
 | `WORDS.md` | Where the words come from and which ones a speaker should check |
@@ -46,7 +46,11 @@ npm start
 
 - Choose the app identifiers. They cannot be changed after the first upload.
 - Answer the age rating questions with the adults' deck in mind (drinking, sex, coarse humour). It will probably raise the rating.
-- Signing and build numbers (`eas.json`), a privacy page and the store pages.
+- Signing and build numbers (`eas.json`). The Android project that Expo makes signs with a test key, which a store refuses.
+- The store pages, with an address for support and a privacy page. Apple wants that privacy page to be reachable from inside the app too.
+- Some cards name real people. Have a reason ready in case a reviewer asks, and read those cards again shortly before.
+- Decide about `requireFullScreen` in `app.json`. It keeps a round sideways, but on an iPad with several windows or a folding iPhone the app can get black edges.
+- Try it on a real iPhone, iPad and Android phone, with VoiceOver and TalkBack too.
 - Android asks for INTERNET and ACCESS_NETWORK_STATE because the libraries do. The app uses neither. Block both for the store build only: a development build needs them to reach this computer.
 - Put the notices from `THIRD-PARTY.md` inside the app.
-- For a public website, let the host send the security rule from `public/index.html` as a header, without `'unsafe-eval'` and with `frame-ancestors 'none'`.
+- For a public website, let the host send the security rule from `dist/index.html` as a header too, with `frame-ancestors 'none'` added. A page cannot set that part for itself.

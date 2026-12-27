@@ -12,6 +12,7 @@ import { Page } from '@/components/page.tsx';
 import { Press } from '@/components/press.tsx';
 import { Rings } from '@/components/rings.tsx';
 import { SaveNotice } from '@/components/save-notice.tsx';
+import { Status } from '@/components/status.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { fitWord, sizeFor } from '@/game/fit.ts';
 import { DECIDER_SECONDS, deciderScore, isFinished, leaders, MAX_TEAM_NAME, MAX_TEAMS, newMatch, ranked, rematch, ROUND_CHOICES, startDecider, TEAM_IDS, TEAM_NAMES, teamUp, total, turnName, type Match, type TeamId } from '@/game/match.ts';
@@ -25,7 +26,7 @@ import { ownDecks } from '@/state/own-decks.ts';
 import { useStore } from '@/state/store.ts';
 import { lineup, match } from '@/state/teams.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
-import { color, font, radius, space, TARGET } from '@/theme/tokens.ts';
+import { color, font, radius, space, TARGET, TEXT_LIMIT } from '@/theme/tokens.ts';
 
 export function TeamsScreen() {
   const game = useStore(match);
@@ -73,6 +74,7 @@ function Lineup() {
                 onFocus={() => setNaming(id)}
                 onBlur={() => setNaming(null)}
                 selectTextOnFocus
+                maxFontSizeMultiplier={TEXT_LIMIT}
                 maxLength={MAX_TEAM_NAME}
                 autoCorrect={false}
                 returnKeyType="done"
@@ -98,7 +100,7 @@ function Lineup() {
               <View style={styles.spot}>
                 <Sticker name={id} area={52} />
               </View>
-              <Copy size="small" weight="strong" center numberOfLines={1}>
+              <Copy size="small" weight="strong" center numberOfLines={1} maxFontSizeMultiplier={1.3}>
                 {nameOf(id)}
               </Copy>
             </Press>
@@ -106,9 +108,9 @@ function Lineup() {
         </View>
       </View>
       {note ? (
-        <Copy role="status" weight="heavy">
+        <Status weight="heavy">
           {note}
-        </Copy>
+        </Status>
       ) : null}
       <View style={styles.rounds}>
         <Copy size="lead" weight="heavy">

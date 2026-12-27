@@ -3,10 +3,12 @@ import { Modal, StyleSheet, View } from 'react-native';
 
 import { space } from '@/theme/tokens.ts';
 
+type Props = { open: boolean; title: string; onClose: () => void; children: ReactNode };
+
 /** Lies over the page while something is asked or picked. Tapping beside the card closes it. */
-export function Cover({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+export function Cover({ open, title, onClose, children }: Props) {
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+    <Modal aria-label={title} visible={open} transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <View style={styles.shade}>
         {/* It is not a button, so the keyboard skips it. */}
         <View aria-hidden onStartShouldSetResponder={() => true} onResponderRelease={onClose} style={StyleSheet.absoluteFill} />

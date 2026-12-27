@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Beside, isSmall, type StageSize } from './stage.tsx';
+import { Beside, type StageSize } from './stage.tsx';
 import { Big } from '@/components/big.tsx';
 import { Pill, TextButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
@@ -14,20 +14,20 @@ const TITLE = ['Roadblock'];
 type Props = { stage: StageSize; left: number; onResume: () => void; onEnd: () => void; onLeave: () => void };
 
 export function Roadblock({ stage, left, onResume, onEnd, onLeave }: Props) {
-  const { width, height, wide, insets } = stage;
+  const { width, height, wide, low, insets } = stage;
   const side = Math.max(insets.left, insets.right, space.xxl);
   const art = stickerSize('stop', { height: wide ? Math.min(height * 0.76, 400) : Math.min(height * 0.36, 320) });
   const column = wide ? width - side * 2 - art.width * 1.6 : width - side * 2;
 
   return (
-    <View role="dialog" aria-label="Paused" style={[styles.fill, wide ? styles.wide : styles.tall, { paddingHorizontal: side }]}>
+    <View role="dialog" aria-label="Paused" style={[styles.fill, wide ? styles.wide : styles.tall, { paddingHorizontal: side, paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md }]}>
       <View style={[styles.art, { width: art.width * (wide ? 1.4 : 1), height: art.height }]}>
         <Rings size={art.height * 1.2} />
         <Sticker name="stop" alive height={art.height} lean={-4} />
       </View>
       <Beside stage={stage}>
         <Big lines={TITLE} size={sizeFor(TITLE, column, 112)} level={1} align={wide ? 'left' : 'center'} />
-        <Copy size={isSmall(stage) ? 'body' : 'lead'} center={!wide}>
+        <Copy size={low ? 'body' : 'lead'} center={!wide}>
           The clock is stopped with {left} {left === 1 ? 'second' : 'seconds'} left. The robot counts you in again.
         </Copy>
         <View style={[styles.actions, !wide && styles.stack]}>

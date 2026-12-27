@@ -39,6 +39,12 @@ const nextWord = (page, last) => page.until((was) => {
 }, last ?? null);
 const scores = (page) => page.run(() => [...document.querySelectorAll('[role=listitem][aria-label*=" points"]')].map((e) => e.getAttribute('aria-label').replace(/^.*?, (?=\d+ points)/, '')));
 /** A closing card puts the page back where it was, so nothing can be scrolled to until it is gone. */
+/** Waits until a button can be seen whole, without scrolling. */
+const inSight = (page, label) =>
+  page.until((want) => {
+    const r = [...document.querySelectorAll('[role=button],button')].find((e) => e.innerText.trim() === want)?.getBoundingClientRect();
+    return r && r.top >= 0 && r.bottom <= innerHeight && `from ${Math.round(r.top)} to ${Math.round(r.bottom)} in a window of ${innerHeight}`;
+  }, label);
 const cardGone = async (page) => {
   await page.until(() => !document.querySelector('[role=dialog]'));
   await nap(400);
@@ -52,6 +58,7 @@ const hold = async (page, how) => {
 const AREAS = {
   async 'Road and dock'(page, step) {
     await page.go(page.home);
+    await step('the page refuses code made out of text', async () => same(await page.run(() => document.querySelector('meta[http-equiv]').content.includes('unsafe-eval')), false, "'unsafe-eval'"));
     await step('Settings and back', async () => { await page.press('Settings'); await arrive(page, '/settings'); await page.press('Back'); return arrive(page, '/'); });
     await step(`all ${STOPS.length} stops open, and back returns`, async () => {
       for (const s of STOPS) {
@@ -119,6 +126,14 @@ const AREAS = {
       for (const point of line.slice(1)) { await page.call('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] }); await nap(12); }
       await page.call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       return arrive(page, `/stop/${STOPS[1].id}`);
+    });
+    await step('the swipe leaves the opening position alone', async () => {
+      // Phones jump to a new contentOffset at once, also under a finger. A browser takes no notice of it, so it is read out of React.
+      const from = await page.run((name) => {
+        const title = document.querySelector(`h1[aria-label="${name}"]`);
+        for (let part = title[Object.keys(title).find((k) => k.startsWith('__reactFiber$'))]; part; part = part.return) if (part.memoizedProps?.contentOffset) return part.memoizedProps.contentOffset.x;
+      }, STOP_NAMES[1]);
+      return same(from, 0, 'opening position');
     });
     await step('Play opens that stop', async () => {
       await page.press(`Play ${STOP_NAMES[1]}`);
@@ -387,6 +402,16 @@ const AREAS = {
       await page.press('Close');
       return `${Math.round(size / 1000)} kB`;
     });
+    await step('a browser that refuses to share saves the picture instead', async () => {
+      // Safari refuses when drawing the picture took too long after the tap.
+      await page.run(() => { navigator.share = async () => { throw new DOMException('Too late', 'NotAllowedError'); }; HTMLAnchorElement.prototype.click = function () { window.file = this.download; }; });
+      await page.press('Share the result');
+      await page.press('Share this picture');
+      const file = await page.until(() => window.file ?? (document.body.innerText.includes('could not be shared') && 'nothing'));
+      await page.run(() => void delete HTMLAnchorElement.prototype.click);
+      await page.press('Close');
+      return same(file, 'eewa-result.png', 'saved file');
+    });
     await step('tie-breaker: 30 seconds each, then a winner', async () => {
       await page.press('Play the tie-breaker');
       await says(page, 'Tie-breaker, 30 seconds');
@@ -539,7 +564,39 @@ const AREAS = {
 
   async 'Wrong addresses'(page, step) {
     await step('unknown page', async () => { await page.go(`${page.home}/swakop-pier`); await says(page, 'There is nothing on this road'); await page.press('Back to the B1'); return arrive(page, '/'); });
+    await step('with the phone on its side, the way back is in sight', async () => { await page.size(SIDEWAYS.width, SIDEWAYS.height); await page.go(`${page.home}/swakop-pier`); return inSight(page, 'Back to the B1'); });
     for (const path of ['/play', '/results']) await step(`${path} with nothing to show`, async () => { await page.go(page.home + path); return arrive(page, '/'); });
+  },
+
+  async 'A screen that breaks'(page, step) {
+    const broken = () => page.run(() => { window.broken = true; });
+    const leave = async () => { await page.press('Back to the road'); return says(page, 'Pick a stop'); };
+    await page.go(page.home);
+    await step('says so instead of going blank', async () => { await broken(); await page.press(`${STOP_NAMES[0]}, `); return says(page, 'This screen stopped working'); });
+    await step('with the phone on its side, the way back is in sight', async () => { await page.size(SIDEWAYS.width, SIDEWAYS.height); return inSight(page, 'Back to the road'); });
+    await step('it leads to the road, also while that screen is still broken', leave);
+    await step('and so does a round that breaks', async () => { await page.go(`${page.home}/stop/kasi`); await broken(); await page.press('Play '); await says(page, 'This screen stopped working'); return leave(); });
+    // The browser is right to report what was broken on purpose.
+    page.logs = page.logs.filter((l) => !l.includes('broken on purpose'));
+    page.errors = page.errors.filter((e) => !e.includes('broken on purpose'));
+  },
+
+  async 'Every width of the trip tray'(page, step) {
+    for (const width of [320, 360, 375, 390]) {
+      await step(`${width} wide, one to three decks`, async () => {
+        await page.size(width, 740);
+        await page.go(`${page.home}/categories`);
+        const cut = [];
+        for (const picked of [1, 2, 3]) {
+          await page.press('Add ');
+          await says(page, `${picked} deck`);
+          cut.push(...(await page.run(() => [...document.querySelectorAll('[role=navigation] div')].filter((e) => !e.children.length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))));
+        }
+        await page.press('Clear the trip');
+        same(cut, [], 'cut off');
+        return 'every line whole';
+      });
+    }
   },
 
   async 'A full phone'(page, step) {
@@ -548,6 +605,26 @@ const AREAS = {
     await step('silent while saving works', async () => same((await page.text()).includes('not saving'), false, 'notice'));
     await step('says so, and the switch still works', async () => { await page.press('Settings'); await full(true); const was = (await page.press('Vibration')).checked; await says(page, 'This phone is not saving'); return `${was} to ${(await page.seek('Vibration')).checked}`; });
     await step('gone after the next save that works', async () => { await full(false); await page.press('Vibration'); await page.until(() => !document.querySelector('#root').innerText.includes('not saving')); return 'gone'; });
+  },
+
+  async 'Saving switched off'(page, step) {
+    await page.go(page.home);
+    await step('opens like the first time', async () => { await page.press('Next'); await page.press('Adults, 18+'); await page.press('Skip'); return says(page, 'Pick a stop'); });
+    await step('the road says so', () => says(page, 'This phone is not saving'));
+    await step('a round counts all the same', async () => {
+      await page.press('Settings');
+      await page.press('Play by tapping');
+      await page.press('Back');
+      await page.press('Surprise stop');
+      await page.press('Start');
+      await nextWord(page);
+      await page.press('Eewa, right');
+      await nextWord(page);
+      await page.press('Stop this round');
+      await page.press('End and score');
+      await arrive(page, '/results');
+      return says(page, '1 right');
+    });
   },
 
   async 'Keyboard'(page, step) {
@@ -583,9 +660,9 @@ const AREAS = {
     await step('Escape closes a question', async () => {
       await page.go(`${page.home}/settings`);
       await page.press('Start all words over');
-      await page.until(() => document.activeElement.innerText.trim() === 'Leave them' && document.querySelector('[role=dialog]'));
+      await page.until(() => document.activeElement.innerText.trim() === 'Leave them' && document.querySelector('[role=dialog][aria-label]'));
       await page.key('Escape', 'Escape', 27);
-      await page.until(() => !document.querySelector('[role=alertdialog]'));
+      await page.until(() => !document.querySelector('[role=dialog]'));
       return 'opens on the safe button, closes';
     });
   },
@@ -691,6 +768,10 @@ const AREAS = {
 /** Counts what is played, and what the browser would not play. */
 const EARS = `{const play=HTMLMediaElement.prototype.play;window.plays=0;window.heard=[];window.refused=[];HTMLMediaElement.prototype.play=function(...a){window.plays++;window.heard.push(this.currentSrc||this.src);const p=play.apply(this,a);p?.catch((e)=>{if(e.name!=='AbortError')window.refused.push(String(e))});return p}}`;
 const FULL = `{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(...a){if(window.full)throw new DOMException('full','QuotaExceededError');return set.apply(this,a)}}`;
+/** What a browser does when its owner forbids websites to keep anything. */
+const OFF = `Object.defineProperty(window,'localStorage',{get(){throw new DOMException('off','SecurityError')}});`;
+/** Stops and rounds listen to the keyboard as soon as they open, so that is where one can be made to fail. */
+const BREAK = `{const on=window.addEventListener;window.addEventListener=function(type,...a){if(window.broken&&type==='keydown')throw new Error('broken on purpose');return on.call(this,type,...a)}}`;
 const SET_UP = {
   'The first time': { ...UPRIGHT, storage: { 'eewa/1/settings': SETTINGS } },
   'One card, two ways in': { ...SIDEWAYS, storage: store({ seen: CATEGORIES[0].words.slice(1).map((w) => w.id) }) },
@@ -701,7 +782,9 @@ const SET_UP = {
   'A round by nodding': { ...SIDEWAYS, early: SENSOR + EARS, storage: store({ settings: { ...TILTING, sound: true } }) },
   'A round by nodding, iPhone': { ...SIDEWAYS, phone: 'iphone', early: SENSOR + EARS, storage: store({ settings: { ...TILTING, sound: true } }) },
   'Rules and settings': { ...UPRIGHT, storage: store({ hidden: ['oshifima'], seen: ['lion', 'oryx'] }) },
+  'A screen that breaks': { ...UPRIGHT, early: BREAK },
   'A full phone': { ...UPRIGHT, early: FULL },
+  'Saving switched off': { ...UPRIGHT, early: OFF },
   'Keyboard': { width: 1280, height: 800, touch: false, storage: store({ seen: ['tjo'] }) },
   'Movement switched off': { ...UPRIGHT, reduced: true },
   'Sound': { ...SIDEWAYS, early: EARS, storage: store({ settings: { ...SETTINGS, sound: true } }) },

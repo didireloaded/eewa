@@ -185,6 +185,4 @@ export const CATEGORIES: readonly Category[] = [
   category('culture', ['Namibian', 'culture'], 'north', 4, 'iris'),
 ];
 
-export const categoryById = (id: string | undefined): Category | undefined => CATEGORIES.find((c) => c.id === id);
-
 export const categoryName = (c: Category): string => c.title.join(' ');

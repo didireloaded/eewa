@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, type SharedValue } from 'react-native-reanimated';
 
 import { BESIDE, isLeft, ROW } from './geometry.ts';
@@ -11,6 +11,7 @@ import { Sticker, stickerSize } from '@/components/sticker.tsx';
 import { titleOf, type Stop } from '@/data/stops.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
 import { LINE_STEP } from '@/game/fit.ts';
+import { useTextScale } from '@/lib/room.ts';
 import { color, EDGE, TARGET } from '@/theme/tokens.ts';
 
 type Props = {
@@ -38,13 +39,13 @@ const AIR = 6;
 
 export function StopRow({ stop, index, x, y, width, textSize, fresh, place, awake, onPick }: Props) {
   const still = useReducedMotion();
-  const { fontScale } = useWindowDimensions();
+  const textScale = useTextScale();
   const left = isLeft(index);
   const art = stickerSize(stop.art, { area: Math.min(148, width * 0.38) });
   const heading = (CAP_HEIGHT + (stop.title.length - 1) * LINE_STEP) * textSize;
-  // Smaller phones have no room for a town beside the button. There the button gets a line of its own.
-  const narrow = width < 390;
-  const lines = narrow ? LINES * Math.min(fontScale, 1.5) + AIR : 0;
+  // Small phones and large text leave no room for a town beside the button. There the button gets a line of its own.
+  const narrow = width < 390 || textScale > 1.2;
+  const lines = narrow ? LINES * textScale + AIR : 0;
   const top = (ROW - heading - 12 - lines - TARGET) / 2;
   const middle = left ? Math.max(x - BESIDE, art.width / 2 + 8) : Math.min(x + BESIDE, width - art.width / 2 - 8);
   const column = left ? { left: width * 0.53, right: EDGE } : { left: EDGE, right: width * 0.53 };

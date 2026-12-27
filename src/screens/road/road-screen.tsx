@@ -18,7 +18,7 @@ import { useRide } from './use-ride.ts';
 import { Big } from '@/components/big.tsx';
 import { Pill, RoundButton } from '@/components/buttons.tsx';
 import { Copy } from '@/components/copy.tsx';
-import { DOCK_SPACE, TRAY_SPACE } from '@/components/dock.tsx';
+import { DOCK_SPACE, useTraySpace } from '@/components/dock.tsx';
 import { InFront } from '@/components/front.tsx';
 import { Press } from '@/components/press.tsx';
 import { SaveNotice } from '@/components/save-notice.tsx';
@@ -55,7 +55,8 @@ export function RoadScreen() {
   const scroll = useAnimatedRef<Animated.ScrollView>();
   const seen = useStore(seenWords);
   const lastStop = useStore(trip).at;
-  const tray = usePicked().length > 0 ? TRAY_SPACE : 0;
+  const traySpace = useTraySpace();
+  const tray = usePicked().length > 0 ? traySpace : 0;
   const [near, setNear] = useState(0);
   const { stops } = useShelf();
   const at = stops.findIndex((s) => s.id === lastStop);
@@ -83,7 +84,7 @@ export function RoadScreen() {
   // The tray slides over the lowest stop on screen. If that is the one just
   // picked, move the road up so it stays in sight.
   const reveal = (bottom: number) => {
-    const hidden = bottom - offset.get() - (window.height - DOCK_SPACE - TRAY_SPACE - insets.bottom);
+    const hidden = bottom - offset.get() - (window.height - DOCK_SPACE - traySpace - insets.bottom);
     if (hidden > 0) scroll.current?.scrollTo({ y: offset.get() + hidden, animated: !still });
   };
 
@@ -116,7 +117,7 @@ export function RoadScreen() {
 
   return (
     <InFront>
-      <Animated.ScrollView ref={scroll} scrollEventThrottle={16} onScroll={onScroll} style={styles.page} contentContainerStyle={{ height: total }} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView role="main" ref={scroll} scrollEventThrottle={16} onScroll={onScroll} style={styles.page} contentContainerStyle={{ height: total }} showsVerticalScrollIndicator={false}>
         <Country regions={regionsOf(stops.map((s) => s.hue), map.stops, total)} width={window.width} />
         <View style={[styles.column, { width, left: margin, height: total }]}>
           <View style={[styles.corner, { top }]}>
