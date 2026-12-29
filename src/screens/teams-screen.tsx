@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
+import { RaceDoor } from './race/race-door.tsx';
 import { ShareResult } from './result-card.tsx';
 import { Ask } from '@/components/ask.tsx';
 import { Big } from '@/components/big.tsx';
@@ -34,6 +35,7 @@ export function TeamsScreen() {
   return (
     <Page hue="sky" docked>
       {game ? isFinished(game) ? <Final game={game} /> : <Halfway game={game} /> : <Lineup />}
+      <RaceDoor />
     </Page>
   );
 }

@@ -4,6 +4,8 @@
 
 Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. 22 decks (1,877 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz. The app asks how old you are and who is playing. **Adults** get everything. **Family** gets the 1,574 cards without a grown-up mark. **Kids** get 325 easy ones. **After dark** has only the 266 raw ones, in six decks of its own, with the whole app dark and a "sip or dare" after every round. Under 18, only Family and Kids are there.
 
+**Two combis** is a second game in the same app, behind a card on the Teams page. Two teams race down the B1 on one phone that is passed around: one player describes six words in 45 seconds, and the combi drives one stop for each word the team gets. The first in Noordoewer wins.
+
 ## Run it
 
 ```
@@ -26,6 +28,8 @@ npm start
 | `src/data/night-stops.ts` | The six stops of After dark |
 | `src/data/kids.ts` | Which cards are easy enough for Kids |
 | `src/data/sips.ts` | Sip or dare: `Who \| dare` |
+| `src/data/team-dares.ts` | The dares for the team that is behind in Two combis, After dark only |
+| `src/data/towns.ts` | Two combis: its towns, and which cards are short enough to be a passenger |
 | `src/data/categories.ts` | Ten subjects that point at the cards in the decks |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |

@@ -10,6 +10,7 @@ Read `README.md`, then `DESIGN.md` before touching a screen. The owner chose the
 - The React Compiler remembers the answer of a function by what is passed in. A function that reads a store by itself goes stale on screen. Pass the value in, or use a hook such as `usePicked`.
 - Never read `STOPS` or `CATEGORIES` on a screen. Use `useShelf()` from `src/state/crowd.ts`, or a family sees cards for adults.
 - Colours come from `useColor()` or `themed()` in `src/theme/look.ts`, never straight from the tokens, or the screen stays bright in After dark. The speed sign is the exception.
+- Two combis (`src/screens/race`, `src/game/race.ts`, `src/game/seats.ts`) is a second game in the same app. The owner wants the first one left as it is: the race never touches `match` or `lineup`, and its one door is the card on Teams.
 - A score does not change after a round. The owner asked for that.
 - Do not say on a screen what an age unlocks, and do not save the age itself.
 - Whose turn it is, the turn's name and the winner come from `src/game/match.ts`, the tie-breaker included.

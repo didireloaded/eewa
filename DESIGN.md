@@ -51,6 +51,18 @@ The list shows what happened and cannot be changed, so nobody argues with the ph
 
 Two teams is the usual way to play charades. Two to six can play, each as an animal: oryx, flamingo, warthog, seal, lion, leopard, cheetah, elephant, rhino or buffalo. They take turns in the order they were added. Before a round the animal of the team that is up fills the screen, so nobody has to ask. A draw can be settled with a tie-breaker: one more turn of 30 seconds for each team in the lead, and only those points count. The result can be sent to a group chat as a picture.
 
+## Two combis
+
+The second game, asked for by the owner on 29 December 2026: one app, the first game unchanged, no server and no internet. It has one door, a card at the bottom of Teams, because it is for two teams. It shares the animals and names, the cards of the group that plays, the B1 and the look. It keeps its own race in its own place on the phone, and a match on Teams never notices it.
+
+- **A turn.** The phone is held upright in the hand, not on the forehead. The screen is the team's combi from above without a roof, and the six passengers are six words. One player describes them in any order for 45 seconds. A tap lets a passenger out, a second tap puts them back. The other team listens and is the judge.
+- **The road.** All 21 towns on one screen, in three lines, north at the top. One stop for every passenger who got out. Both combis are white, so the animal rides beside its own.
+- **Roadblock.** Each team has one in the whole race. The team that waits puts it up before the words are shown, and the turn is red: act, do not say a word.
+- **The end.** The first combi in Noordoewer wins at once. In a rematch the other team starts, because going first helps a little.
+- **After dark.** Once both teams have had their turn, the one that is behind gets a sip or dare, from a list made for teams.
+- Closing the app loses nothing but the turn that was running. That team gets six new passengers.
+- Not built: a hitchhiker (one harder word worth two stops), and playing far apart with a shared number plate.
+
 ## Colour
 
 Namibia's flag colours turned up to toy brightness. Each region of the road owns one. Rundu and Katima share the green of Otavi, where the B8 leaves the B1. The coast shares the blue of Okahandja, and Lüderitz the coral of the south.

@@ -11,10 +11,10 @@ export function goBack() {
 }
 
 /** Back on the left, and at most one more thing on the right. */
-export function TopBar({ label = 'Back', children }: { label?: string; children?: ReactNode }) {
+export function TopBar({ label = 'Back', onBack = goBack, children }: { label?: string; onBack?: () => void; children?: ReactNode }) {
   return (
     <View style={styles.bar}>
-      <RoundButton icon="back" label={label} onPress={goBack} />
+      <RoundButton icon="back" label={label} onPress={onBack} />
       {children}
     </View>
   );

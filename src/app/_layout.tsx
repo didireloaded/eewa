@@ -15,6 +15,7 @@ import { holdUpright } from '@/lib/turn.ts';
 // Only pages ask for these, and pages are fetched too late for loadSaved to know about them.
 import '@/state/crowd.ts';
 import '@/state/opened.ts';
+import '@/state/race.ts';
 import '@/state/sips.ts';
 import { loadSaved, saveTrouble } from '@/state/saved.ts';
 import { useStore } from '@/state/store.ts';
@@ -58,6 +59,7 @@ export default function Root() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.paper } }}>
           <Stack.Screen name="welcome" options={{ animation: 'fade', contentStyle: { backgroundColor: color.sun } }} />
           <Stack.Screen name="play" options={{ gestureEnabled: false, animation: 'fade' }} />
+          <Stack.Screen name="race" options={{ gestureEnabled: false }} />
           <Stack.Screen name="results" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack>
       </Edges>

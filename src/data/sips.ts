@@ -64,9 +64,9 @@ export const SIPS: readonly Sip[] = LINES.map((line) => {
 });
 
 /** A card nobody has had yet. When all have been up they start over, but never with the one just shown. */
-export function drawSip(seen: readonly string[], random: () => number = Math.random): { sip: Sip; seen: readonly string[] } {
-  const fresh = SIPS.filter((s) => !seen.includes(s.id));
-  const from = fresh.length > 0 ? fresh : SIPS.filter((s) => s.id !== seen.at(-1));
+export function drawSip(seen: readonly string[], random: () => number = Math.random, cards: readonly Sip[] = SIPS): { sip: Sip; seen: readonly string[] } {
+  const fresh = cards.filter((s) => !seen.includes(s.id));
+  const from = fresh.length > 0 ? fresh : cards.filter((s) => s.id !== seen.at(-1));
   const sip = from[Math.min(from.length - 1, Math.floor(random() * from.length))]!;
   return { sip, seen: fresh.length > 0 ? [...seen, sip.id] : [sip.id] };
 }

@@ -12,7 +12,7 @@ import { themed, useColor } from '@/theme/look.ts';
 import { radius, space } from '@/theme/tokens.ts';
 
 /** After dark ends every round with one card for the whole group. */
-export function SipCard({ sip }: { sip: Sip }) {
+export function SipCard({ sip, onAnother = dealSip }: { sip: Sip; onAnother?: () => void }) {
   const styles = useStyles();
   const color = useColor();
   const dare = `Or the dare: ${sip.dare[0]?.toLowerCase()}${sip.dare.slice(1)}.`;
@@ -38,7 +38,7 @@ export function SipCard({ sip }: { sip: Sip }) {
           aria-label="Another sip or dare card"
           onPress={() => {
             buzz.tap();
-            dealSip();
+            onAnother();
           }}
         />
       </View>

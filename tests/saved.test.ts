@@ -37,6 +37,8 @@ const { sip } = await import('../src/state/sips.ts');
 const { adult, crowd, crowdNow, toggleHidden } = await import('../src/state/crowd.ts');
 const { playable } = await import('../src/state/library.ts');
 const { MAX_TEAMS, newMatch, TEAM_IDS } = await import('../src/game/match.ts');
+const { beginTurn, drove, endTurn, leaveTurn, holdTurn, race, readRace, tapOut, turn } = await import('../src/state/race.ts');
+const { newRace } = await import('../src/game/race.ts');
 
 /** Saving happens a moment later, one after the other. */
 const written = () => new Promise((done) => setTimeout(done, 5));
@@ -242,4 +244,66 @@ test('a card put away does not come back until it is taken out again', () => {
   assert.equal(has(), false);
   toggleHidden('oshifima');
   assert.equal(has(), true);
+});
+
+const PAIR = [{ id: 'oryx', name: 'Oryx' }, { id: 'seal', name: 'Seal' }] as const;
+/** One turn in which this many passengers get out. */
+const ride = (out: number) => {
+  assert.equal(beginTurn(), true);
+  for (let i = 0; i < out; i++) tapOut(i);
+  if (out < 6) { holdTurn(); endTurn(); }
+};
+
+test('the race is on the phone as soon as a turn is over, and not before', async () => {
+  const onPhone = () => readRace(JSON.parse(phone.get('eewa/1/race') ?? 'null'));
+  race.set(newRace(PAIR));
+  beginTurn();
+  const six = turn.get()!.seats.map((s) => s.word.id);
+  assert.ok(six.every((id) => seenWords.get().includes(id)), 'the words count as shown');
+  tapOut(0);
+  await written();
+  assert.equal(onPhone()?.played, 0);
+  leaveTurn();
+  assert.deepEqual([turn.get(), race.get()?.played], [null, 0], 'left half way, the same team is up');
+
+  ride(4);
+  await written();
+  assert.deepEqual([onPhone()?.teams[0].at, onPhone()?.played, turn.get()?.phase], [4, 1, 'over']);
+  assert.deepEqual([drove.get()?.id, drove.get()?.from, drove.get()?.to], ['oryx', 0, 4]);
+});
+
+test('a race leaves the team match and its scores alone', () => {
+  const before = newMatch([{ id: 'lion', name: '' }, { id: 'rhino', name: '' }], 2);
+  match.set(before);
+  race.set(newRace(PAIR));
+  ride(6);
+  assert.equal(match.get(), before);
+  match.set(null);
+});
+
+test('in After dark a race deals a dare once both have driven, for the combi that is behind', () => {
+  adult.set(true);
+  crowd.set('dark');
+  race.set(newRace(PAIR));
+  ride(5);
+  assert.equal(sip.get(), null, 'the seal has not had its turn');
+  ride(2);
+  assert.equal(sip.get()?.who, 'Seal');
+  ride(1);
+  ride(4);
+  assert.equal(sip.get(), null, 'six each, so nobody is behind');
+  crowd.set('family');
+  race.set(newRace(PAIR));
+  ride(5);
+  ride(2);
+  assert.equal(sip.get(), null);
+});
+
+test('a race that was changed or damaged on the phone is not trusted', () => {
+  const good = { teams: [{ id: 'oryx', name: 'A\u0000', at: 3, block: false }, { id: 'seal', name: '', at: 99, block: 'x' }], played: 2, blocked: true };
+  assert.deepEqual(readRace(good), { teams: [{ id: 'oryx', name: 'A', at: 3, block: false }, { id: 'seal', name: 'Seal', at: 20, block: true }], played: 2, blocked: false });
+  assert.equal(readRace({ ...good, teams: [good.teams[0], good.teams[0]] }), null);
+  assert.equal(readRace({ ...good, teams: [good.teams[0]] }), null);
+  assert.equal(readRace('x'), null);
+  assert.equal(readRace({ teams: [{ ...good.teams[0], at: 3 }, { ...good.teams[1], at: 3, block: false }], played: 2, blocked: true })?.blocked, true, 'a roadblock that stands stays');
 });

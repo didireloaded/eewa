@@ -5,6 +5,7 @@
 import { launch, nap } from './chrome.mjs';
 import { serve } from './serve.mjs';
 import { CATEGORIES, categoryName } from '../../src/data/categories.ts';
+import { shelfFor } from '../../src/data/shelf.ts';
 import { NIGHT_STOPS } from '../../src/data/night-stops.ts';
 import { STOPS, titleOf } from '../../src/data/stops.ts';
 
@@ -828,8 +829,168 @@ const AREAS = {
     }
   },
 
+  async 'Two combis'(page, step) {
+    const passengers = () => page.run(() => [...document.querySelectorAll('[aria-label^="Let "]')].filter((e) => e.checkVisibility()).map((e) => e.getAttribute('aria-label').split('. ')[0]));
+    const begin = async () => { await page.press('Show the passengers'); await page.until(() => document.querySelector('[aria-label^="Let "]')); };
+    const letOut = async (n) => { for (const name of (await passengers()).slice(0, n)) await page.press(name); };
+    /** One whole turn, back on the road at the end. */
+    const drive = async (n) => {
+      await begin();
+      await letOut(n);
+      if (n < 6) { await page.press('Stop this turn'); await page.press(`End the turn with ${n} out`); }
+      await page.until(() => document.querySelector('[aria-label="Where they are"]'));
+    };
+    const at = async () => (await page.saved('race')).teams.map((t) => t.at);
+    const before = { match: null, lineup: null };
+    await page.go(`${page.home}/teams`);
+    await step('the only way in is the card on Teams', async () => { before.lineup = await page.saved('lineup'); await page.press('Two combis'); await arrive(page, '/race'); return says(page, 'First combi in Noordoewer wins'); });
+    await step('a tap changes the animal, never into the other team', async () => {
+      await page.press('Oryx drives first');
+      await page.seek('Warthog drives first');
+      for (let i = 0; i < 8; i++) await page.press((await page.run(() => document.querySelector('[aria-label*="drives first"]').getAttribute('aria-label'))));
+      return (await page.seek('Oryx drives first')).name;
+    });
+    await step('the start line', async () => { await page.press('To the start line'); await says(page, 'Both combis stand in Oshikango'); return same(await at(), [0, 0], 'stops'); });
+    await step('six passengers, and a tap that was a mistake can be taken back', async () => {
+      await begin();
+      const names = await passengers();
+      same(names.length, 6, 'passengers');
+      await page.press(names[0]);
+      await says(page, '1 out');
+      await page.press(names[0].replace(/^Let (.*) out$/, 'Put $1 back in'));
+      return says(page, '0 out');
+    });
+    await step('a pause hides the words and stops the clock', async () => {
+      await page.press('Pause. ');
+      const text = await page.until(() => document.querySelector('[role=dialog]')?.innerText);
+      same((await passengers()).length, 0, 'words in sight');
+      await nap(1200);
+      same(await page.run(() => document.querySelector('[role=dialog]').innerText), text, 'clock');
+      await page.press('Drive on');
+      return page.until(() => document.querySelectorAll('[aria-label^="Let "]').length === 6 && 'the same six');
+    });
+    await step('number keys let them out too', async () => { await page.key('1', 'Digit1', 49); await page.key('4', 'Digit4', 52); return says(page, '2 out'); });
+    await step('ended early: two stops', async () => {
+      await page.press('Stop this turn');
+      await page.press('End the turn with 2 out');
+      await says(page, '2 stops south');
+      await says(page, 'Flamingo, one of you takes the phone');
+      return same(await at(), [2, 0], 'stops');
+    });
+    await step('a roadblock goes up, comes down, and works once', async () => {
+      await page.press('Oryx: put up a roadblock');
+      await page.press('Take the roadblock down');
+      await page.press('Oryx: put up a roadblock');
+      await says(page, 'may not talk this turn');
+      await begin();
+      await says(page, 'do not say a word');
+      await letOut(6);
+      await page.until(() => document.querySelector('[aria-label="Where they are"]'));
+      await drive(0);
+      await says(page, 'Nobody out');
+      const { teams } = await page.saved('race');
+      same(teams.map((t) => t.block), [false, true], 'roadblocks left');
+      return same(await page.run(() => document.body.innerText.includes('Oryx: put up')), false, 'a second one for the Oryx');
+    });
+    await step('leaving in the middle of a turn costs nothing, and the race waits', async () => {
+      await begin();
+      await letOut(3);
+      await page.press('Stop this turn');
+      await page.press('Leave, nobody drives');
+      await arrive(page, '/teams');
+      same(await at(), [2, 6], 'stops');
+      await page.press('Two combis. Oryx against Flamingo');
+      return says(page, 'Flamingo is up');
+    });
+    await step('and it is still there after closing the app', async () => { await page.go(`${page.home}/race`); await says(page, 'Your race is where you left it'); return same(await at(), [2, 6], 'stops'); });
+    await step('End this race asks first', async () => { await page.press('End this race'); await page.press('Race on'); await cardGone(page); return same(await at(), [2, 6], 'stops'); });
+    await step('first in Noordoewer wins, and the combi really stands there', async () => {
+      await drive(6);
+      await drive(1);
+      await drive(6);
+      await drive(1);
+      await drive(2);
+      await says(page, 'Flamingo wins');
+      same(await at(), [4, 20], 'stops');
+      return page.until(() => {
+        const drawn = document.querySelector('[data-testid="van-flamingo"]');
+        const van = drawn.getBoundingClientRect();
+        const name = [...drawn.parentElement.querySelectorAll('div')].find((e) => e.childElementCount === 0 && e.textContent === 'Noordoewer').getBoundingClientRect();
+        return Math.abs(van.x + van.width / 2 - name.right) < 60 && Math.abs(van.bottom - name.top) < 60 && 'parked beside the name';
+      });
+    });
+    await step('again, the other one first', async () => { await page.press('Race again'); await says(page, 'Flamingo starts'); return same(await at(), [0, 0], 'stops'); });
+    await step('ending it goes back to the choice of teams', async () => { await page.press('End this race'); await page.press('End the race'); await says(page, 'To the start line'); return same(await page.saved('race'), null, 'race'); });
+    await step('the first game noticed nothing', async () => {
+      same(await page.saved('match') ?? null, null, 'match');
+      same(await page.saved('lineup'), before.lineup, 'teams');
+      await page.press('Back');
+      await arrive(page, '/teams');
+      await page.press('Start with Oryx');
+      await arrive(page, '/');
+      return says(page, 'Oryx is up');
+    });
+  },
+
+  async 'Two combis, the clock'(page, step) {
+    await page.go(`${page.home}/race`);
+    await page.press('To the start line');
+    await step('45 seconds, then the whistle, and the stops are saved', async () => {
+      const start = Date.now();
+      await page.press('Show the passengers');
+      await page.until(() => document.querySelector('[aria-label^="Let "]'));
+      await page.key('2', 'Digit2', 50);
+      await nap(43_000);
+      const over = await page.until(() => document.querySelector('[role=alert]')?.getAttribute('aria-label'));
+      const took = (Date.now() - start) / 1000;
+      if (took < 44.5 || took > 47.5) throw new Error(`took ${took} s`);
+      await says(page, '1 stop south');
+      return `${over} after ${took.toFixed(1)} s, ${same((await page.saved('race')).teams[0].at, 1, 'stops')} stop`;
+    });
+  },
+
+  async 'Two combis, After dark'(page, step) {
+    await page.go(`${page.home}/race`);
+    await page.press('To the start line');
+    const turn = async (n) => {
+      await page.press('Show the passengers');
+      await page.until(() => document.querySelector('[aria-label^="Let "]'));
+      for (let i = 1; i <= n; i++) await page.key(String(i), `Digit${i}`, 48 + i);
+      await page.press('Stop this turn');
+      await page.press('End the turn');
+      await page.until(() => document.querySelector('[aria-label="Where they are"]'));
+    };
+    await step('only raw cards ride along, and the one behind gets the dare', async () => {
+      await turn(3);
+      same(await page.run(() => document.body.innerText.toLowerCase().includes('sip or dare')), false, 'a dare too early');
+      await turn(1);
+      const raw = new Set(NIGHT_STOPS.flatMap((s) => s.words.map((w) => w.id)));
+      same((await page.saved('seen')).filter((id) => !raw.has(id)), [], 'cards from the day');
+      return says(page, 'Flamingo: sip');
+    });
+    await step('Another one keeps the team', async () => {
+      const text = () => page.run(() => [...document.querySelectorAll('[role=status]')].map((e) => e.innerText).find((t) => t.includes('Or the dare')));
+      const was = await text();
+      await page.press('Another sip or dare card');
+      const now = await text();
+      if (now === was || !now.startsWith('Flamingo: sip')) throw new Error(now);
+      return 'a new dare';
+    });
+  },
+
+  async 'Two combis, Kids'(page, step) {
+    await page.go(`${page.home}/race`);
+    await page.press('To the start line');
+    await step('only easy cards', async () => {
+      await page.press('Show the passengers');
+      const seen = await page.until(() => JSON.parse(localStorage.getItem('eewa/1/seen') ?? '[]').length === 6 && JSON.parse(localStorage.getItem('eewa/1/seen')));
+      const easy = new Set(shelfFor('kids', []).stops.flatMap((s) => s.words.map((w) => w.id)));
+      return same(seen.filter((id) => !easy.has(id)), [], 'cards for others') || 'six for children';
+    });
+  },
+
   async 'Every page at every size'(page, step) {
-    const PATHS = ['/', '/stop/river', '/stop/growing-up', '/categories', '/decks', '/deck/own-test', '/teams', '/rules', '/settings', '/welcome', '/nowhere'];
+    const PATHS = ['/', '/stop/river', '/stop/growing-up', '/categories', '/decks', '/deck/own-test', '/teams', '/race', '/rules', '/settings', '/welcome', '/nowhere'];
     for (const [w, h] of [[320, 568], [360, 640], [390, 844], [430, 932], [568, 320], [844, 390], [768, 1024], [1280, 800]]) {
       await step(`${w}x${h}`, async () => {
         await page.size(w, h);
@@ -882,6 +1043,8 @@ const SET_UP = {
   'A full phone': { ...UPRIGHT, early: FULL },
   'Saving switched off': { ...UPRIGHT, early: OFF },
   'Keyboard': { width: 1280, height: 800, touch: false, storage: store({ seen: ['tjo'] }) },
+  'Two combis, After dark': { ...UPRIGHT, storage: store({ crowd: 'dark' }) },
+  'Two combis, Kids': { ...UPRIGHT, storage: store({ crowd: 'kids', adult: false }) },
   'Movement switched off': { ...UPRIGHT, reduced: true },
   'Sound': { ...SIDEWAYS, early: EARS, storage: store({ settings: { ...SETTINGS, sound: true } }) },
   'Every page at every size': { ...UPRIGHT, storage: store({ 'own-decks': [OWN] }) },
