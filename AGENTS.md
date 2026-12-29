@@ -9,6 +9,9 @@ Read `README.md`, then `DESIGN.md` before touching a screen. The owner chose the
 - The road: `geometry.ts` lays it, `drive.ts` drives the combi with plain sums that have tests, `use-ride.ts` runs them on the thread that draws. The combi is one picture with sixty views, made by `art/spin.py` and `art/spin_sheet.py`. After a change to the van run both again.
 - The React Compiler remembers the answer of a function by what is passed in. A function that reads a store by itself goes stale on screen. Pass the value in, or use a hook such as `usePicked`.
 - Never read `STOPS` or `CATEGORIES` on a screen. Use `useShelf()` from `src/state/crowd.ts`, or a family sees cards for adults.
+- Colours come from `useColor()` or `themed()` in `src/theme/look.ts`, never straight from the tokens, or the screen stays bright in After dark. The speed sign is the exception.
+- A score does not change after a round. The owner asked for that.
+- Do not say on a screen what an age unlocks, and do not save the age itself.
 - Whose turn it is, the turn's name and the winner come from `src/game/match.ts`, the tie-breaker included.
 - `src/lib/share-picture` has a phone and a browser version. `react-native-view-shot` must not reach the browser version.
 - A page behind a round must stand still. `Page`, the road and the stops wrap their contents in `InFront` (`src/components/front.tsx`), and stickers and rings listen to it.

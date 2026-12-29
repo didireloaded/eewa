@@ -28,7 +28,8 @@ import { seenWords } from '@/state/progress.ts';
 import { changeSettings, ROUND_LENGTHS, settings } from '@/state/settings.ts';
 import { useStore } from '@/state/store.ts';
 import { parkAt } from '@/state/trip.ts';
-import { color, EDGE, PAGE, space, TARGET } from '@/theme/tokens.ts';
+import { themed } from '@/theme/look.ts';
+import { EDGE, PAGE, space, TARGET } from '@/theme/tokens.ts';
 
 const PLAY = 80;
 /** On a phone held sideways, where the picture stops and the text begins. */
@@ -50,6 +51,7 @@ export function StopScreen() {
 }
 
 function StopPager({ first, stops }: { first: number; stops: readonly Stop[] }) {
+  const styles = useStyles();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
@@ -157,6 +159,7 @@ function StopPager({ first, stops }: { first: number; stops: readonly Stop[] }) 
 type PageProps = { stop: Stop; width: number; height: number; top: number; foot: number; side: number; sideways: boolean; here: boolean };
 
 function StopPage({ stop, width, height, top, foot, side, sideways, here }: PageProps) {
+  const styles = useStyles();
   const fresh = unseenCount(stop, useStore(seenWords));
   const column = sideways ? width * (1 - SPLIT) - side - EDGE : Math.min(width, PAGE) - EDGE * 2;
   const tallest = sideways ? (height - top - foot - 92) / stop.title.length : height < 700 ? 60 : 96;
@@ -207,7 +210,7 @@ function StopPage({ stop, width, height, top, foot, side, sideways, here }: Page
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   screen: { flex: 1, overflow: 'hidden' },
   fill: { flex: 1 },
   pane: { overflow: 'hidden' },
@@ -230,4 +233,4 @@ const styles = StyleSheet.create({
   pageWide: { flex: 1, flexDirection: 'row' },
   textWide: { flex: 1, justifyContent: 'center', gap: space.md },
   aboutWide: { gap: space.xs },
-});
+}));

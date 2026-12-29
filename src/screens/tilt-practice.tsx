@@ -12,10 +12,13 @@ import { askForMotion, type MotionAccess } from '@/lib/gravity';
 import { playSound } from '@/lib/sound.ts';
 import { settings } from '@/state/settings.ts';
 import { useStore } from '@/state/store.ts';
-import { color, motion, radius, space } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { motion, radius, space } from '@/theme/tokens.ts';
 
 /** A phone you can nod with: by button anywhere, or by moving the real one. */
 export function TiltPractice() {
+  const styles = useStyles();
+  const color = useColor();
   const { swapTilt } = useStore(settings);
   const [said, setSaid] = useState<Verdict | null>(null);
   const [live, setLive] = useState<MotionAccess | 'off'>('off');
@@ -72,8 +75,8 @@ export function TiltPractice() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   card: { backgroundColor: color.paper, borderRadius: radius.card, padding: space.lg, gap: space.lg },
   pair: { flexDirection: 'row', gap: space.md },
   half: { flex: 1, gap: space.sm },
-});
+}));

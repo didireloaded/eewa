@@ -20,7 +20,7 @@ import { freezeSide, holdSideways, holdUpright } from '@/lib/turn.ts';
 import { advance, answer, beat, begin, finish, live, pause, plan, resume } from '@/state/live.ts';
 import { settings } from '@/state/settings.ts';
 import { useStore } from '@/state/store.ts';
-import { color } from '@/theme/tokens.ts';
+import { useColor } from '@/theme/look.ts';
 
 const FLASH_MS = 650;
 const WHISTLE_MS = 1700;
@@ -30,6 +30,7 @@ const tapsBetween = (left: number): readonly number[] => (left <= 2 ? [250, 500,
 const WAIT_MS = 180_000;
 
 export function PlayScreen() {
+  const color = useColor();
   const chosen = useStore(plan);
   const round = useStore(live);
   const { sensitivity, swapTilt, tapToPlay } = useStore(settings);
@@ -219,7 +220,7 @@ export function PlayScreen() {
     return entry.verdict === 'right' ? (
       <Stage ground={color.go}>{(stage) => <Splash stage={stage} word="Eewa" label="Right" art="tok-cheer" />}</Stage>
     ) : (
-      <Stage ground={color.ink}>{(stage) => <Splash stage={stage} word="Aaye" label="Passed" art="tok-nope" dark />}</Stage>
+      <Stage ground={color.pass}>{(stage) => <Splash stage={stage} word="Aaye" label="Passed" art="tok-nope" dark />}</Stage>
     );
   }
 

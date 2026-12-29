@@ -104,12 +104,6 @@ export function stopRound(round: Round, now: number): Round {
   return round.phase === 'over' ? round : { ...round, left: timeLeft(round, now), phase: 'over', ending: 'stopped' };
 }
 
-/** After the round the group can settle an argument by switching a word over. */
-export function switchVerdict(round: Round, index: number): Round {
-  const entries = round.entries.map((e, i) => (i === index ? { ...e, verdict: e.verdict === 'right' ? ('pass' as const) : ('right' as const) } : e));
-  return { ...round, entries };
-}
-
 export function score(round: Round): number {
   return round.entries.filter((e) => e.verdict === 'right').length;
 }

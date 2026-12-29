@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  currentEntry, markWord, nextWord, pauseRound, resumeRound, score, secondsLeft, startRound, stopRound, switchVerdict, tick, timeLeft,
+  currentEntry, markWord, nextWord, pauseRound, resumeRound, score, secondsLeft, startRound, stopRound, tick, timeLeft,
 } from '../src/game/round.ts';
 import { parseWords } from '../src/game/words.ts';
 
@@ -82,15 +82,9 @@ test('an empty choice of decks ends at once instead of crashing', () => {
   assert.equal(startRound({ decks: [], seen: [], seconds: 60, now: 0 }).phase, 'over');
 });
 
-test('the group can switch a word over afterwards', () => {
-  let r = stopRound(markWord(begin(), 'pass', 2000), 2100);
-  r = switchVerdict(r, 0);
-  assert.equal(score(r), 1);
-  r = switchVerdict(r, 0);
-  assert.equal(score(r), 0);
+test('once the whistle has gone nothing changes the score', () => {
+  const over = stopRound(markWord(begin(), 'pass', 2000), 2100);
+  for (const r of [markWord(over, 'right', 2200), nextWord(over, 2200), tick(over, 99_000), stopRound(over, 2300)]) assert.equal(r, over);
+  assert.equal(score(over), 0);
 });
 
-test('a word cut off by the whistle can still be given', () => {
-  const r = switchVerdict(tick(begin(60), 61_000), 0);
-  assert.equal(score(r), 1);
-});

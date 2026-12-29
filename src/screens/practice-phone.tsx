@@ -9,7 +9,7 @@ import { LEVEL, pitch, SENSITIVITY, settle, stepTilt, type TiltState } from '@/g
 import { watchGravity } from '@/lib/gravity';
 import { settings } from '@/state/settings.ts';
 import { useStore } from '@/state/store.ts';
-import { color } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
 
 export const EASE = Easing.bezier(0.23, 1, 0.32, 1);
 export const TIP = 52;
@@ -43,22 +43,24 @@ export function useNods(on: boolean, angle: SharedValue<number>, tell: (hit: 'do
 
 /** A drawn phone that tips over with the angle, green for right and black for a pass. */
 export function PracticePhone({ angle, said, word }: { angle: SharedValue<number>; said: Verdict | null; word: string }) {
+  const styles = useStyles();
+  const color = useColor();
   const still = useReducedMotion();
   const tip = useAnimatedStyle(() => ({ transform: [{ perspective: 640 }, { rotateX: `${still ? 0 : -angle.get()}deg` }] }));
-  const ground = said === 'right' ? color.go : said === 'pass' ? color.ink : color.sun;
+  const ground = said === 'right' ? color.go : said === 'pass' ? color.pass : color.sun;
   return (
     <View style={styles.air}>
       <Animated.View style={[styles.phone, tip]}>
         <View style={[styles.glass, { backgroundColor: ground }]}>
-          <Big lines={[said === 'right' ? 'Eewa' : said === 'pass' ? 'Aaye' : word]} size={said ? 72 : 48} align="center" tone={said === 'pass' ? color.paper : color.ink} />
+          <Big lines={[said === 'right' ? 'Eewa' : said === 'pass' ? 'Aaye' : word]} size={said ? 72 : 48} align="center" tone={said === 'pass' ? color.onPass : color.ink} />
         </View>
       </Animated.View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   air: { height: 188, alignItems: 'center', justifyContent: 'center' },
   phone: { width: 276, height: 148, borderRadius: 26, padding: 8, backgroundColor: color.ink },
   glass: { flex: 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-});
+}));

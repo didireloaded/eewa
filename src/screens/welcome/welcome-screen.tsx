@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Age } from './age.tsx';
 import { LOGO_HEIGHT, Opening, OPENING } from './opening.tsx';
 import { NodGame } from './nod-game.tsx';
 import { Big } from '@/components/big.tsx';
@@ -17,12 +18,13 @@ import { Sticker } from '@/components/sticker.tsx';
 import { sizeFor, widthOf } from '@/game/fit.ts';
 import { MAX_TEAMS } from '@/game/match.ts';
 import { useColumn, useSideways } from '@/lib/room.ts';
-import { crowd } from '@/state/crowd.ts';
+import { adult, crowd, needsAge, needsCrowd } from '@/state/crowd.ts';
 import { opened } from '@/state/opened.ts';
 import { useStore } from '@/state/store.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
 import type { ArtName } from '@/theme/art.ts';
-import { color, EDGE, PAGE, space, TARGET, type Hue } from '@/theme/tokens.ts';
+import { themed } from '@/theme/look.ts';
+import { EDGE, PAGE, space, TARGET, type Hue } from '@/theme/tokens.ts';
 
 type Step = { hue: Hue; art: ArtName; title: readonly string[]; text: string; next: string };
 
@@ -34,9 +36,11 @@ const STEPS: readonly Step[] = [
 ];
 
 /** The pages in order. The numbers are the steps above. */
-const PAGES = ['opening', 'who', 0, 1, 'try', 2, 3] as const;
+const PAGES = ['opening', 'age', 'who', 0, 1, 'try', 2, 3] as const;
+const AGE = 1;
+const WHO_PAGE = 2;
 /** Pages that explain the game. These get the dots. */
-const LESSONS = PAGES.slice(2);
+const LESSONS = PAGES.slice(3);
 
 /** Room for the words and buttons under the logo. */
 const PANEL = 196;
@@ -50,10 +54,13 @@ function finish() {
 
 /** What somebody sees once, the first time. Rules can show it again. */
 export function WelcomeScreen() {
-  const asked = useStore(crowd) !== null;
-  // Somebody who had the app before there was a question gets only the question.
-  const [short, setShort] = useState(() => opened.get() && crowd.get() === null);
-  const [at, setAt] = useState(short ? 1 : 0);
+  const styles = useStyles();
+  const age = useStore(adult);
+  const who = useStore(crowd);
+  const asked = !needsAge(age) && !needsCrowd(who, age);
+  // Somebody who had the app before there were questions gets only the questions.
+  const [short, setShort] = useState(() => opened.get() && (needsAge(adult.get()) || needsCrowd(crowd.get(), adult.get())));
+  const [at, setAt] = useState(() => (short ? (needsAge(adult.get()) ? AGE : WHO_PAGE) : 0));
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const column = useColumn();
@@ -61,11 +68,16 @@ export function WelcomeScreen() {
   const sideways = useSideways();
   const page = PAGES[at];
   const step = typeof page === 'number' ? STEPS[page] : undefined;
-  const next = () => (at === PAGES.length - 1 ? finish() : setAt(at + 1));
+  const next = () => {
+    if (at === PAGES.length - 1) return finish();
+    // The age is asked once. Settings can ask again.
+    setAt(page === 'opening' && !needsAge(age) ? WHO_PAGE : at + 1);
+  };
+  const aged = () => (short && !needsCrowd(crowd.get(), adult.get()) ? finish() : setAt(WHO_PAGE));
   const skip = () => {
     if (asked) return finish();
     setShort(true);
-    setAt(1);
+    setAt(needsAge(age) ? AGE : WHO_PAGE);
   };
 
   const top = insets.top + space.sm + TARGET;
@@ -74,7 +86,7 @@ export function WelcomeScreen() {
 
   return (
     <View role="main" style={styles.screen}>
-      {page === 'opening' ? null : <Fade hue={step?.hue ?? (page === 'who' ? 'sky' : 'sun')} />}
+      {page === 'opening' ? null : <Fade hue={step?.hue ?? (page === 'who' || page === 'age' ? 'sky' : 'sun')} />}
       <InFront>
         {step ? (
           <ScrollView key={at} contentContainerStyle={[styles.scroll, { paddingTop: top, paddingBottom: insets.bottom + space.xxl }]}>
@@ -91,15 +103,19 @@ export function WelcomeScreen() {
                   </Copy>
                 </View>
                 <View style={styles.actions}>
-                  <Dots at={at - 2} />
+                  <Dots at={at - 3} />
                   <Pill label={step.next} onPress={next} />
                 </View>
               </View>
             </View>
           </ScrollView>
-        ) : page === 'who' || page === 'try' ? (
-          <ScrollView key={at} contentContainerStyle={[styles.scroll, { paddingTop: top, paddingBottom: insets.bottom + space.xxl }]}>
-            {page === 'who' ? (
+        ) : page === 'age' || page === 'who' || page === 'try' ? (
+          <ScrollView key={at} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.scroll, { paddingTop: top, paddingBottom: insets.bottom + space.xxl }]}>
+            {page === 'age' ? (
+              <View style={[styles.ask, { width: column }]}>
+                <Age column={column} big={height < 640 ? 56 : 84} onNext={aged} />
+              </View>
+            ) : page === 'who' ? (
               <View style={[styles.ask, { width: sideways ? Math.min(720, width - EDGE * 2) : column }]}>
                 <View style={styles.text}>
                   <Big lines={sideways ? [WHO.join(' ')] : WHO} size={sizeFor(WHO, column, height < 640 ? 56 : 84)} align="center" level={1} />
@@ -112,7 +128,7 @@ export function WelcomeScreen() {
             ) : (
               <View style={[styles.ask, { width: column }]}>
                 <NodGame onNext={next} />
-                <Dots at={at - 2} />
+                <Dots at={at - 3} />
               </View>
             )}
           </ScrollView>
@@ -132,7 +148,7 @@ export function WelcomeScreen() {
             </Animated.View>
           </ScrollView>
         )}
-        {page === 'who' && !asked ? null : (
+        {page === 'age' || (page === 'who' && !asked) ? null : (
           <View style={[styles.skip, { top: insets.top + space.sm, right: Math.max(insets.right, EDGE) }]}>
             <TextButton label="Skip" aria-label="Skip to the road" onPress={skip} />
           </View>
@@ -144,15 +160,18 @@ export function WelcomeScreen() {
 
 const WHO = ['Who is', 'playing'];
 
-const Dots = ({ at }: { at: number }) => (
+const Dots = ({ at }: { at: number }) => {
+  const styles = useStyles();
+  return (
   <View role="img" accessible aria-label={`Step ${at + 1} of ${LESSONS.length}`} style={styles.dots}>
     {LESSONS.map((lesson, i) => (
       <View key={lesson} style={[styles.dot, i === at && styles.dotOn]} />
     ))}
   </View>
 );
+};
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.sun, overflow: 'hidden' },
   scroll: { flexGrow: 1, alignItems: 'center', justifyContent: 'space-between' },
   column: { flexGrow: 1, gap: space.lg },
@@ -164,7 +183,7 @@ const styles = StyleSheet.create({
   text: { gap: space.lg },
   actions: { gap: space.md, justifyContent: 'flex-end' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingVertical: space.sm },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(23, 19, 31, 0.22)' },
-  dotOn: { width: 28, backgroundColor: color.ink },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.ink, opacity: 0.25 },
+  dotOn: { width: 28, opacity: 1 },
   skip: { position: 'absolute', zIndex: 1 },
-});
+}));

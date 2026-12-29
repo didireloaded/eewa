@@ -6,12 +6,14 @@ import { Big } from './big.tsx';
 import { RoundButton } from './buttons.tsx';
 import { Cover } from './cover.tsx';
 import { sizeFor } from '@/game/fit.ts';
-import { color, lift, PAGE, radius, space } from '@/theme/tokens.ts';
+import { themed } from '@/theme/look.ts';
+import { PAGE, radius, space } from '@/theme/tokens.ts';
 
 type Props = { open: boolean; title: string; onClose: () => void; children: ReactNode };
 
 /** A card over the page with something to pick from. It scrolls when there is more than fits. */
 export function Sheet({ open, title, onClose, children }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   return (
@@ -27,9 +29,9 @@ export function Sheet({ open, title, onClose, children }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { width: '100%', maxWidth: PAGE - 40, flexShrink: 1, backgroundColor: color.paper, borderRadius: radius.card, overflow: 'hidden', ...lift },
+const useStyles = themed((color) => StyleSheet.create({
+  card: { width: '100%', maxWidth: PAGE - 40, flexShrink: 1, backgroundColor: color.paper, borderRadius: radius.card, overflow: 'hidden', boxShadow: color.shadow },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.xl, paddingRight: space.md, paddingVertical: space.md },
   title: { flex: 1 },
   body: { paddingHorizontal: space.xl, paddingBottom: space.xl },
-});
+}));

@@ -11,10 +11,12 @@ import { fitWord } from '@/game/fit.ts';
 import { deciderScore, leaders, ranked, total, type Match } from '@/game/match.ts';
 import { useColumn } from '@/lib/room.ts';
 import { sharePicture } from '@/lib/share-picture';
-import { color, radius, space } from '@/theme/tokens.ts';
+import { themed } from '@/theme/look.ts';
+import { radius, space } from '@/theme/tokens.ts';
 
 /** A picture of the result to send to the group chat: who won, the scores, and where it was played. */
 export function ShareResult({ game }: { game: Match }) {
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<'ready' | 'busy' | 'failed'>('ready');
   const card = useRef<ComponentRef<typeof View>>(null);
@@ -59,6 +61,7 @@ export function ShareResult({ game }: { game: Match }) {
 }
 
 function Card({ game, width, card }: { game: Match; width: number; card: RefObject<ComponentRef<typeof View> | null> }) {
+  const styles = useStyles();
   const best = leaders(game);
   const single = best.length === 1 ? best[0] : undefined;
   const inside = width - space.xl * 2;
@@ -93,7 +96,7 @@ function Card({ game, width, card }: { game: Match; width: number; card: RefObje
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   sheet: { alignItems: 'center', gap: space.lg },
   round: { borderRadius: radius.card, overflow: 'hidden' },
   card: { padding: space.xl, gap: space.lg, backgroundColor: color.sun },
@@ -102,4 +105,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingVertical: 6 },
   name: { flex: 1 },
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
+}));

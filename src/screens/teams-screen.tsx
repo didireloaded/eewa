@@ -26,7 +26,8 @@ import { ownDecks } from '@/state/own-decks.ts';
 import { useStore } from '@/state/store.ts';
 import { lineup, match } from '@/state/teams.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
-import { color, font, radius, space, TARGET, TEXT_LIMIT } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { font, radius, space, TARGET, TEXT_LIMIT } from '@/theme/tokens.ts';
 
 export function TeamsScreen() {
   const game = useStore(match);
@@ -38,6 +39,8 @@ export function TeamsScreen() {
 }
 
 function Lineup() {
+  const styles = useStyles();
+  const color = useColor();
   const { playing, names, rounds } = useStore(lineup);
   const title = ['Who plays'];
   const size = sizeFor(title, useColumn(), 112);
@@ -135,6 +138,7 @@ function Lineup() {
 }
 
 function Halfway({ game }: { game: Match }) {
+  const styles = useStyles();
   const [asking, setAsking] = useState(false);
   // One of them may have been deleted since.
   const last = playable(useStore(plan)?.decks.map((d) => d.id) ?? [], useStore(ownDecks), useShelf());
@@ -181,6 +185,7 @@ function Halfway({ game }: { game: Match }) {
 }
 
 function Final({ game }: { game: Match }) {
+  const styles = useStyles();
   const best = leaders(game);
   const column = useColumn();
   const single = best.length === 1 ? best[0] : undefined;
@@ -228,6 +233,8 @@ function Final({ game }: { game: Match }) {
 }
 
 function Scores({ game }: { game: Match }) {
+  const styles = useStyles();
+  const color = useColor();
   const up = teamUp(game)?.id;
   // While a match runs the order of play stays put. Once it is over, best first.
   const teams = up ? game.teams : ranked(game);
@@ -267,7 +274,7 @@ function Scores({ game }: { game: Match }) {
 
 const ANIMAL = 84;
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   head: { paddingTop: space.xxl, paddingBottom: space.xs },
   grow: { flex: 1 },
   teams: { gap: space.sm },
@@ -301,4 +308,4 @@ const styles = StyleSheet.create({
   line: { borderTopWidth: 1, borderTopColor: color.mist },
   badge: { width: 52, alignItems: 'center' },
   figures: { fontVariant: ['tabular-nums'] },
-});
+}));

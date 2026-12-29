@@ -6,7 +6,8 @@ import { Pill, TextButton } from './buttons.tsx';
 import { Copy } from './copy.tsx';
 import { Cover } from './cover.tsx';
 import type { PressRef } from './press.tsx';
-import { color, lift, PAGE, radius, space } from '@/theme/tokens.ts';
+import { themed } from '@/theme/look.ts';
+import { PAGE, radius, space } from '@/theme/tokens.ts';
 
 type Card = {
   title: readonly string[];
@@ -27,6 +28,7 @@ export function Ask({ open, ...card }: Card & { open: boolean }) {
 }
 
 function Question({ title, text, yes, no, onYes, onNo }: Card) {
+  const styles = useStyles();
   // With a keyboard, Enter should not be the thing that deletes. The dialog first
   // has to note what had the focus, to give it back, so this comes just after.
   const safe = useRef<PressRef>(null);
@@ -47,7 +49,7 @@ function Question({ title, text, yes, no, onYes, onNo }: Card) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { width: '100%', maxWidth: PAGE - 80, backgroundColor: color.paper, borderRadius: radius.card, padding: space.xxl, gap: space.xl, ...lift },
+const useStyles = themed((color) => StyleSheet.create({
+  card: { width: '100%', maxWidth: PAGE - 80, backgroundColor: color.paper, borderRadius: radius.card, padding: space.xxl, gap: space.xl, boxShadow: color.shadow },
   actions: { gap: space.sm },
-});
+}));

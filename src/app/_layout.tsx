@@ -15,9 +15,10 @@ import { holdUpright } from '@/lib/turn.ts';
 // Only pages ask for these, and pages are fetched too late for loadSaved to know about them.
 import '@/state/crowd.ts';
 import '@/state/opened.ts';
+import '@/state/sips.ts';
 import { loadSaved, saveTrouble } from '@/state/saved.ts';
 import { useStore } from '@/state/store.ts';
-import { color } from '@/theme/tokens.ts';
+import { useColor, useNight } from '@/theme/look.ts';
 
 export { Breakdown as ErrorBoundary } from '@/screens/breakdown.tsx';
 
@@ -32,6 +33,8 @@ void SplashScreen.preventAutoHideAsync();
 export default function Root() {
   // A font that will not load is no reason to keep people out: the phone's own font takes over.
   const [fonts, fontProblem] = useFonts({ Anton_400Regular, Figtree_400Regular, Figtree_600SemiBold, Figtree_700Bold });
+  const color = useColor();
+  const dark = useNight();
   const [loaded, setLoaded] = useState(false);
   const ready = loaded && (fonts || fontProblem !== null);
   // Several pages carry the notice, and it only has to be heard once.
@@ -50,7 +53,7 @@ export default function Root() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.sun }}>
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <Edges>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.paper } }}>
           <Stack.Screen name="welcome" options={{ animation: 'fade', contentStyle: { backgroundColor: color.sun } }} />

@@ -3,9 +3,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { STOPS } from '../src/data/stops.ts';
+import { KIDS } from '../src/data/kids.ts';
+import { NIGHT_STOPS } from '../src/data/night-stops.ts';
+import { drawSip, SIPS } from '../src/data/sips.ts';
 import { shelfFor } from '../src/data/shelf.ts';
 import { fitWord } from '../src/game/fit.ts';
-import { MAX_WORD_LENGTH, parseWords } from '../src/game/words.ts';
+import { MAX_WORD_LENGTH, parseWords, wordKey } from '../src/game/words.ts';
 
 const dir = new URL('../src/data/decks/', import.meta.url);
 const decks = await Promise.all(
@@ -16,12 +19,57 @@ const decks = await Promise.all(
 );
 
 test('every deck has at least forty words, for a family too', () => {
-  assert.equal(decks.length, 22);
+  assert.equal(decks.length, 27);
   assert.equal(shelfFor('adults', []).stops.length, 22);
   const family = shelfFor('family', []);
   assert.equal(family.stops.length, 21);
   for (const s of family.stops) assert.ok(s.words.length >= 40, `${s.id} has ${s.words.length}`);
   for (const c of family.categories) assert.ok(c.words.length >= 30, `${c.id} has ${c.words.length}`);
+});
+
+test('kids get a road of easy cards, and nothing else', () => {
+  const { stops, categories } = shelfFor('kids', []);
+  assert.ok(stops.length >= 12, `${stops.length} stops`);
+  const easy = new Set(Object.values(KIDS).flat().map(wordKey));
+  for (const s of stops) {
+    assert.ok(s.words.length >= 15, `${s.id} has ${s.words.length}`);
+    if (s.id !== 'kids') assert.deepEqual(s.words.filter((w) => w.grown || !easy.has(w.id)).map((w) => w.text), [], s.id);
+  }
+  for (const c of categories) assert.ok(c.words.length >= 15 && c.words.every((w) => easy.has(w.id)), c.id);
+  // Each card on the list is really at that stop, so a renamed one is noticed.
+  const lost = Object.entries(KIDS).flatMap(([id, texts]) => texts.filter((t) => !stops.find((s) => s.id === id)?.words.some((w) => w.id === wordKey(t))));
+  assert.deepEqual(lost, []);
+});
+
+test('After dark is a road of its own with only raw cards', () => {
+  const { stops, categories } = shelfFor('dark', []);
+  assert.equal(stops.length, NIGHT_STOPS.length);
+  assert.equal(categories.length, 0);
+  for (const s of stops) assert.ok(s.words.length >= 40 && s.words.every((w) => w.grown), `${s.id} has ${s.words.length}`);
+  const adults = shelfFor('adults', []).stops.find((s) => s.id === 'after-dark');
+  assert.equal(adults?.words.length, stops.reduce((n, s) => n + s.words.length, 0), 'adults find all of them at one stop');
+  for (const id of ['side-pieces', 'too-soon']) for (const who of ['kids', 'family', 'adults'] as const) assert.equal(shelfFor(who, []).stops.some((s) => s.id === id), false);
+});
+
+test('a dance says how it goes, and no card says where it is from by mistake', () => {
+  const dances = decks.find((d) => d.file === 'music.ts')?.words.slice(-40) ?? [];
+  assert.equal(dances[0]?.text, 'Dibango');
+  assert.ok(dances.every((w) => w.meaning));
+  assert.deepEqual(dances.filter((w) => /south africa/i.test(`${w.text} ${w.meaning}`)), []);
+});
+
+test('sip or dare: every card has both halves, fits, and comes round only when all have been up', () => {
+  assert.ok(SIPS.length >= 50);
+  assert.equal(new Set(SIPS.map((s) => s.id)).size, SIPS.length);
+  for (const { who, dare } of SIPS) {
+    assert.ok(who && dare && who.length <= 80 && dare.length <= 90, `${who} | ${dare}`);
+    assert.ok(!/[\u2013\u2014!]|\.$/.test(who + dare), who);
+  }
+  let seen: readonly string[] = [];
+  const got = SIPS.map(() => { const next = drawSip(seen); seen = next.seen; return next.sip.id; });
+  assert.equal(new Set(got).size, SIPS.length);
+  const last = got.at(-1);
+  assert.notEqual(drawSip(seen, () => 0.999).sip.id, last);
 });
 
 test('no word appears twice in a deck', () => {

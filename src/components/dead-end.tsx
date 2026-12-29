@@ -6,7 +6,8 @@ import { Copy } from './copy.tsx';
 import { Sticker } from './sticker.tsx';
 import { useSideways } from '@/lib/room.ts';
 import type { ArtName } from '@/theme/art.ts';
-import { color, space, type Hue } from '@/theme/tokens.ts';
+import { useColor } from '@/theme/look.ts';
+import { space, type Hue } from '@/theme/tokens.ts';
 
 type Props = {
   role: 'main' | 'alert';
@@ -20,6 +21,7 @@ type Props = {
 
 /** A page with one way out. That button has to be in sight on a phone lying on its side too. */
 export function DeadEnd({ role, hue, art, title, text, way, onLeave }: Props) {
+  const color = useColor();
   const sideways = useSideways();
   return (
     <ScrollView role={role} style={{ backgroundColor: color[hue] }} contentContainerStyle={[styles.page, sideways && styles.low]}>

@@ -8,9 +8,9 @@ import { Press } from '@/components/press.tsx';
 import { Sheet } from '@/components/sheet.tsx';
 import { Sticker } from '@/components/sticker.tsx';
 import { titleOf, type Stop } from '@/data/stops.ts';
-import { crowd } from '@/state/crowd.ts';
-import { useStore } from '@/state/store.ts';
-import { color, space, TARGET } from '@/theme/tokens.ts';
+import { useCrowd } from '@/state/crowd.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { space, TARGET } from '@/theme/tokens.ts';
 
 /** The list has to be gone first: closing it puts the page back where it was, which would stop the drive. */
 const GONE_MS = 380;
@@ -19,18 +19,19 @@ type Props = { stops: readonly Stop[]; onJump: (index: number) => void };
 
 /** Who is playing, and a short cut to any town. */
 export function RoadTools({ stops, onJump }: Props) {
+  const styles = useStyles();
+  const color = useColor();
   const [open, setOpen] = useState<'crowd' | 'towns' | null>(null);
-  const now = useStore(crowd) ?? 'family';
-  const who = CROWDS.find((c) => c.id === now) ?? CROWDS[1]!;
+  const who = CROWDS[useCrowd()];
   const close = () => setOpen(null);
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(leaving.current), []);
   return (
     <View style={styles.row}>
-      <Press role="button" aria-label={`Who is playing: ${who.name}. Change it`} onPress={() => setOpen('crowd')} frame={styles.ring} style={styles.pill}>
+      <Press role="button" aria-label={`Who is playing: ${who.title}. Change it`} onPress={() => setOpen('crowd')} frame={styles.ring} style={styles.pill}>
         <Sticker name={who.art} area={26} />
         <Copy weight="heavy" numberOfLines={1}>
-          {who.name}
+          {who.title}
         </Copy>
       </Press>
       <Press role="button" aria-label="Find a town" onPress={() => setOpen('towns')} frame={styles.ring} style={styles.pill}>
@@ -71,7 +72,7 @@ export function RoadTools({ stops, onJump }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   ring: { borderRadius: TARGET / 2 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: TARGET, borderRadius: TARGET / 2, paddingHorizontal: space.md, backgroundColor: color.paper },
@@ -79,4 +80,4 @@ const styles = StyleSheet.create({
   line: { borderTopWidth: 1, borderTopColor: color.mist },
   art: { width: 52, alignItems: 'center' },
   names: { flex: 1 },
-});
+}));

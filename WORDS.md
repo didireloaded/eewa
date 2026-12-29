@@ -14,6 +14,20 @@ The word lists were reworked on 25 December 2026. They draw on about 50 web sear
 
 On 26 December 2026 the owner asked for a game that suits adults at a party, with a family choice beside it. 35 cards in nine existing decks got the `18+` mark, and **After dark** (Eveline Street) was added with 89 scenes about dating, side pieces, drinking and the morning after. The scenes are ours. They name no real person, no people and no place of business. No speaker or test group has read them yet, so the owner should.
 
+On 27 December 2026 the owner asked for a rawer game, like the card games people drink to, with dark humour and sex jokes, but nothing creepy. After dark now has 266 cards in six decks: Bad ideas, Bad dates, Under the blanket, After dark, Side pieces and Too soon. In the group Adults they all sit at the one stop After dark. The new ones are ours too. Limits:
+
+- Nothing explicit. The joke is what goes wrong, not the act.
+- No abuse, no force, no children, no real people, no real deaths.
+- Sip or dare (`src/data/sips.ts`) never makes anybody undress, touch somebody or finish a drink. There is always a dare instead of the sip.
+
+## Dances
+
+Also asked for on 27 December 2026: 40 dances to act out, at the end of **Music and moves**. The line under each says how it goes. The owner did not want cards to say that a dance is South African, so none does.
+
+The moves come from articles. Nobody watched the videos, so somebody who dances should read them. Dibango, a Namibian one, has no description of its steps in what was found. Left out because no description was found: John Vuli Gate, Mnike, Yahyuppiyah, Bhebha and Skomota. Dances known all over the world, such as the Macarena, the floss and YMCA, were written from general knowledge.
+
+Sources: https://sficoza.co.za/2025/11/08/10-iconic-south-african-dance-challenges-that-shook-the-world, https://africanfolder.com/top-10-south-african-dance-styles-in-2023, https://africanfolder.com/5-african-dance-moves-you-should-learn-in-2023, https://en.wikipedia.org/wiki/Kwassa_kwassa, and pages found on timeslive.co.za, mamaafrica.nl, afrosplashparty.com, legit.ng, redbull.com, afroyard.net, glamsquadmagazine.com, thenativemag.com, namibian.com.na and namibiansun.com
+
 ## Please have a speaker check
 
 - **China bag.** Is that what people here call the checked bag?

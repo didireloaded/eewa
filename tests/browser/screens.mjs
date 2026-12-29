@@ -5,6 +5,7 @@
 import { launch, nap } from './chrome.mjs';
 import { serve } from './serve.mjs';
 import { CATEGORIES, categoryName } from '../../src/data/categories.ts';
+import { NIGHT_STOPS } from '../../src/data/night-stops.ts';
 import { STOPS, titleOf } from '../../src/data/stops.ts';
 
 const [folder, ...only] = process.argv.slice(2);
@@ -23,7 +24,7 @@ const same = (got, want, what = 'result') => {
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
   return String(got);
 };
-const store = (more = {}) => Object.fromEntries(Object.entries({ settings: SETTINGS, opened: true, crowd: 'adults', ...more }).map(([k, v]) => [`eewa/1/${k}`, v]));
+const store = (more = {}) => Object.fromEntries(Object.entries({ settings: SETTINGS, opened: true, adult: true, crowd: 'adults', ...more }).map(([k, v]) => [`eewa/1/${k}`, v]));
 const arrive = (page, path) => page.until((want) => location.pathname === want && location.pathname, path);
 const says = (page, text) => page.until((want) => document.querySelector('#root').innerText.replace(/\s+/g, ' ').toLowerCase().includes(want.toLowerCase()) && want, text);
 /** The word in the round, or null during the lights and the answer splash. */
@@ -54,6 +55,15 @@ const hold = async (page, how) => {
   await nap(200);
   await page.run((g) => void (window.held = g), HOLD[how]);
 };
+
+/** Types an age on the page that asks for it. */
+const tellAge = async (page, years) => {
+  await says(page, 'How old are you?');
+  await page.press('Your age');
+  await page.type(String(years));
+  await page.press('Next');
+};
+const ground = (page) => page.run(() => getComputedStyle(document.querySelector('[aria-label="Settings"] > *') ?? document.querySelector('[aria-label="Settings"]')).backgroundColor);
 
 const AREAS = {
   async 'Road and dock'(page, step) {
@@ -257,30 +267,110 @@ const AREAS = {
     });
   },
 
-  async 'Family or adults'(page, step) {
+  async 'Ages and groups'(page, step) {
+    const cards = (where) => page.until((at) => { const got = [...document.querySelectorAll(`[role=${at}] [aria-pressed]`)].map((e) => e.getAttribute('aria-label').split('.')[0]); return got.length > 0 && got; }, where);
     await page.go(page.home);
-    await step('somebody who had the app before is asked once', async () => { await arrive(page, '/welcome'); await says(page, 'Who is playing'); await page.press('Family'); return arrive(page, '/'); });
-    await step('a family has no After dark', async () => {
+    await step('somebody who had the app before is asked their age once', async () => { await arrive(page, '/welcome'); return says(page, 'How old are you?'); });
+    await step('nothing typed is not an age', async () => { await page.press('Next'); return says(page, 'as a number'); });
+    await step('a child who had it on Adults has to choose again', async () => {
+      await tellAge(page, 12);
+      await says(page, 'Who is playing');
+      same(await page.saved('adult'), false, 'saved');
+      const got = same(await cards('main'), ['Family', 'Kids'], 'groups');
+      await page.press('Family');
+      await arrive(page, '/');
+      return got;
+    });
+    await step('no word about the other groups on the road', async () => {
       await says(page, `${STOPS.length - 1} decks`);
-      if (await page.run(() => Boolean(document.querySelector('a[href^="/stop/after-dark"]')))) throw new Error('it is on the road');
+      await page.press('Who is playing: Family');
+      same(await cards('dialog'), ['Family', 'Kids'], 'groups');
+      await page.press('Close');
+      await cardGone(page);
+      if (/after dark|18\+/i.test(await page.text())) throw new Error('the road mentions it');
       await page.go(`${page.home}/stop/after-dark`);
       return arrive(page, '/');
     });
-    await step('a picked deck for adults waits until adults play again', async () => {
+    await step('an adult group put in by hand is not used', async () => {
+      await page.run(() => localStorage.setItem('eewa/1/crowd', '"dark"'));
+      await page.go(page.home);
+      return arrive(page, '/welcome');
+    });
+    await step('Settings asks the age again', async () => {
+      await page.press('Family');
+      await arrive(page, '/');
+      await page.press('Settings');
+      await page.press('Change my age');
+      await tellAge(page, 18);
+      await arrive(page, '/');
       await page.press('Who is playing: Family');
-      await page.press('Adults, 18+');
+      const got = same(await cards('dialog'), ['Adults', 'After dark', 'Family', 'Kids'], 'groups');
+      await page.press('Adults');
       await cardGone(page);
+      return got;
+    });
+    await step('a picked deck for adults waits until adults play again', async () => {
       await says(page, `${STOPS.length} decks`);
       await page.press('Add After dark to the trip');
       await says(page, '1 deck on this trip');
       await page.press('Who is playing: Adults');
-      await page.press('Family.');
+      await page.press('Family');
       await cardGone(page);
       await says(page, 'Surprise me');
       if ((await page.text()).includes('on this trip')) throw new Error('the tray still shows it');
       return says(page, `${STOPS.length - 1} decks`);
     });
-    await step('it is remembered', async () => { await page.go(page.home); return same(await page.saved('crowd'), 'family', 'crowd'); });
+    await step('it is remembered', async () => { await page.go(page.home); await says(page, 'Pick a stop'); return `${same(await page.saved('crowd'), 'family', 'crowd')}, ${same(await page.saved('adult'), true, 'adult')}`; });
+  },
+
+  async 'After dark'(page, step) {
+    await page.go(page.home);
+    const light = 'rgb(255, 255, 255)';
+    await step('the app is dark, with the headlights on', async () => {
+      await says(page, `${NIGHT_STOPS.length} raw decks`);
+      if ((await ground(page)) === light) throw new Error('the buttons are white');
+      return page.until(() => document.querySelector('[data-testid=headlights]') && 'headlights');
+    });
+    await step(`all ${NIGHT_STOPS.length} raw stops open`, async () => {
+      for (const s of NIGHT_STOPS) {
+        await page.press(`${titleOf(s)}, ${s.town}`);
+        await says(page, s.about);
+        await page.press('Back to the road');
+        await arrive(page, '/');
+      }
+      return `${NIGHT_STOPS.length} opened`;
+    });
+    await step('a round ends with sip or dare, and another one is another one', async () => {
+      await page.press(`${titleOf(NIGHT_STOPS[1])}, `);
+      await page.press(`Play ${titleOf(NIGHT_STOPS[1])}`);
+      await page.press('Start');
+      await nextWord(page);
+      await page.press('Eewa, right');
+      await page.press('Stop this round');
+      await page.press('End and score');
+      await says(page, 'Sip or dare');
+      await says(page, 'water too');
+      const read = () => document.querySelector('[role=status]').innerText;
+      const first = await page.run(read);
+      await page.press('Another sip or dare card');
+      return page.until((was) => { const now = document.querySelector('[role=status]').innerText; return now !== was && now.replace(/\s+/g, ' '); }, first);
+    });
+    await step('Family brings the day back', async () => {
+      await page.press('Back to the road');
+      await page.press('Who is playing: After dark');
+      await page.press('Family');
+      await cardGone(page);
+      await says(page, 'border to border');
+      same(await page.run(() => Boolean(document.querySelector('[data-testid=headlights]'))), false, 'headlights');
+      return same(await ground(page), light, 'button');
+    });
+  },
+
+  async 'Kids'(page, step) {
+    await page.go(page.home);
+    await step('the road is short and easy', () => says(page, 'decks of easy words'));
+    await step('the end of the road goes back to its own first town', async () => { await page.seek('Back up to'); return page.run(() => [...document.querySelectorAll('[role=button]')].map((e) => e.innerText.trim()).find((t) => t.startsWith('Back up'))); });
+    await step('categories hold easy cards too', async () => { await page.go(`${page.home}/categories`); return says(page, 'Browse by category'); });
   },
 
   async 'The nodding game'(page, step) {
@@ -313,8 +403,9 @@ const AREAS = {
     await step('the opening comes first', async () => { await arrive(page, '/welcome'); return says(page, 'EEWA'); });
     await step('the steps lead to the road', async () => {
       await page.press('Next');
+      await tellAge(page, 24);
       await says(page, 'Who is playing');
-      await page.press('Adults, 18+');
+      await page.press('Adults');
       for (const title of ['Phone on your forehead', 'Nod when you get it', 'Show Tok your nod', 'Pick your animal']) { await says(page, title); await page.press(title.startsWith('Show') ? 'Not now' : 'Next'); }
       await says(page, 'Follow the B1');
       await page.press('Hit the road');
@@ -328,11 +419,12 @@ const AREAS = {
       await page.press('Skip to the road');
       return arrive(page, '/');
     });
-    await step('Skip still asks who is playing', async () => {
-      await page.run(() => { localStorage.removeItem('eewa/1/opened'); localStorage.removeItem('eewa/1/crowd'); });
+    await step('Skip still asks the age and who is playing', async () => {
+      await page.run(() => { localStorage.removeItem('eewa/1/opened'); localStorage.removeItem('eewa/1/crowd'); localStorage.removeItem('eewa/1/adult'); });
       await page.go(page.home);
       await arrive(page, '/welcome');
       await page.press('Skip to the road');
+      await tellAge(page, 24);
       await says(page, 'Who is playing');
       await page.press('Family');
       await arrive(page, '/');
@@ -383,13 +475,11 @@ const AREAS = {
       await says(page, 'Flamingo is up').catch(() => undefined);
       return `scores ${same(await scores(page), ['2 points, turns 2', '0 points'], 'scores')}`;
     });
-    await step('second turn, one word switched afterwards', async () => {
+    await step('second turn, as many right as the other team', async () => {
       await page.press('Pick a stop');
       await page.press(`${titleOf(STOPS[1])}, `);
       await page.press(`Play ${STOP_NAMES[1]}`);
-      await turn(['Eewa, right', 'Aaye, pass']);
-      const label = await page.until(() => [...document.querySelectorAll('[role=switch]')].map((e) => e.getAttribute('aria-label')).find((l) => l?.endsWith('Passed')));
-      await page.press(label);
+      await turn(['Eewa, right', 'Aaye, pass', 'Eewa, right']);
       return says(page, 'See who won');
     });
     await step('a draw', async () => { await page.press('See who won'); await arrive(page, '/teams'); return says(page, 'draw'); });
@@ -466,12 +556,16 @@ const AREAS = {
       return text;
     });
     await step('End and score', async () => { await page.press('End and score'); await arrive(page, '/results'); return says(page, '1 passed'); });
-    await step('tapping a word switches it', async () => {
-      const label = await page.run(() => document.querySelector('[role=switch][aria-checked=true]').getAttribute('aria-label'));
-      await page.press(label);
-      await page.until(() => document.querySelectorAll('[role=switch][aria-checked=true]').length === 0);
-      return label;
+    await step('tapping a word changes nothing', async () => {
+      const read = () => [...document.querySelectorAll('[role=img][aria-label]')].map((e) => e.getAttribute('aria-label')).filter((l) => /(Right|Passed)$/.test(l));
+      const was = await page.run(read);
+      const spot = await page.run(() => { const e = [...document.querySelectorAll('[role=img][aria-label]')].find((x) => /Passed$/.test(x.getAttribute('aria-label'))); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await page.tap(...spot);
+      await nap(300);
+      same(await page.run(read), was, 'answers');
+      return `${was.length} answers stay`;
     });
+    await step('no sip or dare outside After dark', async () => same((await page.text()).toLowerCase().includes('sip or dare'), false, 'card'));
     await step('a word put away does not come back until it is let back', async () => {
       const text = (await page.press('Never show ')).name.slice(11, -6);
       same((await page.saved('hidden')).length, 1, 'words away');
@@ -609,7 +703,7 @@ const AREAS = {
 
   async 'Saving switched off'(page, step) {
     await page.go(page.home);
-    await step('opens like the first time', async () => { await page.press('Next'); await page.press('Adults, 18+'); await page.press('Skip'); return says(page, 'Pick a stop'); });
+    await step('opens like the first time', async () => { await page.press('Next'); await tellAge(page, 30); await page.press('Adults'); await page.press('Skip'); return says(page, 'Pick a stop'); });
     await step('the road says so', () => says(page, 'This phone is not saving'));
     await step('a round counts all the same', async () => {
       await page.press('Settings');
@@ -775,7 +869,9 @@ const BREAK = `{const on=window.addEventListener;window.addEventListener=functio
 const SET_UP = {
   'The first time': { ...UPRIGHT, storage: { 'eewa/1/settings': SETTINGS } },
   'One card, two ways in': { ...SIDEWAYS, storage: store({ seen: CATEGORIES[0].words.slice(1).map((w) => w.id) }) },
-  'Family or adults': { ...UPRIGHT, storage: store({ crowd: null }) },
+  'Ages and groups': { ...UPRIGHT, storage: store({ crowd: 'adults', adult: null }) },
+  'After dark': { ...UPRIGHT, storage: store({ crowd: 'dark' }) },
+  'Kids': { ...UPRIGHT, storage: store({ crowd: 'kids', adult: false }) },
   'The nodding game': { ...UPRIGHT, early: SENSOR, storage: store({ settings: TILTING }) },
   'Stop pages': { ...UPRIGHT },
   'A round by tapping': { ...SIDEWAYS },

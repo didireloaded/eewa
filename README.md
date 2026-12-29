@@ -2,7 +2,7 @@
 
 <img src="assets/logo/eewa-logo-yellow.png" alt="The word EEWA with Tok, a cheerful beetle, standing in front of it" width="320">
 
-Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. 22 decks (1,660 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz. The app asks who is playing: adults get everything, families get the 1,534 cards without a grown-up mark.
+Forehead charades about Namibia, for phones. One Expo app for iPhone, Android and the browser. 22 decks (1,877 cards) sit along the B1 from Oshikango to Noordoewer, with turn-offs to Rundu and Katima, Swakop and Walvis, and Lüderitz. The app asks how old you are and who is playing. **Adults** get everything. **Family** gets the 1,574 cards without a grown-up mark. **Kids** get 325 easy ones. **After dark** has only the 266 raw ones, in six decks of its own, with the whole app dark and a "sip or dare" after every round. Under 18, only Family and Kids are there.
 
 ## Run it
 
@@ -23,6 +23,9 @@ npm start
 | --- | --- |
 | `src/data/decks` | The words. One line each: `Word` or `Word \| short meaning`, with `\| 18+` at the end for adults only. Change them here |
 | `src/data/stops.ts` | The 22 stops: town, title, picture, colour, and the road to take if it is not on the B1 |
+| `src/data/night-stops.ts` | The six stops of After dark |
+| `src/data/kids.ts` | Which cards are easy enough for Kids |
+| `src/data/sips.ts` | Sip or dare: `Who \| dare` |
 | `src/data/categories.ts` | Ten subjects that point at the cards in the decks |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |
@@ -45,7 +48,7 @@ npm start
 ## Before a store release
 
 - Choose the app identifiers. They cannot be changed after the first upload.
-- Answer the age rating questions with the adults' deck in mind (drinking, sex, coarse humour). It will probably raise the rating.
+- Answer the age rating questions with the adults' decks and sip or dare in mind (drinking, sex, coarse humour). It will probably raise the rating.
 - Signing and build numbers (`eas.json`). The Android project that Expo makes signs with a test key, which a store refuses.
 - The store pages, with an address for support and a privacy page. Apple wants that privacy page to be reachable from inside the app too.
 - Some cards name real people. Have a reason ready in case a reviewer asks, and read those cards again shortly before.

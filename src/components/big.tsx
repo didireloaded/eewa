@@ -1,7 +1,8 @@
 import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { LINE_STEP } from '@/game/fit.ts';
-import { color, font } from '@/theme/tokens.ts';
+import { useColor } from '@/theme/look.ts';
+import { font } from '@/theme/tokens.ts';
 
 // Anton in a 1.3em line has this much air above and below its capitals. Taking it
 // away makes the box as tall as the letters, so big words can be spaced by eye.
@@ -23,12 +24,13 @@ type Props = {
 };
 
 /** Headlines, words and numbers: heavy capitals set line by line. */
-export function Big({ lines, size, tone = color.ink, align = 'left', level, label, hidden, style }: Props) {
+export function Big({ lines, size, tone, align = 'left', level, label, hidden, style }: Props) {
+  const color = useColor();
   const text: TextStyle = {
     fontFamily: font.big,
     fontSize: size,
     lineHeight: size * LINE,
-    color: tone,
+    color: tone ?? color.ink,
     textAlign: align,
     textTransform: 'uppercase',
     includeFontPadding: false,

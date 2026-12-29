@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -12,18 +13,22 @@ import { Toggle } from '@/components/toggle.tsx';
 import { TopBar } from '@/components/top-bar.tsx';
 import type { Sensitivity } from '@/game/tilt.ts';
 import { playSound } from '@/lib/sound.ts';
-import { hidden } from '@/state/crowd.ts';
+import { adult, hidden } from '@/state/crowd.ts';
 import { seenWords } from '@/state/progress.ts';
 import { changeSettings, settings } from '@/state/settings.ts';
 import { useStore } from '@/state/store.ts';
-import { color, radius, space, TARGET } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { radius, space, TARGET } from '@/theme/tokens.ts';
 
 const STRENGTHS: readonly Sensitivity[] = ['light', 'normal', 'firm'];
 const STRENGTH_NAMES: Record<Sensitivity, string> = { light: 'Light', normal: 'Normal', firm: 'Firm' };
 
 export function SettingsScreen() {
+  const styles = useStyles();
+  const color = useColor();
   const now = useStore(settings);
   const seen = useStore(seenWords).length;
+  const grown = useStore(adult) === true;
   const away = useStore(hidden).length;
   const [asking, setAsking] = useState(false);
 
@@ -90,6 +95,19 @@ export function SettingsScreen() {
         </View>
       ) : null}
 
+      <View style={styles.words}>
+        <Copy size="lead">You said you are {grown ? '18 or older' : 'under 18'}. That decides which groups you can pick on the road.</Copy>
+        <Pill
+          label="Change my age"
+          tone="paper"
+          onPress={() => {
+            adult.set(null);
+            // The road asks again.
+            router.dismissTo('/');
+          }}
+        />
+      </View>
+
       <Copy>{Platform.OS === 'web' ? 'Your decks, teams and scores stay in this browser.' : 'Eewa works without internet. Your decks, teams and scores stay on this phone.'}</Copy>
 
       <Ask
@@ -108,11 +126,11 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   card: { backgroundColor: color.paper, borderRadius: radius.card, paddingHorizontal: space.xl, paddingVertical: space.sm },
   line: { height: 1, backgroundColor: color.mist },
   strength: { gap: space.md, paddingVertical: space.lg },
   option: { minHeight: TARGET, borderRadius: radius.field, backgroundColor: color.mist, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
   optionOn: { backgroundColor: color.ink },
   words: { gap: space.md },
-});
+}));

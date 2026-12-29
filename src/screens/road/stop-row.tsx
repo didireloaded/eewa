@@ -12,7 +12,8 @@ import { titleOf, type Stop } from '@/data/stops.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
 import { LINE_STEP } from '@/game/fit.ts';
 import { useTextScale } from '@/lib/room.ts';
-import { color, EDGE, TARGET } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { EDGE, TARGET } from '@/theme/tokens.ts';
 
 type Props = {
   stop: Stop;
@@ -38,6 +39,7 @@ const LINES = 40;
 const AIR = 6;
 
 export function StopRow({ stop, index, x, y, width, textSize, fresh, place, awake, onPick }: Props) {
+  const styles = useStyles();
   const still = useReducedMotion();
   const textScale = useTextScale();
   const left = isLeft(index);
@@ -90,15 +92,19 @@ export function StopRow({ stop, index, x, y, width, textSize, fresh, place, awak
 }
 
 /** The number of the road to take, for the stops that are not on the B1 itself. */
-const TurnOff = ({ road }: { road: string }) => (
+const TurnOff = ({ road }: { road: string }) => {
+  const styles = useStyles();
+  const color = useColor();
+  return (
   <View style={styles.road}>
     <Copy size="small" weight="heavy" tone={color.paper} numberOfLines={1}>
       {road}
     </Copy>
   </View>
 );
+};
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   row: { position: 'absolute', left: 0, height: ROW },
   fill: { flex: 1 },
   art: { position: 'absolute' },
@@ -110,4 +116,4 @@ const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   road: { paddingHorizontal: 5, borderRadius: 5, backgroundColor: color.ink },
   pick: { position: 'absolute' },
-});
+}));

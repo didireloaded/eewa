@@ -17,11 +17,13 @@ import { play } from '@/state/go.ts';
 import { usePicked } from '@/state/library.ts';
 import { ownDecks, type OwnDeck } from '@/state/own-decks.ts';
 import { useStore } from '@/state/store.ts';
-import { color, radius, space } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { radius, space } from '@/theme/tokens.ts';
 
 const write = () => router.navigate({ pathname: '/deck/[id]', params: { id: 'new' } });
 
 export function DecksScreen() {
+  const styles = useStyles();
   const decks = useStore(ownDecks);
   const short = useShort();
   const title = short ? ['My decks'] : ['My', 'decks'];
@@ -64,6 +66,8 @@ export function DecksScreen() {
 }
 
 function DeckCard({ deck, lean }: { deck: OwnDeck; lean: number }) {
+  const styles = useStyles();
+  const color = useColor();
   const problems = deckProblems(deck);
   const name = deck.name.trim() || 'No name yet';
   const short = MIN_WORDS - deck.words.length;
@@ -91,7 +95,7 @@ function DeckCard({ deck, lean }: { deck: OwnDeck; lean: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   head: { paddingTop: space.xxl, zIndex: 1 },
   cards: { position: 'absolute', right: 0, bottom: 0 },
   empty: { alignItems: 'center', gap: space.lg },
@@ -101,4 +105,4 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: 6, borderColor: color.paper, padding: space.lg, gap: space.lg },
   open: { gap: space.md },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.sm },
-});
+}));

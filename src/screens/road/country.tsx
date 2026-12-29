@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Region } from './geometry.ts';
-import { color, tint } from '@/theme/tokens.ts';
+import { useColor } from '@/theme/look.ts';
 
 const CREST = 72;
 const HILLS = [
@@ -14,16 +14,17 @@ const HILLS = [
 
 /** The fields the road runs through. Each one fades out until the next hill starts. */
 export function Country({ regions, width }: { regions: readonly Region[]; width: number }) {
+  const color = useColor();
   return (
     <View aria-hidden pointerEvents="none" style={StyleSheet.absoluteFill}>
       {regions.map(({ hue, top, bottom }, i) => (
-        <View key={hue} style={[styles.region, { top, height: bottom - top + CREST }]}>
+        <View key={`${hue} ${i}`} style={[styles.region, { top, height: bottom - top + CREST }]}>
           {i > 0 ? (
             <Svg width={width} height={CREST} viewBox="0 0 400 72" preserveAspectRatio="none" style={styles.crest}>
               <Path d={HILLS[(i - 1) % HILLS.length]} fill={color[hue]} />
             </Svg>
           ) : null}
-          <LinearGradient colors={[color[hue], color[hue], tint[hue]]} locations={[0, 0.2, 1]} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={[color[hue], color[hue], color.tint[hue]]} locations={[0, 0.2, 1]} style={StyleSheet.absoluteFill} />
         </View>
       ))}
     </View>

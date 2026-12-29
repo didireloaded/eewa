@@ -18,11 +18,14 @@ import { deckProblems, MAX_NAME_LENGTH, MAX_WORDS, MIN_WORDS, readTypedWords } f
 import { play } from '@/state/go.ts';
 import { newDeck, ownDecks, removeDeck, saveDeck, type OwnDeck } from '@/state/own-decks.ts';
 import { trip } from '@/state/trip.ts';
-import { color, font, HUES, radius, space, TARGET, type Hue } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { font, HUES, radius, space, TARGET, type Hue } from '@/theme/tokens.ts';
 
 const HUE_NAMES: Record<Hue, string> = { sun: 'Yellow', leaf: 'Green', sky: 'Blue', coral: 'Coral', iris: 'Purple' };
 
 export function DeckEditorScreen() {
+  const styles = useStyles();
+  const color = useColor();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [deck, setDeck] = useState<OwnDeck>(() => ownDecks.get().find((d) => d.id === id) ?? newDeck());
   const [typed, setTyped] = useState('');
@@ -221,7 +224,7 @@ export function DeckEditorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   block: { gap: space.md },
   grow: { flex: 1 },
   name: {
@@ -237,4 +240,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: { minHeight: TARGET, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.lg, paddingRight: space.md, borderRadius: radius.field, backgroundColor: color.paper },
   chipText: { flexShrink: 1 },
-});
+}));

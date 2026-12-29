@@ -6,6 +6,7 @@
 import { launch, nap } from './chrome.mjs';
 import { serve } from './serve.mjs';
 import { CATEGORIES, categoryName } from '../../src/data/categories.ts';
+import { NIGHT_STOPS } from '../../src/data/night-stops.ts';
 import { STOPS, titleOf } from '../../src/data/stops.ts';
 
 const [folder, size = '844x390', ...only] = process.argv.slice(2);
@@ -19,6 +20,7 @@ const SMALLEST = 28;
 
 const lists = [
   ...STOPS.map((s) => ({ id: s.id, path: `/stop/${s.id}`, name: titleOf(s), words: s.words })),
+  ...NIGHT_STOPS.map((s) => ({ id: `night/${s.id}`, path: `/stop/${s.id}`, name: titleOf(s), words: s.words, crowd: 'dark' })),
   ...CATEGORIES.map((c) => ({ id: c.id, path: '/categories', name: categoryName(c), words: c.words })),
 ]
   .filter((list) => only.length === 0 || only.includes(list.id))
@@ -95,7 +97,7 @@ async function playAll(page, url, list) {
       seen.set(card.word, card.size);
       await page.tap(card.x, card.y);
     }
-    await page.until(() => document.querySelector('#root').textContent.includes('Not fair?'));
+    await page.until(() => document.querySelector('#root').textContent.includes('keeps a word away'));
     const shown = new Set(await page.run(written));
     for (const word of now) {
       if (!shown.has(word)) faults.push(`not on the results: ${word}`);
@@ -116,7 +118,7 @@ let faults = 0;
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     for (let list = queue.shift(); list; list = queue.shift()) {
-      const page = await chrome.open({ width, height, storage: { 'eewa/1/settings': settings, 'eewa/1/opened': true, 'eewa/1/crowd': 'adults' }, early: HURRY });
+      const page = await chrome.open({ width, height, storage: { 'eewa/1/settings': settings, 'eewa/1/opened': true, 'eewa/1/adult': true, 'eewa/1/crowd': list.crowd ?? 'adults' }, early: HURRY });
       const result = await playAll(page, site.url, list).catch((e) => ({ seen: 0, faults: [String(e)] }));
       result.faults.push(...page.errors, ...page.logs.filter((l) => /^(error|warning)/.test(l)));
       cards += result.seen;

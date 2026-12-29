@@ -26,8 +26,8 @@ const PARTS: readonly Part[] = [
     art: 'medal',
     area: 124,
     lean: 6,
-    title: ['Argue', 'afterwards'],
-    text: 'Every word is on the list after the round, with a line about the ones not everybody knows. Tap a word to switch it.',
+    title: ['No changing', 'your mind'],
+    text: 'After the round you see every word, with a line about the ones not everybody knows. What was right stays right, and passed stays passed.',
   },
   {
     art: 'combi',

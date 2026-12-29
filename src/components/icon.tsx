@@ -1,6 +1,6 @@
 import Svg, { Path } from 'react-native-svg';
 
-import { color } from '@/theme/tokens.ts';
+import { useColor } from '@/theme/look.ts';
 
 const LINES = {
   back: 'M14.5 5.5 8 12l6.5 6.5',
@@ -28,13 +28,14 @@ const SOLID = {
 
 export type IconName = keyof typeof LINES | keyof typeof SOLID;
 
-export function Icon({ name, size = 24, tone = color.ink }: { name: IconName; size?: number; tone?: string }) {
+export function Icon({ name, size = 24, tone }: { name: IconName; size?: number; tone?: string }) {
+  const color = useColor();
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       {name in SOLID ? (
-        <Path d={SOLID[name as keyof typeof SOLID]} fill={tone} />
+        <Path d={SOLID[name as keyof typeof SOLID]} fill={tone ?? color.ink} />
       ) : (
-        <Path d={LINES[name as keyof typeof LINES]} fill="none" stroke={tone} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d={LINES[name as keyof typeof LINES]} fill="none" stroke={tone ?? color.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       )}
     </Svg>
   );

@@ -3,12 +3,14 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 
 import { CATEGORIES } from '../../src/data/categories.ts';
+import { NIGHT_STOPS } from '../../src/data/night-stops.ts';
 import { STOPS } from '../../src/data/stops.ts';
 
 const [folder = 'dist'] = process.argv.slice(2);
+const NIGHT = NIGHT_STOPS.map((s) => ({ ...s, id: `night/${s.id}` }));
 /** The cards take longest, so each size is played in two halves of about the same length. */
 const halves = [[], []];
-[...STOPS, ...CATEGORIES].sort((a, b) => b.words.length - a.words.length).forEach((list, i) => halves[[0, 1, 1, 0][i % 4]].push(list.id));
+[...STOPS, ...CATEGORIES, ...NIGHT].sort((a, b) => b.words.length - a.words.length).forEach((list, i) => halves[[0, 1, 1, 0][i % 4]].push(list.id));
 const PARTS = [['screens.mjs', folder], ...['844x390', '568x320'].flatMap((size) => halves.map((ids) => ['cards.mjs', folder, size, ...ids]))];
 
 const run = ([script, ...rest]) =>

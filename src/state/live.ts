@@ -1,10 +1,12 @@
 import { addScore, DECIDER_SECONDS, inDecider, teamUp } from '../game/match.ts';
 import {
-  markWord, nextWord, pauseRound, resumeRound, score, startRound, stopRound, switchVerdict, tick, type Round, type Verdict,
+  markWord, nextWord, pauseRound, resumeRound, score, startRound, stopRound, tick, type Round, type Verdict,
 } from '../game/round.ts';
 import { playable, type ShelfDeck } from './library.ts';
 import { seenWords } from './progress.ts';
+import { crowdNow } from './crowd.ts';
 import { settings } from './settings.ts';
+import { dealSip, sip } from './sips.ts';
 import { createStore } from './store.ts';
 import { match } from './teams.ts';
 
@@ -36,7 +38,10 @@ function apply(change: (round: Round) => Round) {
   // Saved as each word appears, so closing the app never brings a word back.
   if (after.seen !== before.seen) seenWords.set(after.seen);
   // And the points as soon as the round is over, so closing it on the results page costs a team nothing.
-  if (after !== before && after.phase === 'over') match.set((m) => (m && teamUp(m) ? { ...m, pending: score(after) } : m));
+  if (before.phase !== 'over' && after.phase === 'over') {
+    match.set((m) => (m && teamUp(m) ? { ...m, pending: score(after) } : m));
+    if (crowdNow() === 'dark' && after.entries.some((e) => e.verdict)) dealSip();
+  }
 }
 
 export function begin() {
@@ -45,6 +50,7 @@ export function begin() {
   const game = match.get();
   const seconds = game && inDecider(game) ? DECIDER_SECONDS : settings.get().seconds;
   const round = startRound({ decks: chosen.decks, seen: seenWords.get(), seconds, now: Date.now() });
+  sip.set(null);
   live.set(round);
   seenWords.set(round.seen);
 }
@@ -55,7 +61,6 @@ export const beat = () => apply((r) => tick(r, Date.now()));
 export const pause = () => apply((r) => pauseRound(r, Date.now()));
 export const resume = () => apply((r) => resumeRound(r, Date.now()));
 export const finish = () => apply((r) => stopRound(r, Date.now()));
-export const settle = (index: number) => apply((r) => switchVerdict(r, index));
 
 /** Hands the round's points to the team that played it, then clears the round. */
 export function closeRound() {

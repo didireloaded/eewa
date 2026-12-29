@@ -24,15 +24,28 @@ Top tasks: pick a stop and play within two taps, read the word from across the r
 
 ## The first time
 
-Asked for by the owner on 26 December 2026. On an empty yellow screen Tok falls out of the sky and lands, looks up, and the word EEWA falls on top of him. He pushes it up and comes out in front, and that is the logo. It takes three seconds (`src/screens/welcome/opening.tsx`). Then it asks who is playing (see below). Short steps follow: phone on the forehead, nod or look up, a nodding game, teams, the road. In the nodding game Tok gives three tries, about twenty seconds, and says whether you nod like a local or like a tourist. Skip leads to the question if it has no answer yet, and to the road after that. The opening is shown once, and Rules can show it again. With reduced motion the logo is simply there.
+Asked for by the owner on 26 December 2026. On an empty yellow screen Tok falls out of the sky and lands, looks up, and the word EEWA falls on top of him. He pushes it up and comes out in front, and that is the logo. It takes three seconds (`src/screens/welcome/opening.tsx`). Then it asks how old you are and who is playing (see below). Short steps follow: phone on the forehead, nod or look up, a nodding game, teams, the road. In the nodding game Tok gives three tries, about twenty seconds, and says whether you nod like a local or like a tourist. Skip leads to those questions if they have no answer yet, and to the road after that. The opening is shown once, and Rules can show it again. With reduced motion the logo is simply there.
 
-## Adults or family
+## Who is playing
 
-The owner's idea of 26 December 2026: this is a game for adults at a party, and it should not be boring, but a family has to be able to play too. So the opening asks who is playing, with two big cards. It is about the group, not about anybody's age, and it is a choice, not a lock. The left button under the title on the road changes it at any time.
+Four groups, asked for by the owner on 27 December 2026. The opening first asks "How old are you?" and does not say what the answer unlocks. The phone keeps only "18 or older" or "under 18", never the age, and nothing is sent. It is a question, not a lock: somebody can type another number, and Settings can ask again.
 
-- Adults get every card and one more stop, After dark on Eveline Street.
-- A family never sees a card marked `18+`, on any page, nor that stop. A deck already picked waits until adults play again.
-- Somebody who has not answered counts as a family.
+- **Adults**, 18 and older: every card, the raw ones all at the After dark stop on Eveline Street.
+- **After dark**, 18 and older: only the raw cards, in six decks on a road of their own, and a sip or dare after each round.
+- **Family**, everybody: no card marked `18+` on any page, and no After dark stop. Could you read it out in front of Ouma?
+- **Kids**, everybody: short words that are easy to act.
+
+Under 18, the first two are not shown or mentioned anywhere. An old choice for adults does not count until the age is known. A deck already picked waits until a group that may have it plays again. The left button under the title on the road changes the group at any time.
+
+## After dark
+
+The app goes dark, so that everybody in the room sees that the game has changed: night over the B1, stars, and the combi drives with its headlights on. The stickers stay bright. The same five hues are deep instead of bright, so a deck still has the colour of the whole screen, and the word is light on dark.
+
+Sip or dare is one card for the group after a round with at least one answer. Somebody sips, or does the dare. It is called that, and not a drinking game, any drink counts, and the card says water does too.
+
+## After a round
+
+The list shows what happened and cannot be changed, so nobody argues with the phone (the owner, 27 December 2026). Only the crossed-out eye can be pressed. It keeps a word away for good.
 
 ## Teams
 
@@ -55,9 +68,9 @@ Namibia's flag colours turned up to toy brightness. Each region of the road owns
 | halt | `#FF5147` | The robot's red light: time is up |
 | alarm | `#C4232B` | Speed sign rings, and delete on white |
 
-There is one bright theme and no dark mode: people recognise a deck by the colour of the whole screen, and a word on a forehead has to be readable in sunlight and next to a braai at night.
+Bright is the look for everybody. Dark is not a setting: it belongs to After dark and says that the grown-up cards are out. Its colours are `night` in `src/theme/tokens.ts`, and a test holds text in both looks to 4.5 to 1. By day, people recognise a deck by the colour of the whole screen, and a word on a forehead has to be readable in sunlight and next to a braai at night.
 
-Text on every colour is ink, never white, because white fails contrast on all of them. White text appears only on ink. Right and time up have their own colours, so the flash is visible on a green or coral stop too.
+By day, text on every colour is ink, never white, because white fails contrast on all of them. White text appears only on ink. Right and time up have their own colours, so the flash is visible on a green or coral stop too.
 
 ## Type
 

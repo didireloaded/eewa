@@ -9,7 +9,8 @@ import { Sticker } from '@/components/sticker.tsx';
 import { fitWord } from '@/game/fit.ts';
 import { CAP_HEIGHT } from '@/theme/anton-metrics.ts';
 import type { ArtName } from '@/theme/art.ts';
-import { color, motion, space } from '@/theme/tokens.ts';
+import { useColor } from '@/theme/look.ts';
+import { motion, space } from '@/theme/tokens.ts';
 
 type Props = { stage: StageSize; word: string; label: string; art: ArtName; dark?: boolean };
 
@@ -23,6 +24,7 @@ const POP = {
 
 /** One word that fills the screen, with whoever is saying it: Eewa, Aaye, Time up. */
 export function Splash({ stage, word, label, art, dark }: Props) {
+  const color = useColor();
   useSpoken(label);
   const still = useReducedMotion();
   const { width, height, wide, insets } = stage;
@@ -40,7 +42,7 @@ export function Splash({ stage, word, label, art, dark }: Props) {
       <Animated.View style={[styles.fill, !still && POP]}>
         {/* The word sits high enough for the feet to end up just past the edge. */}
         <View style={{ marginBottom: above ? height * 0.42 : wide ? height * 0.1 : tall * 0.6 }}>
-          <Big lines={lines} size={size} align="center" tone={dark ? color.paper : color.ink} hidden />
+          <Big lines={lines} size={size} align="center" tone={dark ? color.onPass : color.ink} hidden />
         </View>
         <View style={[styles.stand, { bottom: wide ? -tall * 0.05 : height * 0.5 - tall * 1.02 }]}>
           <Sticker name={art} alive height={tall} />

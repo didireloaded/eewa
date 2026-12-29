@@ -19,12 +19,14 @@ import { play } from '@/state/go.ts';
 import { usePicked } from '@/state/library.ts';
 import { seenWords } from '@/state/progress.ts';
 import { useStore } from '@/state/store.ts';
-import { color, radius, space, TARGET, type as text } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { radius, space, TARGET, type as text } from '@/theme/tokens.ts';
 
 const BORDER = 6;
 
 /** The same cards as on the road, sorted by subject. */
 export function CategoriesScreen() {
+  const styles = useStyles();
   const column = useColumn();
   const short = useShort();
   const title = useSideways() ? ['Browse by category'] : ['Browse by', 'category'];
@@ -59,6 +61,8 @@ export function CategoriesScreen() {
 type CardProps = { category: Category; left: boolean; art: number; size: number; height: number; fresh: number };
 
 function CategoryCard({ category, left, art, size, height, fresh }: CardProps) {
+  const styles = useStyles();
+  const color = useColor();
   const name = categoryName(category);
   const status = wordsLeft(fresh, category.words.length);
   const natural = stickerSize(category.art, { area: art });
@@ -92,7 +96,7 @@ function CategoryCard({ category, left, art, size, height, fresh }: CardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   head: { gap: space.lg },
   list: { gap: space.lg },
   ring: { borderRadius: radius.card },
@@ -101,4 +105,4 @@ const styles = StyleSheet.create({
   text: { position: 'absolute', top: space.xl, gap: space.sm },
   play: { position: 'absolute', bottom: space.lg, width: TARGET, height: TARGET, borderRadius: TARGET / 2, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },
   pick: { position: 'absolute', bottom: BORDER + space.lg },
-});
+}));

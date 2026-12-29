@@ -1,22 +1,26 @@
 # Checks
 
-Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished browser version, with phone sizes, touch, keys and a pretend tilt sensor. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
+Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished browser version, with phone sizes, touch, keys and a pretend tilt sensor. On a real phone only the tilt has been tried: the owner played with it on 25 December 2026 and said it works. On 27 December the version before After dark opened on the owner's iPhone in Expo Go, without an error in the log. **Nothing else has been checked on a phone, iOS Simulator or Android emulator.**
 
 | Check | Result |
 | --- | --- |
-| Types, lint, 99 tests (`npm run check`) | PASS |
+| Types, lint, 106 tests (`npm run check`) | PASS |
 | iPhone, Android and browser versions build | PASS |
-| Every screen and every kind of control, 194 steps (`npm run test:screens`) | PASS |
+| Every screen and every kind of control, 208 steps (`npm run test:screens`) | PASS |
 | 27 screens photographed and looked at, one by one: 390x844, 320x568, 844x390 and 820x1180, and with a pretend notch and bottom line at 393x852 and 852x393 | PASS after the repairs below |
 | The stop somebody has just picked stays above the trip tray, on four phone sizes, three of them with a pretend bottom line | PASS, at least 65 px clear |
-| axe 4.13, a scanner for accessibility mistakes, on 20 screens | PASS on 19. On a stop it says that the keyboard cannot reach the part that swipes. The arrow keys do that instead, see "Keyboard" |
-| Taps, keys, typing and going back at random, by eight pretend players: 1,842 moves | PASS, no crash, no dead end, nothing wider than the screen |
+| axe 4.13, a scanner for accessibility mistakes, on 21 screens, in the groups Adults, Kids and After dark | PASS on 20. On a stop it says that the keyboard cannot reach the part that swipes. The arrow keys do that instead, see "Keyboard" |
+| Taps, keys, typing and going back at random, by eight pretend players: 1,842 moves on the version before After dark, and 1,074 in After dark | PASS, no crash, no dead end, nothing wider than the screen |
 | What was saved is broken or of the wrong kind | PASS: Eewa opens and a round can be played |
 | "Skip to the road" from Rules 48 times and "See who won" 44 times, on a slowed computer too: always the right page | PASS in the browser |
 | Checks on GitHub (`.github/workflows/checks.yml`) | NOT RUN. The first push on 27 December did not start them: GitHub reports a billing lock on the account |
-| Every card, played to the end in all 22 decks and 10 categories, as adults, 3,053 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 51 px high at the small size, no word twice, the right meaning under the word (20 px or more, clear of the clock and buttons) and again on the results | PASS |
+| Every card, played to the end in all 22 decks, the six decks of After dark and 10 categories, 3,576 showings at 844x390 and again at 568x320 (`npm run test:cards`): whole, inside the screen, at least 51 px high at the small size, no word twice, the right meaning under the word (20 px or more, clear of the clock and buttons) and again on the results | PASS |
 | A round by nodding, with a pretend sensor that reports like Android and like an iPhone, four times over | PASS |
 | The opening: photographed at thirteen moments at 390x844, and its last picture at 320x568, 844x390 and 1280x800. Shown once, skipped, and shown again from Rules | PASS in the browser. Sound and vibration in it: NOT RUN |
+| Groups: an age is asked once, under 18 sees and is told of Family and Kids only, an adult group put into the storage by hand is not used, Settings asks again | PASS |
+| After dark: dark everywhere, headlights, six decks, a sip or dare after a round, and the day comes back with another group. Looked at in 390x844, 320x568, 844x390 and 820x1180, and with 150% text on the two phones | PASS in the browser. On a phone: NOT RUN |
+| Results cannot be changed after a round | PASS |
+| Raw cards and sip or dare tried by a real group | NOT RUN |
 | Family: no After dark on the road or by its address, and a picked adult deck does not play. The marks themselves are tested in `tests/decks.test.ts` | PASS |
 | The nodding game with a pretend sensor (Android only) and by button | PASS in the browser. On a phone: NOT RUN |
 | The result as a picture: drawn and handed to the browser's share sheet | PASS in the browser. The phone version uses other code and is NOT RUN |
@@ -27,7 +31,7 @@ Last full run: 27 December 2026, in Google Chrome on a Mac, on the finished brow
 | Works with the security rule on, and in its stricter form in the finished version: sound, own decks, results. Live reload with the rule for developing | PASS |
 | Nothing is asked from another address | PASS |
 | Phone build: no microphone, storage, activity or background sound, no connections without encryption, marked as a game for Android | PASS (read from the generated settings) |
-| Contrast: lowest text is 5.7 to 1 | PASS |
+| Contrast: by day the lowest text is 5.7 to 1. A test holds both looks to 4.5 to 1 (`tests/look.test.ts`) | PASS |
 | Real phone, tilt (the owner's own, model not noted) | PASS, reported by the owner on 25 December |
 | Real phone: sound, vibration, turning the screen, the new driving, speed | NOT RUN |
 | iPhone turned the other way round between two rounds | NOT RUN, needs a phone |
@@ -56,6 +60,13 @@ In a last round over the whole app, the same day:
 - Messages that appear by themselves ("Time up", "1 already in the deck") were not told to VoiceOver and TalkBack. Questions and lists that open over a page had no name, and pages had no parts to jump between. NOT RUN with either of the two.
 - Words copied from a website could bring hidden characters along, and then the same word counted twice.
 - The finished browser version still allowed code made out of text, which only live reload needs.
+
+With the four groups, the same day:
+
+- "After dark" broke in two on its card on the smallest phone.
+- Two stretches of the night road had the same name for the drawing code. It could have mixed them up when the group changed.
+- With large text the lines under the title and the buttons ran into the combi, by day as well. The road starts lower now when text is larger.
+- The box for the age was empty, without a word saying what goes in.
 
 ## Found and fixed on 26 December 2026
 
@@ -93,12 +104,12 @@ No secret, personal detail or network call was found in the app or in the histor
 - R-23 PASS: the look follows the owner's two references. The owner chose the app icon, Tok winking, from three drawings on 25 December 2026. Looked at in iPhone, round, square and one-colour shapes; not yet on a real home screen.
 - R-24 PASS: all five dock items open a page.
 - R-25 PASS: ink on the five colours 6.3 to 12.0, white on ink 18.3, ink on the red screen 5.7.
-- R-26, R-35 PASS in Chrome: 194 steps, listed below. On a phone only the tilt has been tried.
+- R-26, R-35 PASS in Chrome: 208 steps, listed below. On a phone only the tilt has been tried.
 - R-27 PASS: first use, no decks yet, too few words, asking for motion, motion refused, paused, no words left, time up, wrong address, broken screen, phone not saving.
 - R-28 PASS: there is no FAQ.
 - R-32 PASS: see "Keyboard".
 - R-33 PASS: no script rewrites the app.
-- R-34 PASS: one theme, no switch.
+- R-34 PASS: two looks, bright and After dark, both looked at on every page and tested for contrast.
 - R-37 PASS: direction in `DESIGN.md`, chosen by the owner.
 - R-38 PASS: names and facts were looked up, and the slang was read against sources again on 26 December 2026. A few words still need speakers, see `WORDS.md`.
 
@@ -125,7 +136,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - R-05, R-20, R-30 PASS: home is a road through Namibia, which would make no sense in another app. The references gave the finish, none of their characters or layouts.
 - R-11 PASS: pills are only for actions, 28 for cards, 16 for fields.
 - R-15, R-16 PASS: buttons say what they do ("Back to the road", "See who won"). No buzzwords.
-- R-21 PASS: bright only, with the reason in `DESIGN.md`.
+- R-21 PASS: dark only in After dark, with the reason in `DESIGN.md`.
 - R-29 PASS: five colours, one per stretch of road, one at a time on screen.
 
 ## Every step
@@ -180,22 +191,32 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS and the stop knows it has been shown: All words seen
 - PASS no errors, and nothing asked from anywhere else: 48 requests
 
-### Family or adults
+### Kids
 
-- PASS somebody who had the app before is asked once: /
-- PASS a family has no After dark: /
+- PASS the road is short and easy: decks of easy words
+- PASS the end of the road goes back to its own first town: Back up to Oshikango
+- PASS categories hold easy cards too: Browse by category
+- PASS no errors, and nothing asked from anywhere else: 44 requests
+
+### Ages and groups
+
+- PASS somebody who had the app before is asked their age once: How old are you?
+- PASS nothing typed is not an age: as a number
+- PASS a child who had it on Adults has to choose again: Family,Kids
+- PASS no word about the other groups on the road: /
+- PASS an adult group put in by hand is not used: /welcome
+- PASS Settings asks the age again: Adults,After dark,Family,Kids
 - PASS a picked deck for adults waits until adults play again: 21 decks
-- PASS it is remembered: family
-- PASS no errors, and nothing asked from anywhere else: 83 requests
+- PASS it is remembered: family, true
+- PASS no errors, and nothing asked from anywhere else: 111 requests
 
-### The first time
+### After dark
 
-- PASS the opening comes first: EEWA
-- PASS the steps lead to the road: /
-- PASS it does not come back: /
-- PASS Rules shows it again, and Skip leaves: /
-- PASS Skip still asks who is playing: family
-- PASS no errors, and nothing asked from anywhere else: 112 requests
+- PASS the app is dark, with the headlights on: headlights
+- PASS all 6 raw stops open: 6 opened
+- PASS a round ends with sip or dare, and another one is another one: Whoever has the wildest gallery: sip. Or the dare: show your fifth photo, or describe it.
+- PASS Family brings the day back: rgb(255, 255, 255)
+- PASS no errors, and nothing asked from anywhere else: 60 requests
 
 ### Road and dock
 
@@ -211,14 +232,23 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS Browse by category: /
 - PASS Find a town drives there: Keetmanshoop on screen
 - PASS Back up to the start: at the top
-- PASS no errors, and nothing asked from anywhere else: 120 requests
+- PASS no errors, and nothing asked from anywhere else: 121 requests
+
+### The first time
+
+- PASS the opening comes first: EEWA
+- PASS the steps lead to the road: /
+- PASS it does not come back: /
+- PASS Rules shows it again, and Skip leaves: /
+- PASS Skip still asks the age and who is playing: family
+- PASS no errors, and nothing asked from anywhere else: 116 requests
 
 ### The nodding game
 
 - PASS with the phone: nod, look up, nod is a local: You nod like a local
 - PASS by button, one wrong, is a tourist: 2 out of 3
 - PASS Next goes on: Pick your animal
-- PASS no errors, and nothing asked from anywhere else: 57 requests
+- PASS no errors, and nothing asked from anywhere else: 61 requests
 
 ### Rules and settings
 
@@ -244,7 +274,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS with the phone on its side, the way back is in sight: from 269 to 325 in a window of 390
 - PASS /play with nothing to show: /
 - PASS /results with nothing to show: /
-- PASS no errors, and nothing asked from anywhere else: 109 requests
+- PASS no errors, and nothing asked from anywhere else: 92 requests
 
 ### A screen that breaks
 
@@ -252,7 +282,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS with the phone on its side, the way back is in sight: from 266 to 322 in a window of 390
 - PASS it leads to the road, also while that screen is still broken: Pick a stop
 - PASS and so does a round that breaks: Pick a stop
-- PASS no errors, and nothing asked from anywhere else: 65 requests
+- PASS no errors, and nothing asked from anywhere else: 62 requests
 
 ### Every width of the trip tray
 
@@ -264,12 +294,12 @@ No secret, personal detail or network call was found in the app or in the histor
 
 ### A round by nodding
 
-- PASS starts by itself on the forehead: Chommie who only calls for money
+- PASS starts by itself on the forehead: Op daai in a new car
 - PASS nod is right: 1 right
 - PASS look up passes: 1 right
 - PASS staying down counts once: 2 right
 - PASS leaving: /stop/kasi
-- PASS lights put out by hand stay out until the phone was lowered: Skinner at the washing line
+- PASS lights put out by hand stay out until the phone was lowered: Gooza on the dance floor
 - PASS practice on the rules page is silent during a round: no answer heard
 - PASS no errors, and nothing asked from anywhere else: 61 requests
 
@@ -278,31 +308,32 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS silent while saving works: false
 - PASS says so, and the switch still works: false to true
 - PASS gone after the next save that works: gone
-- PASS no errors, and nothing asked from anywhere else: 29 requests
+- PASS no errors, and nothing asked from anywhere else: 24 requests
 
 ### Saving switched off
 
 - PASS opens like the first time: Pick a stop
 - PASS the road says so: This phone is not saving
 - PASS a round counts all the same: 1 right
-- PASS no errors, and nothing asked from anywhere else: 53 requests
+- PASS no errors, and nothing asked from anywhere else: 50 requests
 
 ### A round by tapping
 
 - PASS two quick taps on Play open one round: 1 opened
-- PASS the lights, then a word: Shimaliwa is finished
-- PASS right and pass: Sies, who did that
-- PASS stop, and drive on to the same word: Sies, who did that
+- PASS the lights, then a word: Gees in the stands
+- PASS right and pass: Laughing at a moegoe
+- PASS stop, and drive on to the same word: Laughing at a moegoe
 - PASS the speed sign stops the clock too: 59 seconds, standing still
 - PASS another app in front keeps it stopped: Roadblock
 - PASS End and score: 1 passed
-- PASS tapping a word switches it: Shimaliwa is finished. Shimaliwa is money. Right
-- PASS a word put away does not come back until it is let back: Sies, who did that
+- PASS tapping a word changes nothing: 2 answers stay
+- PASS no sip or dare outside After dark: false
+- PASS a word put away does not come back until it is let back: Laughing at a moegoe
 - PASS Play again: /play
 - PASS Leave, no score: /stop/kasi
 - PASS stopping the lights goes back to the start page: /stop/kasi
 - PASS the clock runs out and shows the results: /results
-- PASS no errors, and nothing asked from anywhere else: 42 requests
+- PASS no errors, and nothing asked from anywhere else: 41 requests
 
 ### Keyboard
 
@@ -320,7 +351,12 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS nothing loops on /teams: 0 loops
 - PASS nothing loops on /rules: 0 loops
 - PASS the combi still follows the road: /stop/coast
-- PASS no errors, and nothing asked from anywhere else: 140 requests
+- PASS no errors, and nothing asked from anywhere else: 130 requests
+
+### Sound
+
+- PASS lights and answers are heard: 4 played
+- PASS no errors, and nothing asked from anywhere else: 31 requests
 
 ### Movement
 
@@ -331,7 +367,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS something moves on /teams: 2 loops
 - PASS something moves on /rules: 4 loops
 - PASS pages behind a round stand still: 4 on the round, 0 held behind it
-- PASS no errors, and nothing asked from anywhere else: 159 requests
+- PASS no errors, and nothing asked from anywhere else: 149 requests
 
 ### Teams, a whole match
 
@@ -346,28 +382,23 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS End this match, Play on: Ouma and co is up
 - PASS first turn scores two: 1 passed
 - PASS the points survive closing the app on the results page: scores 2 points, turns 2,0 points
-- PASS second turn, one word switched afterwards: See who won
+- PASS second turn, as many right as the other team: See who won
 - PASS a draw: draw
 - PASS the result can be shared as a picture: 239 kB
 - PASS a browser that refuses to share saves the picture instead: eewa-result.png
 - PASS tie-breaker: 30 seconds each, then a winner: Ouma and co wins
 - PASS Rematch starts at nothing: 0,0
 - PASS End the match goes back to choosing teams: Who plays
-- PASS no errors, and nothing asked from anywhere else: 322 requests
-
-### Sound
-
-- PASS lights and answers are heard: 4 played
-- PASS no errors, and nothing asked from anywhere else: 31 requests
+- PASS no errors, and nothing asked from anywhere else: 285 requests
 
 ### A round by nodding, iPhone
 
-- PASS starts by itself on the forehead: Gatvol of the queue
+- PASS starts by itself on the forehead: Oshakati Mambo
 - PASS nod is right: 1 right
 - PASS look up passes: 1 right
 - PASS staying down counts once: 2 right
 - PASS leaving: /stop/kasi
-- PASS lights put out by hand stay out until the phone was lowered: A tiger for the taxi
+- PASS lights put out by hand stay out until the phone was lowered: Big spender buying a round
 - PASS practice on the rules page is silent during a round: no answer heard
 - PASS no errors, and nothing asked from anywhere else: 61 requests
 
@@ -382,7 +413,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS 412 wide: all names whole and clear of the button
 - PASS 430 wide: all names whole and clear of the button
 - PASS 768 wide: all names whole and clear of the button
-- PASS no errors, and nothing asked from anywhere else: 999 requests
+- PASS no errors, and nothing asked from anywhere else: 814 requests
 
 ### Every page at every size
 
@@ -394,4 +425,4 @@ No secret, personal detail or network call was found in the app or in the histor
 - PASS 844x390: 11 pages
 - PASS 768x1024: 11 pages
 - PASS 1280x800: 11 pages
-- PASS no errors, and nothing asked from anywhere else: 1530 requests
+- PASS no errors, and nothing asked from anywhere else: 1497 requests

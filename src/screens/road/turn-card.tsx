@@ -2,13 +2,19 @@ import { StyleSheet, View } from 'react-native';
 
 import { Copy } from '@/components/copy.tsx';
 import { Sticker } from '@/components/sticker.tsx';
+import type { Crowd } from '@/data/shelf.ts';
 import { teamUp, turnName } from '@/game/match.ts';
 import { useStore } from '@/state/store.ts';
 import { match } from '@/state/teams.ts';
-import { color, radius, space } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { radius, space } from '@/theme/tokens.ts';
+
+const ABOUT: Record<Crowd, string> = { kids: 'decks of easy words', family: 'decks, border to border', adults: 'decks, border to border', dark: 'raw decks, nobody drives' };
 
 /** What to do next: pick a stop, for yourself or for the team whose turn it is. */
-export function TurnCard({ decks }: { decks: number }) {
+export function TurnCard({ decks, who }: { decks: number; who: Crowd }) {
+  const styles = useStyles();
+  const color = useColor();
   const game = useStore(match);
   const team = game && teamUp(game);
   if (!game || !team) {
@@ -18,7 +24,7 @@ export function TurnCard({ decks }: { decks: number }) {
           Pick a stop on the B1
         </Copy>
         <Copy size="lead" center>
-          {decks} decks, border to border
+          {decks} {ABOUT[who]}
         </Copy>
       </View>
     );
@@ -38,8 +44,8 @@ export function TurnCard({ decks }: { decks: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((color) => StyleSheet.create({
   plain: { gap: 2 },
   card: { flexDirection: 'row', alignItems: 'center', gap: space.md, height: 72, paddingHorizontal: space.lg, borderRadius: radius.card, backgroundColor: color.paper },
   text: { flex: 1 },
-});
+}));

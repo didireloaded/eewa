@@ -4,7 +4,8 @@ import { StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 
 import { Copy } from './copy.tsx';
 import { Icon, type IconName } from './icon.tsx';
 import { Press, type PressRef } from './press.tsx';
-import { color, TARGET } from '@/theme/tokens.ts';
+import { useColor } from '@/theme/look.ts';
+import { TARGET } from '@/theme/tokens.ts';
 
 type Shared = Omit<PressableProps, 'style' | 'children'> & { frame?: StyleProp<ViewStyle>; ref?: Ref<PressRef> };
 
@@ -12,6 +13,7 @@ type RoundProps = Shared & { icon: IconName; label: string; size?: number; tone?
 
 /** White circle on colour, the way every icon button looks in Eewa. */
 export function RoundButton({ icon, label, size = TARGET, tone = 'paper', ...rest }: RoundProps) {
+  const color = useColor();
   const dark = tone === 'ink';
   return (
     <Press role="button" aria-label={label} {...rest} frame={[styles.ring, rest.frame]} style={[styles.round, { width: size, height: size, backgroundColor: dark ? color.ink : color.paper }]}>
@@ -24,8 +26,9 @@ type PillProps = Shared & { label: string; tone?: 'ink' | 'paper' | 'alarm'; ico
 
 /** The main action on a screen, and at most one beside it. */
 export function Pill({ label, tone = 'ink', icon, disabled, ...rest }: PillProps) {
+  const color = useColor();
   const paint = tone === 'paper' ? color.paper : tone === 'alarm' ? color.alarm : color.ink;
-  const text = tone === 'paper' ? color.ink : color.paper;
+  const text = tone === 'paper' ? color.ink : tone === 'alarm' && !disabled ? color.onPass : color.paper;
   return (
     <Press
       role="button"
@@ -44,7 +47,7 @@ export function Pill({ label, tone = 'ink', icon, disabled, ...rest }: PillProps
 }
 
 /** A quiet action that is only words. */
-export function TextButton({ label, tone = color.ink, ...rest }: Shared & { label: string; tone?: string }) {
+export function TextButton({ label, tone, ...rest }: Shared & { label: string; tone?: string }) {
   return (
     <Press role="button" {...rest} style={styles.text}>
       <Copy weight="heavy" tone={tone} center>

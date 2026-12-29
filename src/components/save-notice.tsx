@@ -3,10 +3,13 @@ import { StyleSheet, View } from 'react-native';
 import { Copy } from './copy.tsx';
 import { saveTrouble } from '@/state/saved.ts';
 import { useStore } from '@/state/store.ts';
-import { color, radius, space } from '@/theme/tokens.ts';
+import { useColor, themed } from '@/theme/look.ts';
+import { radius, space } from '@/theme/tokens.ts';
 
 /** Only shows when the phone refuses to save, usually because it is full. */
 export function SaveNotice() {
+  const styles = useStyles();
+  const color = useColor();
   if (!useStore(saveTrouble)) return null;
   return (
     <View role="alert" style={styles.box}>
@@ -18,4 +21,4 @@ export function SaveNotice() {
   );
 }
 
-const styles = StyleSheet.create({ box: { backgroundColor: color.ink, borderRadius: radius.field, padding: space.lg, gap: 4 } });
+const useStyles = themed((color) => StyleSheet.create({ box: { backgroundColor: color.ink, borderRadius: radius.field, padding: space.lg, gap: 4 } }));

@@ -31,9 +31,10 @@ registerHooks({
 const { ownDecks, readOwnDecks, removeDeck, saveDeck } = await import('../src/state/own-decks.ts');
 const { lineup, match, readLineup, readMatch } = await import('../src/state/teams.ts');
 const { loadSaved, saveTrouble } = await import('../src/state/saved.ts');
-const { answer, begin, closeRound, finish, live, setPlan, settle } = await import('../src/state/live.ts');
+const { answer, begin, closeRound, finish, live, setPlan } = await import('../src/state/live.ts');
 const { readSeen, seenWords } = await import('../src/state/progress.ts');
-const { crowd, toggleHidden } = await import('../src/state/crowd.ts');
+const { sip } = await import('../src/state/sips.ts');
+const { adult, crowd, crowdNow, toggleHidden } = await import('../src/state/crowd.ts');
 const { playable } = await import('../src/state/library.ts');
 const { MAX_TEAMS, newMatch, TEAM_IDS } = await import('../src/game/match.ts');
 
@@ -142,13 +143,7 @@ test('a team keeps its points when the app closes on the results page', async ()
   await written();
   assert.deepEqual(onPhone()?.teams.map((t) => t.scores), [[1], []]);
   assert.equal(onPhone()?.played, 1);
-  assert.deepEqual(match.get()?.teams[0]?.scores, [], 'words can still be switched');
-
-  settle(0);
-  await written();
-  assert.deepEqual(onPhone()?.teams[0]?.scores, [0]);
-
-  settle(0);
+  answer('pass');
   closeRound();
   await written();
   assert.equal(live.get(), null);
@@ -192,11 +187,52 @@ test('a tie-breaker survives closing the app, points on the results page include
 
 test('before anybody has said who plays, it is a family', () => {
   crowd.set(null);
+  adult.set(null);
   setPlan(['after-dark']);
   assert.deepEqual(playable(['after-dark', 'kasi']).map((d) => d.id), ['kasi']);
   assert.equal(playable(['kasi'])[0]?.words.some((w) => w.grown), false);
+});
+
+test('somebody under 18, or never asked, gets no adult card, whatever was saved', () => {
+  for (const age of [null, false]) {
+    for (const who of ['adults', 'dark'] as const) {
+      adult.set(age);
+      crowd.set(who);
+      assert.equal(crowdNow(), 'family');
+      assert.deepEqual(playable(['after-dark', 'too-soon']), []);
+      assert.equal(playable(['kasi'])[0]?.words.some((w) => w.grown), false);
+    }
+  }
+  adult.set(true);
   crowd.set('adults');
   assert.deepEqual(playable(['after-dark', 'kasi']).map((d) => d.id), ['after-dark', 'kasi']);
+  crowd.set('dark');
+  assert.deepEqual(playable(['kasi', 'too-soon']).map((d) => d.id), ['too-soon']);
+  crowd.set('kids');
+  assert.equal(crowdNow(), 'kids');
+});
+
+test('the phone keeps a yes or no, never an age', async () => {
+  adult.set(true);
+  await written();
+  assert.equal(phone.get('eewa/1/adult'), 'true');
+});
+
+test('only a round in After dark ends with a card for the group', () => {
+  adult.set(true);
+  const play = (who: 'adults' | 'dark', deck: string) => {
+    crowd.set(who);
+    setPlan([deck]);
+    begin();
+    answer('right');
+    finish();
+    const got = sip.get();
+    closeRound();
+    return got;
+  };
+  assert.equal(play('adults', 'kasi'), null);
+  assert.ok(play('dark', 'too-soon'));
+  assert.equal(play('adults', 'kasi'), null, 'and it does not stay for the next one');
   crowd.set('family');
 });
 
