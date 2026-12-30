@@ -4,13 +4,14 @@ import test from 'node:test';
 import { SEATS_FOR, seatDecks, TOWNS } from '../src/data/towns.ts';
 import { CROWD_IDS, shelfFor } from '../src/data/shelf.ts';
 import { behind, drive, LEGS, newRace, racerUp, racerWaiting, rematch, toggleBlock, winner, type Race } from '../src/game/race.ts';
-import { outCount, pauseTurn, resumeTurn, SEATS, startTurn, stopTurn, tapSeat, tickTurn, TURN_SECONDS, turnSeconds } from '../src/game/seats.ts';
+import { markSeat, missedCount, outCount, pauseTurn, resumeTurn, SEATS, startTurn, stopTurn, tickTurn, type Turn, TURN_SECONDS, turnSeconds } from '../src/game/seats.ts';
 import { parseWords } from '../src/game/words.ts';
-import { snakeFor, spotIn } from '../src/screens/race/snake.ts';
+import { ROAD, snakeFor, spotIn } from '../src/screens/race/snake.ts';
 
 const race = () => newRace([{ id: 'oryx', name: 'Oryx' }, { id: 'seal', name: ' ' }]);
 const go = (r: Race, ...turns: number[]) => turns.reduce(drive, r);
 const deck = { id: 'kasi', words: parseWords(['Ouma', 'Oupa', 'Kapana', 'Braai', 'Donkey', 'Bakkie', 'Tyre', 'Goat']) };
+const tapSeat = (t: Turn, nth: number, now: number) => markSeat(t, nth, t.seats[nth]?.mark === 'in' ? 'out' : 'in', now);
 const start = (now = 0, words = deck.words) => startTurn({ decks: [{ id: 'kasi', words }], seen: [], silent: false, now }, () => 0);
 
 test('the race runs from the Angolan border to the South African one', () => {
@@ -82,6 +83,22 @@ test('a tap lets a passenger out, a second one puts them back', () => {
   assert.equal(tapSeat(t, 9, 1000), t);
 });
 
+test('a missed passenger is counted, stays in, and can be put right again', () => {
+  let t = markSeat(start()!, 0, 'out', 1000);
+  t = markSeat(t, 1, 'missed', 1000);
+  assert.deepEqual([outCount(t), missedCount(t)], [1, 1]);
+  assert.equal(markSeat(t, 1, 'missed', 1000), t, 'the same answer twice changes nothing');
+  assert.deepEqual([markSeat(t, 1, 'out', 1000), markSeat(t, 1, 'in', 1000)].map((x) => [outCount(x), missedCount(x)]), [[2, 0], [1, 0]]);
+});
+
+test('the turn is over once all six are answered, right or wrong', () => {
+  const five = [0, 1, 2, 3, 4].reduce((t, i) => markSeat(t, i, i < 3 ? 'out' : 'missed', 1000), start()!);
+  assert.equal(five.phase, 'talk');
+  const done = markSeat(five, 5, 'missed', 2000);
+  assert.deepEqual([done.phase, outCount(done), missedCount(done)], ['over', 3, 3]);
+  assert.ok(turnSeconds(done, 0) > 0, 'with time left');
+});
+
 test('the turn ends when everybody is out, or when the time is', () => {
   const all = [0, 1, 2, 3, 4, 5].reduce((t, i) => tapSeat(t, i, 1000), start()!);
   assert.deepEqual([all.phase, outCount(all)], ['over', 6]);
@@ -114,18 +131,18 @@ test('every group has enough passengers for a few races, and none that need sing
 });
 
 test('every town has its own place on the drawn road, Noordoewer at the very end', () => {
-  for (const width of [280, 350, 480]) {
-    const { towns, lane, parks } = snakeFor(width, 88, 74);
+  for (const width of [320, 390, 520]) {
+    const { towns, lane, parks, scale } = snakeFor(width);
     parks.forEach((at, i) => {
       if (i > 0) assert.ok(at > parks[i - 1]!, `town ${i} at ${width}`);
       const spot = spotIn(lane, at, 1, 0);
       assert.ok(Math.hypot(spot.x - towns[i]!.x, spot.y - towns[i]!.y) < 7, `town ${i} at ${width}`);
     });
-    assert.ok(lane.x.every((x) => x > 26 && x < width - 26), 'the road stays on the page');
+    assert.ok(lane.x.every((x) => x > (ROAD / 2) * scale && x < width - (ROAD / 2) * scale), 'the road stays on the page');
   }
 });
 
 test('the first team keeps left', () => {
-  const { lane } = snakeFor(350, 88, 74);
+  const { lane } = snakeFor(390);
   assert.ok(spotIn(lane, 40, 1, 10).y < spotIn(lane, 40, -1, 10).y, 'driving to the right, left is up');
 });

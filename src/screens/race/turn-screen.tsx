@@ -12,16 +12,17 @@ import { Copy } from '@/components/copy.tsx';
 import { Page } from '@/components/page.tsx';
 import { Rings } from '@/components/rings.tsx';
 import { Sticker } from '@/components/sticker.tsx';
-import { outCount, turnSeconds, type Turn } from '@/game/seats.ts';
+import { outCount, turnSeconds, type Mark, type Turn } from '@/game/seats.ts';
 import { stayAwake } from '@/lib/awake.ts';
 import { buzz } from '@/lib/buzz.ts';
 import { useKeys } from '@/lib/keys.ts';
 import { playSound, warmSounds } from '@/lib/sound.ts';
-import { beatTurn, endTurn, goOnTurn, holdTurn, leaveTurn, tapOut, turn as live } from '@/state/race.ts';
+import { beatTurn, endTurn, goOnTurn, holdTurn, leaveTurn, mark, turn as live } from '@/state/race.ts';
 import { useColor } from '@/theme/look.ts';
 import { space } from '@/theme/tokens.ts';
 
 const OVER_MS = 1400;
+const ANSWER_MS = 450;
 
 /** One turn: six passengers, one clock. The phone is held in the hand, so this screen stays upright. */
 export function TurnScreen({ turn }: { turn: Turn }) {
@@ -30,6 +31,7 @@ export function TurnScreen({ turn }: { turn: Turn }) {
   const insets = useSafeAreaInsets();
   const { phase } = turn;
   const talking = phase === 'talk';
+  const answered = turn.seats.every((s) => s.mark !== 'in');
   const [left, setLeft] = useState(() => turnSeconds(turn, Date.now()));
 
   useEffect(() => {
@@ -57,21 +59,26 @@ export function TurnScreen({ turn }: { turn: Turn }) {
 
   useEffect(() => {
     if (phase !== 'over') return;
-    playSound('whistle');
-    buzz.over();
-    const timer = setTimeout(leaveTurn, OVER_MS);
-    return () => clearTimeout(timer);
-  }, [phase]);
+    // The sound of the last answer is heard first.
+    const whistle = setTimeout(() => {
+      playSound('whistle');
+      buzz.over();
+    }, answered ? ANSWER_MS : 0);
+    const timer = setTimeout(leaveTurn, OVER_MS + (answered ? ANSWER_MS : 0));
+    return () => {
+      clearTimeout(whistle);
+      clearTimeout(timer);
+    };
+  }, [phase, answered]);
 
-  const tap = (nth: number) => {
+  const answer = (nth: number, as: Mark) => {
     const before = live.get();
-    tapOut(nth);
-    const after = live.get();
-    if (!before || !after || after === before) return;
-    const out = outCount(after) > outCount(before);
-    playSound(out ? 'right' : 'pass');
-    if (out) buzz.right();
-    else buzz.pass();
+    mark(nth, as);
+    if (live.get() === before) return;
+    playSound(as === 'out' ? 'right' : as === 'missed' ? 'wrong' : 'tok');
+    if (as === 'out') buzz.right();
+    else if (as === 'missed') buzz.pass();
+    else buzz.tap();
   };
 
   // A call, a locked screen or another tab stops the clock and hides the words.
@@ -91,17 +98,18 @@ export function TurnScreen({ turn }: { turn: Turn }) {
   }, []);
 
   useKeys({
-    ...Object.fromEntries(turn.seats.map((_, i) => [String(i + 1), () => tap(i)])),
+    ...Object.fromEntries(turn.seats.map((s, i) => [String(i + 1), () => answer(i, s.mark === 'in' ? 'out' : 'in')])),
     p: () => (phase === 'paused' ? goOnTurn() : holdTurn()),
     Escape: holdTurn,
   });
 
   if (phase === 'over') {
-    const all = turn.seats.every((s) => s.out);
+    const all = outCount(turn) === turn.seats.length;
+    const [word, label] = all ? ['All out', 'Everybody is out'] : answered ? ['All done', 'Every word is answered'] : ['Time up', 'Time is up'];
     const wide = width > height;
     return (
-      <View role="main" style={[styles.fill, { backgroundColor: all ? color.go : color.halt }]}>
-        <Splash stage={{ width, height, wide, low: false, insets }} word={all ? 'All out' : 'Time up'} label={all ? 'Everybody is out' : 'Time is up'} art={all ? 'tok-cheer' : 'whistle'} />
+      <View role="main" style={[styles.fill, { backgroundColor: all ? color.go : answered ? color.sun : color.halt }]}>
+        <Splash stage={{ width, height, wide, low: false, insets }} word={word!} label={label!} art={answered ? 'tok-cheer' : 'whistle'} />
       </View>
     );
   }
@@ -135,7 +143,7 @@ export function TurnScreen({ turn }: { turn: Turn }) {
     );
   }
 
-  return <Seats turn={turn} left={left} onTap={tap} onPause={holdTurn} />;
+  return <Seats turn={turn} left={left} onAnswer={answer} onPause={holdTurn} />;
 }
 
 const styles = StyleSheet.create({

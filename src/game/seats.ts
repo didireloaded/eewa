@@ -4,7 +4,9 @@ import { wordKey, type PlayDeck, type Word } from './words.ts';
 export const SEATS = 6;
 export const TURN_SECONDS = 45;
 
-export type Seat = { word: Word; deckId: string; out: boolean };
+/** Still inside, out because the team had the word, or missed: the team did not get it. */
+export type Mark = 'in' | 'out' | 'missed';
+export type Seat = { word: Word; deckId: string; mark: Mark };
 
 /** One turn in the race: six passengers, all in sight at once. */
 export type Turn = {
@@ -31,24 +33,26 @@ export function startTurn({ decks, seen, silent, now }: Start, random: () => num
     if (!draw) break;
     shown = draw.seen;
     inside.add(wordKey(draw.word.text));
-    seats.push({ word: draw.word, deckId: draw.deckId, out: false });
+    seats.push({ word: draw.word, deckId: draw.deckId, mark: 'in' });
   }
   const left = TURN_SECONDS * 1000;
   return seats.length === 0 ? null : { phase: 'talk', seats, silent, seen: shown, endsAt: now + left, left };
 }
 
-export const outCount = (turn: Turn): number => turn.seats.filter((s) => s.out).length;
+export const outCount = (turn: Turn): number => turn.seats.filter((s) => s.mark === 'out').length;
+export const missedCount = (turn: Turn): number => turn.seats.filter((s) => s.mark === 'missed').length;
 
 const timeLeft = (turn: Turn, now: number) => (turn.phase === 'talk' ? Math.max(0, turn.endsAt - now) : turn.left);
 
 /** Whole seconds to show. Reaches 0 only when the time is really gone. */
 export const turnSeconds = (turn: Turn, now: number): number => Math.ceil(timeLeft(turn, now) / 1000);
 
-/** Out when the team has the word, and back in when that tap was a mistake. */
-export function tapSeat(turn: Turn, nth: number, now: number): Turn {
-  if (turn.phase !== 'talk' || now >= turn.endsAt || !turn.seats[nth]) return turn;
-  const seats = turn.seats.map((s, i) => (i === nth ? { ...s, out: !s.out } : s));
-  return seats.every((s) => s.out) ? { ...turn, seats, phase: 'over', left: turn.endsAt - now } : { ...turn, seats };
+/** Right, wrong, or back in when that was a mistake. All six answered ends the turn. */
+export function markSeat(turn: Turn, nth: number, mark: Mark, now: number): Turn {
+  const seat = turn.seats[nth];
+  if (turn.phase !== 'talk' || now >= turn.endsAt || !seat || seat.mark === mark) return turn;
+  const seats = turn.seats.map((s, i) => (i === nth ? { ...s, mark } : s));
+  return seats.every((s) => s.mark !== 'in') ? { ...turn, seats, phase: 'over', left: turn.endsAt - now } : { ...turn, seats };
 }
 
 export const tickTurn = (turn: Turn, now: number): Turn => (turn.phase === 'talk' && now >= turn.endsAt ? { ...turn, phase: 'over', left: 0 } : turn);

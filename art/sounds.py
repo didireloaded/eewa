@@ -101,4 +101,12 @@ grit = [random.uniform(-1, 1) for _ in range(RATE)]
 add(b, 0, .5, lambda t: math.sin(math.tau * (150 * t - 110 * t * t)) * math.exp(-t * 9) + .30 * grit[int(t * RATE)] * math.exp(-t * 34))
 knock(b, .11, 240, .45)
 save('thud', b, .9)
+# A wrong answer in Two combis: two low steps down on a rough reed, nothing like the bright one for right.
+b = blank(.52)
+for at, sec, f in ((0, .15, 196.0), (.19, .30, 138.6)):
+    def reed(t, f=f, sec=sec):
+        env = min(1, t * 140) * min(1, max(0, sec - t) * 40)
+        return env * math.tanh(1.3 * sum(math.sin(math.tau * f * k * t) / k for k in range(1, 9)))
+    add(b, at, sec, reed)
+save('wrong', b, .62)
 print({f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})

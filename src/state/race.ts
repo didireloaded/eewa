@@ -1,7 +1,7 @@
 import { seatDecks } from '../data/towns.ts';
 import { MAX_TEAM_NAME, TEAM_IDS, TEAM_NAMES, type TeamId } from '../game/match.ts';
 import { behind, drive, LEGS, racerUp, winner, type Race, type Racer } from '../game/race.ts';
-import { outCount, pauseTurn, resumeTurn, startTurn, stopTurn, tapSeat, tickTurn, type Turn } from '../game/seats.ts';
+import { markSeat, missedCount, outCount, pauseTurn, resumeTurn, startTurn, stopTurn, tickTurn, type Mark, type Turn } from '../game/seats.ts';
 import { tidy } from '../game/words.ts';
 import { crowdNow, shelf } from './crowd.ts';
 import { seenWords } from './progress.ts';
@@ -34,8 +34,8 @@ export const race = saved<Race | null>('race', null, readRace);
 /** The turn in progress, kept until the road has been seen. */
 export const turn = createStore<Turn | null>(null);
 
-/** The last stretch driven, so the road can show it. */
-export type Drove = { id: TeamId; from: number; to: number };
+/** The last stretch driven and the answers behind it, so the road can show them. */
+export type Drove = { id: TeamId; from: number; to: number; right: number; wrong: number };
 export const drove = createStore<Drove | null>(null);
 
 function apply(change: (turn: Turn) => Turn) {
@@ -53,7 +53,7 @@ function arrive(done: Turn) {
   const up = racerUp(before);
   const after = drive(before, outCount(done));
   race.set(after);
-  drove.set({ id: up.id, from: up.at, to: after.teams.find((t) => t.id === up.id)?.at ?? up.at });
+  drove.set({ id: up.id, from: up.at, to: after.teams.find((t) => t.id === up.id)?.at ?? up.at, right: outCount(done), wrong: missedCount(done) });
   const last = behind(after);
   if (crowdNow() === 'dark' && after.played % 2 === 0 && last && !winner(after)) dealTeamSip(last.name);
 }
@@ -70,7 +70,7 @@ export function beginTurn(): boolean {
   return true;
 }
 
-export const tapOut = (nth: number) => apply((t) => tapSeat(t, nth, Date.now()));
+export const mark = (nth: number, as: Mark) => apply((t) => markSeat(t, nth, as, Date.now()));
 export const beatTurn = () => apply((t) => tickTurn(t, Date.now()));
 export const holdTurn = () => apply((t) => pauseTurn(t, Date.now()));
 export const goOnTurn = () => apply((t) => resumeTurn(t, Date.now()));

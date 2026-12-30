@@ -856,9 +856,9 @@ const AREAS = {
       const names = await passengers();
       same(names.length, 6, 'passengers');
       await page.press(names[0]);
-      await says(page, '1 out');
+      await says(page, 'Right 1');
       await page.press(names[0].replace(/^Let (.*) out$/, 'Put $1 back in'));
-      return says(page, '0 out');
+      return says(page, 'Right 0');
     });
     await step('a pause hides the words and stops the clock', async () => {
       await page.press('Pause. ');
@@ -869,11 +869,40 @@ const AREAS = {
       await page.press('Drive on');
       return page.until(() => document.querySelectorAll('[aria-label^="Let "]').length === 6 && 'the same six');
     });
-    await step('number keys let them out too', async () => { await page.key('1', 'Digit1', 49); await page.key('4', 'Digit4', 52); return says(page, '2 out'); });
+    await step('number keys let them out too', async () => { await page.key('1', 'Digit1', 49); await page.key('4', 'Digit4', 52); return says(page, 'Right 2'); });
+    await step('a swipe right is wrong, one to the left is right, and a small nudge is nothing', async () => {
+      const swipe = async (label, by) => {
+        const { x, y } = await page.seek(label);
+        const touch = (type, at) => page.call('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: at, y }] });
+        await touch('touchStart', x);
+        for (let i = 1; i <= 8; i++) { await touch('touchMove', x + (by * i) / 8); await nap(25); }
+        await nap(120);
+        await touch('touchEnd');
+        await nap(400);
+      };
+      const [a, b] = await passengers();
+      await swipe(a, 40);
+      await says(page, 'Wrong 0');
+      await swipe(a, 130);
+      await says(page, 'Wrong 1');
+      await says(page, 'Right 2');
+      await swipe(b, -130);
+      await says(page, 'Right 3');
+      await says(page, 'Wrong 1');
+      await page.press(b.replace(/^Let (.*) out$/, 'Put $1 back in'));
+      return says(page, 'Right 2');
+    });
+    await step('the arrow keys answer the passenger with the focus', async () => {
+      const [a] = await passengers();
+      await page.run((want) => [...document.querySelectorAll('[role=button]')].find((e) => e.getAttribute('aria-label')?.startsWith(want)).focus(), a);
+      await page.key('ArrowRight', 'ArrowRight', 39);
+      return says(page, 'Wrong 2');
+    });
     await step('ended early: two stops', async () => {
       await page.press('Stop this turn');
       await page.press('End the turn with 2 out');
       await says(page, '2 stops south');
+      await says(page, '2 right, 2 wrong');
       await says(page, 'Flamingo, one of you takes the phone');
       return same(await at(), [2, 0], 'stops');
     });

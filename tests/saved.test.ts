@@ -37,7 +37,7 @@ const { sip } = await import('../src/state/sips.ts');
 const { adult, crowd, crowdNow, toggleHidden } = await import('../src/state/crowd.ts');
 const { playable } = await import('../src/state/library.ts');
 const { MAX_TEAMS, newMatch, TEAM_IDS } = await import('../src/game/match.ts');
-const { beginTurn, drove, endTurn, leaveTurn, holdTurn, race, readRace, tapOut, turn } = await import('../src/state/race.ts');
+const { beginTurn, drove, endTurn, leaveTurn, holdTurn, mark, race, readRace, turn } = await import('../src/state/race.ts');
 const { newRace } = await import('../src/game/race.ts');
 
 /** Saving happens a moment later, one after the other. */
@@ -250,7 +250,7 @@ const PAIR = [{ id: 'oryx', name: 'Oryx' }, { id: 'seal', name: 'Seal' }] as con
 /** One turn in which this many passengers get out. */
 const ride = (out: number) => {
   assert.equal(beginTurn(), true);
-  for (let i = 0; i < out; i++) tapOut(i);
+  for (let i = 0; i < out; i++) mark(i, 'out');
   if (out < 6) { holdTurn(); endTurn(); }
 };
 
@@ -260,7 +260,7 @@ test('the race is on the phone as soon as a turn is over, and not before', async
   beginTurn();
   const six = turn.get()!.seats.map((s) => s.word.id);
   assert.ok(six.every((id) => seenWords.get().includes(id)), 'the words count as shown');
-  tapOut(0);
+  mark(0, 'out');
   await written();
   assert.equal(onPhone()?.played, 0);
   leaveTurn();
@@ -270,6 +270,13 @@ test('the race is on the phone as soon as a turn is over, and not before', async
   await written();
   assert.deepEqual([onPhone()?.teams[0].at, onPhone()?.played, turn.get()?.phase], [4, 1, 'over']);
   assert.deepEqual([drove.get()?.id, drove.get()?.from, drove.get()?.to], ['oryx', 0, 4]);
+});
+
+test('the road can tell how many were right and how many were wrong', () => {
+  race.set(newRace(PAIR));
+  beginTurn();
+  for (let i = 0; i < 6; i++) mark(i, i < 4 ? 'out' : 'missed');
+  assert.deepEqual([drove.get()?.right, drove.get()?.wrong, race.get()?.teams[0].at], [4, 2, 4]);
 });
 
 test('a race leaves the team match and its scores alone', () => {

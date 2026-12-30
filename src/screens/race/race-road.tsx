@@ -23,7 +23,7 @@ import { beginTurn, drove, race as saved, setRace } from '@/state/race.ts';
 import { dealTeamSip, sip } from '@/state/sips.ts';
 import { useStore } from '@/state/store.ts';
 import { themed, useColor } from '@/theme/look.ts';
-import { PAGE, radius, space } from '@/theme/tokens.ts';
+import { EDGE, radius, space } from '@/theme/tokens.ts';
 
 const stops = (n: number) => `${n} ${n === 1 ? 'stop' : 'stops'}`;
 
@@ -46,8 +46,8 @@ export function RaceRoad({ race }: { race: Race }) {
   const { lines, size } = fitWord(title, column - (won ? 132 : 0), 96, 76, driver && !won ? 1 : 2);
   const said = won
     ? `First combi in ${TOWNS[LEGS]}.`
-    : driver
-      ? `${driver.name} ${went > 0 ? `drove to ${TOWNS[driver.at]}` : `stays in ${TOWNS[driver.at]}`}.`
+    : driver && last
+      ? `${last.right} right, ${last.wrong} wrong. ${driver.name} ${went > 0 ? `drove to ${TOWNS[driver.at]}` : `stays in ${TOWNS[driver.at]}`}.`
       : race.played === 0
         ? `Both combis stand in ${TOWNS[0]}.`
         : 'Your race is where you left it.';
@@ -68,7 +68,9 @@ export function RaceRoad({ race }: { race: Race }) {
         {won ? <Sticker name={won.id} alive area={104} /> : null}
       </View>
       <SaveNotice />
-      <RaceMap race={race} drove={last} width={Math.min(column, PAGE)} />
+      <View style={styles.map}>
+        <RaceMap race={race} drove={last} width={column + EDGE * 2} />
+      </View>
 
       {won ? (
         <View style={styles.actions}>
@@ -143,6 +145,8 @@ const useStyles = themed((color) => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.sm },
   grow: { flex: 1 },
   said: { marginTop: space.md },
+  // The road runs from one side of the screen to the other.
+  map: { marginHorizontal: -EDGE },
   actions: { gap: space.sm },
   next: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
   card: { backgroundColor: color.paper, borderRadius: radius.card, paddingHorizontal: space.lg, paddingVertical: space.xs },

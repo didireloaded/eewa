@@ -6,6 +6,7 @@ const SOURCES = {
   tok: require('../../assets/sounds/tok.wav'),
   right: require('../../assets/sounds/right.wav'),
   pass: require('../../assets/sounds/pass.wav'),
+  wrong: require('../../assets/sounds/wrong.wav'),
   wait: require('../../assets/sounds/wait.wav'),
   go: require('../../assets/sounds/go.wav'),
   whistle: require('../../assets/sounds/whistle.wav'),
