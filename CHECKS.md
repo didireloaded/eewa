@@ -4,7 +4,7 @@ Last full run: 30 December 2026, in Google Chrome on a Mac, on the finished brow
 
 | Check | Result |
 | --- | --- |
-| Types, lint, 127 tests (`npm run check`) | PASS |
+| Types, lint, 129 tests (`npm run check`) | PASS |
 | iPhone, Android and browser versions build | PASS |
 | Every screen and every kind of control, 234 steps: the 208 from before Two combis, and 26 for it (`npm run test:screens`) | PASS |
 | 27 screens photographed and looked at, one by one: 390x844, 320x568, 844x390 and 820x1180, and with a pretend notch and bottom line at 393x852 and 852x393 | PASS after the repairs below |
@@ -22,6 +22,7 @@ Last full run: 30 December 2026, in Google Chrome on a Mac, on the finished brow
 | Results cannot be changed after a round | PASS |
 | Raw cards and sip or dare tried by a real group | NOT RUN |
 | Two combis: whole races played by a script and photographed at 390x844, 360x740, 320x568 and 844x390, in the day and After dark, with 150% text at 390x844 and 360x640, and without motion | PASS in the browser after repairs |
+| Two combis: its own short cards. No doubles, none over four words, one from each subject in 40 turns for each of three groups, nothing for adults in Family or Kids | PASS |
 | Two combis: the word stickers that replaced the box, photographed at 390x844, 360x640, 320x568, 844x390 and, After dark, 390x844 and 800x1200 | PASS in the browser after repairs |
 | Two combis: axe, a pretend notch, random taps, and a screen reader. The rows about those are from before it | NOT RUN |
 | Two combis: swiping with a real finger, and how the sound for wrong sounds on a phone | NOT RUN |
@@ -208,7 +209,7 @@ No secret, personal detail or network call was found in the app or in the histor
 
 ### Two combis
 
-Twenty-six steps: the way in from Teams, changing the animals, the start line, six passengers, taking a tap back, the pause that hides the words, number keys, swiping left and right and a nudge that is too small, arrow keys, ending a turn early, the roadblock (up, down, once), leaving half way, closing the app, ending the race, winning, the rematch, the first game unchanged, 45 seconds on a real clock, only raw cards and the dare for the team behind in After dark, only easy cards for Kids, and no errors or outside addresses in any of them.
+Twenty-six steps: the way in from Teams, changing the animals, the start line, six passengers, taking a tap back, the pause that hides the words, number keys, swiping left and right and a nudge that is too small, arrow keys, ending a turn early, the roadblock (up, down, once), leaving half way, closing the app, ending the race, winning, the rematch, the first game unchanged, 45 seconds on a real clock, two raw cards in each turn and the dare for the team behind in After dark, only easy cards for Kids, and no errors or outside addresses in any of them.
 
 ### Kids
 

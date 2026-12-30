@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { SEATS_FOR, seatDecks, TOWNS } from '../src/data/towns.ts';
-import { CROWD_IDS, shelfFor } from '../src/data/shelf.ts';
+import { RACE_DECKS, RACE_LIMITS, seatDecks } from '../src/data/race-cards.ts';
+import { CROWD_IDS, isFor18 } from '../src/data/shelf.ts';
+import { TOWNS } from '../src/data/towns.ts';
 import { behind, drive, LEGS, newRace, racerUp, racerWaiting, rematch, toggleBlock, winner, type Race } from '../src/game/race.ts';
 import { markSeat, missedCount, outCount, pauseTurn, resumeTurn, SEATS, startTurn, stopTurn, tickTurn, type Turn, TURN_SECONDS, turnSeconds } from '../src/game/seats.ts';
 import { parseWords } from '../src/game/words.ts';
@@ -119,14 +120,39 @@ test('a pause stops the clock', () => {
   assert.equal(outCount(stopTurn(pauseTurn(tapSeat(on, 0, 101_000), 102_000))), 1, 'what got out before the stop counts');
 });
 
-test('every group has enough passengers for a few races, and none that need singing', () => {
+test('the cards of the race are names and slang, never a sentence', () => {
+  const words = RACE_DECKS.flatMap((d) => d.words);
+  assert.equal(new Set(words.map((w) => w.id)).size, words.length, 'no card is there twice');
+  for (const { text, meaning } of words) {
+    assert.ok(text.length <= RACE_LIMITS.letters && text.split(' ').length <= RACE_LIMITS.words, text);
+    assert.ok((meaning?.length ?? 0) <= RACE_LIMITS.meaning, `${text} | ${meaning}`);
+    assert.ok(!/[\u2013\u2014]|\.$/.test(`${text}${meaning ?? ''}`) && !/(?<!N)!(?!Nara)/.test(text), text);
+  }
+  const long = words.filter((w) => w.text.split(' ').length > 3);
+  assert.ok(long.length <= 12, `four words is for sayings everybody knows: ${long.map((w) => w.text).join(', ')}`);
+});
+
+test('every group has enough passengers for a few races, with and without a roadblock', () => {
   for (const who of CROWD_IDS) {
-    const decks = seatDecks(shelfFor(who, []));
-    const words = new Set(decks.flatMap((d) => d.words.map((w) => w.id)));
-    assert.ok(words.size >= 120, `${who} has ${words.size}`);
-    assert.ok(!decks.some((d) => d.id === 'songs' || d.id === 'act'));
-    for (const w of decks.flatMap((d) => d.words)) assert.ok(w.text.length <= SEATS_FOR.letters && (w.meaning?.length ?? 0) <= SEATS_FOR.meaning, w.text);
-    if (who === 'family' || who === 'kids') assert.ok(!decks.some((d) => d.words.some((w) => w.grown)));
+    for (const silent of [false, true]) {
+      const words = seatDecks(who, [], silent).flatMap((d) => d.words);
+      assert.ok(new Set(words.map((w) => w.id)).size >= (silent ? 45 : 200), `${who} has ${words.length}`);
+      if (!isFor18(who)) assert.ok(!words.some((w) => w.grown), who);
+    }
+    const gone = seatDecks(who, [], false)[0]!.words[0]!.id;
+    assert.ok(!seatDecks(who, [gone], false).some((d) => d.words.some((w) => w.id === gone)), 'a card put away stays away');
+  }
+});
+
+test('a turn takes one card from every subject', () => {
+  for (const who of ['family', 'adults', 'dark'] as const) {
+    let seen: readonly string[] = [];
+    for (let i = 0; i < 40; i++) {
+      const t = startTurn({ decks: seatDecks(who, [], false), seen, silent: false, now: 0 })!;
+      assert.equal(new Set(t.seats.map((s) => s.deckId)).size, SEATS, who);
+      if (who === 'dark') assert.equal(t.seats.filter((s) => s.deckId === 'love' || s.deckId === 'party').length, 2);
+      seen = t.seen;
+    }
   }
 });
 

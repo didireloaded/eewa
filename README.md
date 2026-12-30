@@ -29,7 +29,8 @@ npm start
 | `src/data/kids.ts` | Which cards are easy enough for Kids |
 | `src/data/sips.ts` | Sip or dare: `Who \| dare` |
 | `src/data/team-dares.ts` | The dares for the team that is behind in Two combis, After dark only |
-| `src/data/towns.ts` | Two combis: its towns, and which cards are short enough to be a passenger |
+| `src/data/race-cards.ts` | The cards of Two combis: names, places, songs, food, slang and headlines, four words at most |
+| `src/data/towns.ts` | The towns the two combis pass |
 | `src/data/categories.ts` | Ten subjects that point at the cards in the decks |
 | `src/game` | The rules, without any screen: words, tilt, round, match. Tested in `tests/` |
 | `src/state` | What is saved on the phone |

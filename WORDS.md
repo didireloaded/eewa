@@ -102,3 +102,14 @@ For facts and the new decks: https://www.livelingua.com/peace-corps/Kwangali/Ruk
 - Cricket win over South Africa: https://www.dawn.com/news/1948276
 - Dillish Mathews: https://en.wikipedia.org/wiki/Big_Brother_Africa
 - Comedy: https://neweralive.na/free-your-mind-is-still-kicking-18-year-legacy-continues-to-redefine-namibian-comedy/
+
+## The cards of Two combis
+
+On 30 December 2026 the owner asked for short cards in the race: slang, sayings, artists, songs, places, dishes, events, controversy and corruption, and no long sentences. They are in `src/data/race-cards.ts`, more than 500 of them, three words at most except for sayings everybody knows.
+
+- Most are names already on the road, and borrow their explanation and their 18+ mark from there. Some explanations were made shorter to fit a sticker.
+- New and looked up: Kora Awards, SME Bank, GIPF loans, Namcor, Red line, Tambula, Nambia, Namibian House, Harambee, Top Score, Tafel Lager. They were read in search results that quote the sources, not in full. They name the affair, never a person.
+- Slang explanations are the ones checked before, without the sentence around them.
+- The love and party cards (18+) are ours. The owner has not read them yet.
+
+Sources: https://nbcnews.na/news/organisers-kora-music-awards-ordered-pay-back-more-n23-million-public-funds.54677, https://namibiafactcheck.org.na/news-item/17-corruption-related-facts-of-2019/, https://namibiansun.com/justice/amupanda-red-line-fight-about-dignity-not-just-meat2025-01-23146074, https://www.namibian.com.na/tambula-boy-explains-viral-video/, https://www.africanews.com/2017/09/21/nambia-jokes-aside-have-you-ever-heard-of-namibia-before-trump-s-blunder, https://www.namibian.com.na/an-abridged-biography-of-president-geingob/, https://neweralive.na/?p=169940, https://www.brandafrica.net/documents/press-releases/2025-brand-africa-100-namibia.pdf, https://enthusemag.com/buzzin/the-dogg-salutes-gazza-for-his-one-million-views-milestone/

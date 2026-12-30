@@ -1,9 +1,9 @@
-import { seatDecks } from '../data/towns.ts';
+import { seatDecks } from '../data/race-cards.ts';
 import { MAX_TEAM_NAME, TEAM_IDS, TEAM_NAMES, type TeamId } from '../game/match.ts';
 import { behind, drive, LEGS, racerUp, winner, type Race, type Racer } from '../game/race.ts';
 import { markSeat, missedCount, outCount, pauseTurn, resumeTurn, startTurn, stopTurn, tickTurn, type Mark, type Turn } from '../game/seats.ts';
 import { tidy } from '../game/words.ts';
-import { crowdNow, shelf } from './crowd.ts';
+import { crowdNow, hidden } from './crowd.ts';
 import { seenWords } from './progress.ts';
 import { count, flag, isRecord } from './read.ts';
 import { saved } from './saved.ts';
@@ -61,7 +61,7 @@ function arrive(done: Turn) {
 /** False when there is no race, or no card left to show. */
 export function beginTurn(): boolean {
   const now = race.get();
-  const next = now && !winner(now) ? startTurn({ decks: seatDecks(shelf()), seen: seenWords.get(), silent: now.blocked, now: Date.now() }) : null;
+  const next = now && !winner(now) ? startTurn({ decks: seatDecks(crowdNow(), hidden.get(), now.blocked), seen: seenWords.get(), silent: now.blocked, now: Date.now() }) : null;
   if (!next) return false;
   sip.set(null);
   drove.set(null);

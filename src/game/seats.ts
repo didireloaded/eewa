@@ -23,13 +23,21 @@ export type Turn = {
 
 type Start = { decks: readonly PlayDeck[]; seen: Seen; silent: boolean; now: number };
 
+function mix<T>(items: readonly T[], random: () => number): T[] {
+  const left = [...items];
+  return items.flatMap(() => left.splice(Math.min(left.length - 1, Math.floor(random() * left.length)), 1));
+}
+
 /** Null when there is not a single card left to show. */
 export function startTurn({ decks, seen, silent, now }: Start, random: () => number = Math.random): Turn | null {
   const seats: Seat[] = [];
   const inside = new Set<string>();
   let shown = seen;
+  // One from every subject before a second from any, so six songs never ride together.
+  const order = mix(decks, random);
   while (seats.length < SEATS) {
-    const draw = drawWord(decks, shown, inside, random);
+    const from = order[seats.length % order.length];
+    const draw = (from && drawWord([from], shown, inside, random)) ?? drawWord(decks, shown, inside, random);
     if (!draw) break;
     shown = draw.seen;
     inside.add(wordKey(draw.word.text));

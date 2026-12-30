@@ -7,6 +7,7 @@ import { serve } from './serve.mjs';
 import { CATEGORIES, categoryName } from '../../src/data/categories.ts';
 import { shelfFor } from '../../src/data/shelf.ts';
 import { NIGHT_STOPS } from '../../src/data/night-stops.ts';
+import { RACE_DECKS } from '../../src/data/race-cards.ts';
 import { STOPS, titleOf } from '../../src/data/stops.ts';
 
 const [folder, ...only] = process.argv.slice(2);
@@ -1009,12 +1010,13 @@ const AREAS = {
       await page.press('End the turn');
       await page.until(() => document.querySelector('[aria-label="Where they are"]'));
     };
-    await step('only raw cards ride along, and the one behind gets the dare', async () => {
+    await step('a third of the cards are raw, and the one behind gets the dare', async () => {
       await turn(3);
       same(await page.run(() => document.body.innerText.toLowerCase().includes('sip or dare')), false, 'a dare too early');
       await turn(1);
-      const raw = new Set(NIGHT_STOPS.flatMap((s) => s.words.map((w) => w.id)));
-      same((await page.saved('seen')).filter((id) => !raw.has(id)), [], 'cards from the day');
+      const seen = new Set(await page.saved('seen'));
+      const raw = RACE_DECKS.filter((d) => d.id === 'love' || d.id === 'party').flatMap((d) => d.words).filter((w) => seen.has(w.id));
+      same([seen.size, raw.length], [12, 4], 'cards shown, and raw ones among them');
       return says(page, 'Flamingo: sip');
     });
     await step('Another one keeps the team', async () => {

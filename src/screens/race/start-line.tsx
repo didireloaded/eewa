@@ -84,7 +84,7 @@ export function StartLine() {
         }}
       />
       <View style={styles.rules}>
-        <Rule title="Six passengers, one phone">One player looks at the phone and describes six words, in any order. The word itself may not be said. You have {String(TURN_SECONDS)} seconds.</Rule>
+        <Rule title="Six passengers, one phone">One player explains six names or slang words, in any order, without saying them. You have {String(TURN_SECONDS)} seconds.</Rule>
         <Rule title="Every word is a stop">Swipe a word left when your team has it. That passenger jumps out and your combi drives one stop.</Rule>
         <Rule title="Wrong stays wrong">Swipe a word right when they cannot get it. You hear the difference, and your combi stays where it is. A mistake? Tap the word to bring it back.</Rule>
         <Rule title="The other team listens">They are the judge. If you say the word, it is wrong.</Rule>
