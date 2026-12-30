@@ -860,6 +860,26 @@ const AREAS = {
       await page.press(names[0].replace(/^Let (.*) out$/, 'Put $1 back in'));
       return says(page, 'Right 0');
     });
+    await step('stickers that are still falling never cover the X', async () => {
+      await page.press('Stop this turn');
+      await page.press('Leave, nobody drives');
+      await arrive(page, '/teams');
+      await page.press('Two combis. Oryx against Flamingo');
+      const { x, y } = await page.seek('Show the passengers');
+      await page.tap(x, y);
+      // Every place a sticker passes on its way down, for the whole fall.
+      const hits = await page.run(async () => {
+        const seen = new Set();
+        for (const start = performance.now(); performance.now() - start < 600; await new Promise(requestAnimationFrame)) {
+          const stop = document.querySelector('[aria-label="Stop this turn"]');
+          if (!stop) continue;
+          const r = stop.getBoundingClientRect();
+          seen.add(document.elementFromPoint(r.x + r.width * 0.8, r.y + r.height / 2)?.closest('[role=button]')?.getAttribute('aria-label'));
+        }
+        return [...seen];
+      });
+      return same(hits, ['Stop this turn'], 'what a tap on the X hits');
+    });
     await step('a pause hides the words and stops the clock', async () => {
       await page.press('Pause. ');
       const text = await page.until(() => document.querySelector('[role=dialog]')?.innerText);

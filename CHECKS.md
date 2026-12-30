@@ -6,7 +6,7 @@ Last full run: 30 December 2026, in Google Chrome on a Mac, on the finished brow
 | --- | --- |
 | Types, lint, 127 tests (`npm run check`) | PASS |
 | iPhone, Android and browser versions build | PASS |
-| Every screen and every kind of control, 233 steps: the 208 from before Two combis, and 25 for it (`npm run test:screens`) | PASS |
+| Every screen and every kind of control, 234 steps: the 208 from before Two combis, and 26 for it (`npm run test:screens`) | PASS |
 | 27 screens photographed and looked at, one by one: 390x844, 320x568, 844x390 and 820x1180, and with a pretend notch and bottom line at 393x852 and 852x393 | PASS after the repairs below |
 | The stop somebody has just picked stays above the trip tray, on four phone sizes, three of them with a pretend bottom line | PASS, at least 65 px clear |
 | axe 4.13, a scanner for accessibility mistakes, on 21 screens, in the groups Adults, Kids and After dark | PASS on 20. On a stop it says that the keyboard cannot reach the part that swipes. The arrow keys do that instead, see "Keyboard" |
@@ -22,6 +22,7 @@ Last full run: 30 December 2026, in Google Chrome on a Mac, on the finished brow
 | Results cannot be changed after a round | PASS |
 | Raw cards and sip or dare tried by a real group | NOT RUN |
 | Two combis: whole races played by a script and photographed at 390x844, 360x740, 320x568 and 844x390, in the day and After dark, with 150% text at 390x844 and 360x640, and without motion | PASS in the browser after repairs |
+| Two combis: the word stickers that replaced the box, photographed at 390x844, 360x640, 320x568, 844x390 and, After dark, 390x844 and 800x1200 | PASS in the browser after repairs |
 | Two combis: axe, a pretend notch, random taps, and a screen reader. The rows about those are from before it | NOT RUN |
 | Two combis: swiping with a real finger, and how the sound for wrong sounds on a phone | NOT RUN |
 | Two combis on a phone, or played by people. How long a race takes, and whether six words in 45 seconds is the right number | NOT RUN |
@@ -50,6 +51,7 @@ Last full run: 30 December 2026, in Google Chrome on a Mac, on the finished brow
 All in Two combis, before anybody played it.
 
 - The winner's combi was drawn in Oshikango instead of Noordoewer.
+- A word sticker falling onto the pile passed over the X and the speed sign, and a tap there in the first moments let that word out. The falling part takes no taps now, and a browser step checks it.
 - On a 320 px phone a word with a long meaning became too small to read.
 - An animal parked in the first or last town covered its name.
 - After a reload, Back in the race went to the road instead of to Teams.
@@ -117,7 +119,7 @@ No secret, personal detail or network call was found in the app or in the histor
 - R-23 PASS: the look follows the owner's two references. The owner chose the app icon, Tok winking, from three drawings on 25 December 2026. Looked at in iPhone, round, square and one-colour shapes; not yet on a real home screen.
 - R-24 PASS: all five dock items open a page.
 - R-25 PASS: ink on the five colours 6.3 to 12.0, white on ink 18.3, ink on the red screen 5.7.
-- R-26, R-35 PASS in Chrome: 233 steps, listed below. On a phone only the tilt has been tried.
+- R-26, R-35 PASS in Chrome: 234 steps, listed below. On a phone only the tilt has been tried.
 - R-27 PASS: first use, no decks yet, too few words, asking for motion, motion refused, paused, no words left, time up, wrong address, broken screen, phone not saving.
 - R-28 PASS: there is no FAQ.
 - R-32 PASS: see "Keyboard".
@@ -206,7 +208,7 @@ No secret, personal detail or network call was found in the app or in the histor
 
 ### Two combis
 
-Twenty-five steps: the way in from Teams, changing the animals, the start line, six passengers, taking a tap back, the pause that hides the words, number keys, swiping left and right and a nudge that is too small, arrow keys, ending a turn early, the roadblock (up, down, once), leaving half way, closing the app, ending the race, winning, the rematch, the first game unchanged, 45 seconds on a real clock, only raw cards and the dare for the team behind in After dark, only easy cards for Kids, and no errors or outside addresses in any of them.
+Twenty-six steps: the way in from Teams, changing the animals, the start line, six passengers, taking a tap back, the pause that hides the words, number keys, swiping left and right and a nudge that is too small, arrow keys, ending a turn early, the roadblock (up, down, once), leaving half way, closing the app, ending the race, winning, the rematch, the first game unchanged, 45 seconds on a real clock, only raw cards and the dare for the team behind in After dark, only easy cards for Kids, and no errors or outside addresses in any of them.
 
 ### Kids
 
